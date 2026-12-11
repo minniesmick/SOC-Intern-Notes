@@ -1,0 +1,228 @@
+{
+  "title": "Hashing Kavram Haritası",
+  "subtitle": "Tek yönlü parmak izleri: neyi kanıtlarlar, nerede kırılırlar ve bir SOC onları nasıl kullanır. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: ör. salt, collision, SHA-256…",
+  "rootLabel": "Hash",
+  "rootTitle": "Hashing",
+  "rootDesc": "Bir hash fonksiyonu her boyuttaki girdiyi sabit boyutlu bir değere çevirir. Aynı girdi her zaman aynı hash'i verir ve hash'ten girdiye geri dönüş yoktur. Bu da hash'leri bütünlük kontrolü, parola saklama ve dosya tanımlama için ideal, yeniden okunması gereken veriyi gizlemek içinse işe yaramaz kılar.",
+  "modules": [
+    {
+      "title": "Hash Nedir?",
+      "sub": "Özellikler",
+      "desc": "Verinin parmak izi. Dört özellik bir hash fonksiyonunu kriptografik olarak kullanışlı yapar; birini kaybederse güvenlik kullanımı biter.",
+      "children": [
+        {
+          "title": "Deterministik",
+          "desc": "Aynı girdi her makinede her zaman aynı çıktıyı üretir. İki tarafın dosyaları göndermeden karşılaştırabilmesini sağlayan budur."
+        },
+        {
+          "title": "Sabit uzunluk",
+          "desc": "1 KB'lık bir metin dosyası da 4 GB'lık bir ISO da 64 karakterlik bir SHA-256 değeri verir."
+        },
+        {
+          "title": "Tek yönlü",
+          "desc": "Hash'i hesaplamak hızlıdır; hash'ten girdiyi geri bulmak pratikte imkânsızdır (preimage resistance)."
+        },
+        {
+          "title": "Çığ etkisi",
+          "desc": "Girdinin bir bitini değiştir, çıktı bitlerinin yaklaşık yarısı değişir. Birbirine benzeyen iki dosyanın hash'leri tamamen ilgisizdir."
+        },
+        {
+          "title": "Collision direnci",
+          "desc": "Aynı hash'e sahip iki farklı girdi bulmak pratikte imkânsız olmalıdır. Bir algoritma yaşlandıkça ilk zayıflayan özellik budur."
+        }
+      ]
+    },
+    {
+      "title": "Algoritmalar",
+      "sub": "MD5 · SHA",
+      "desc": "Araçlarda ve tehdit raporlarında göreceğin adlar. Önemli olan çıktı uzunluğu ve collision bulunup bulunmadığıdır.",
+      "children": [
+        {
+          "title": "MD5",
+          "desc": "128 bit, 32 hex karakter. Collision'lar 2004'ten beri pratiktir ve gerçek saldırılarda kullanıldı (Flame malware, 2012). Hızlı dosya tanımlayıcı olarak hâlâ yaygın, güvenlik için asla kabul edilemez."
+        },
+        {
+          "title": "SHA-1",
+          "desc": "160 bit, 40 hex karakter. 2017'de pratik bir collision yayımlandı (SHAttered). İmzalar ve sertifikalar için kullanımdan kaldırıldı."
+        },
+        {
+          "title": "SHA-256",
+          "desc": "SHA-2 ailesinin parçası, 256 bit, 64 hex karakter. Dosya tanımlama, sertifikalar ve bütünlük kontrolleri için bugünkü varsayılan; EDR konsollarının ilk gösterdiği değer."
+        },
+        {
+          "title": "SHA-3",
+          "desc": "Farklı bir iç tasarım (Keccak); SHA-2 bir gün kırılırsa diye yedek olarak standartlaştırıldı."
+        },
+        {
+          "title": "bcrypt · scrypt · Argon2",
+          "desc": "Parola hash fonksiyonları. Bilerek yavaş ve ayarlanabilir; böylece saniyede milyarlarca parola denemek imkânsız hale gelir."
+        }
+      ]
+    },
+    {
+      "title": "Hash ve Şifreleme",
+      "sub": "Kilit soru",
+      "desc": "Şifreleme iki yönlüdür: anahtarla veriyi geri alırsın. Hashing tek yönlüdür: anahtar da geri dönüş de yoktur. Encoding ikisi de değildir, yalnızca gösterimi değiştirir.",
+      "children": [
+        {
+          "title": "Yön",
+          "desc": "Şifreleme: plaintext → ciphertext → plaintext. Hash: girdi → digest, ve dur."
+        },
+        {
+          "title": "Anahtar",
+          "desc": "Şifreleme bir anahtar ister: simetrik (AES) ya da asimetrik (RSA). Düz bir hash hiç anahtar kullanmaz."
+        },
+        {
+          "title": "Çıktı boyutu",
+          "desc": "Ciphertext girdiyle birlikte büyür. Hash her zaman aynı uzunluktadır."
+        },
+        {
+          "title": "Amaç",
+          "desc": "Şifreleme gizliliği korur. Hashing bütünlüğü ve kimliği kanıtlar: bu değişti mi, bu aynı dosya mı, bu doğru parola mı."
+        },
+        {
+          "title": "Encoding ikisi de değil",
+          "desc": "Base64 ve URL encoding'i anahtarı olmayan herkes geri çevirebilir. Logda Base64 görmek hiçbir şeyin gizlenmediğini, yalnızca biçim değiştirdiğini gösterir; zararlı PowerShell'de yaygın bir hiledir (-EncodedCommand / -enc). CyberChef'te çöz: From Base64, sonra Decode text (UTF-16LE), çünkü PowerShell komutlarını UTF-16LE olarak kodlar. Magic işlemi katmanları tahmin edebilir. Hassas her şey için CyberChef'in yerel kayıtlı bir kopyasını kullan."
+        },
+        {
+          "title": "Birlikte kullanım",
+          "desc": "Dijital imzalar belgenin hash'ini alır, sonra bu hash'i özel anahtarla şifreler. TLS ikisini de kullanır: gizlilik için şifreleme, bütünlük için HMAC."
+        },
+        {
+          "title": "Neden şifrelemiyoruz?",
+          "desc": "Bir login'in parolayı yalnızca kontrol etmesi gerekir, geri okuması değil. Şifrelenmiş parolalar bir yerde saklanan bir anahtar ister ve o anahtar çalınırsa her parola birden açılır. Salt'lı yavaş bir hash'te çalınacak anahtar yoktur."
+        }
+      ]
+    },
+    {
+      "title": "Hash Kırılabilir mi?",
+      "sub": "Geri çevirme ve tahmin",
+      "desc": "Bir hash matematiksel olarak geri çevrilemez. 'Kırılan' şey girdidir: saldırgan girdileri tahmin eder, hash'ler ve karşılaştırır. Asıl zayıflıklar zayıf girdiler ve hızlı algoritmalardır.",
+      "children": [
+        {
+          "title": "Preimage",
+          "desc": "Verilen bir hash için herhangi bir girdi bulmak. MD5 için bile pratik değildir; bu yüzden kırmak, geri çevirmek değil tahmin etmek demektir."
+        },
+        {
+          "title": "Collision",
+          "desc": "Aynı hash'e sahip iki girdi. MD5 ve SHA-1 için kırıldı; bu, saldırganın bir imza kontrolüne aynı görünen zararsız ve zararlı iki dosya yapmasını sağlar."
+        },
+        {
+          "title": "Parola kırma",
+          "desc": "Kısa ya da yaygın bir parola algoritma ne olursa olsun saniyeler içinde düşer, çünkü saldırgan olası adayları dener. Güçlü, uzun bir parola MD5 arkasında bile güvende kalır ama MD5 her denemeyi ucuzlatır."
+        },
+        {
+          "title": "Hız düşmandır",
+          "desc": "Modern bir GPU saniyede milyarlarca MD5 ya da SHA-256 hash'i hesaplar. Argon2 gibi parola fonksiyonları bunu binlere indirmek için bilerek yavaştır."
+        },
+        {
+          "title": "Online ve offline",
+          "desc": "Online: saldırgan canlı login'e karşı tahmin eder. Loglarda görünür (çok sayıda başarısız logon, kilitlenmeler) ve rate limit'ler yavaşlatır. Offline: saldırgan hash'lere zaten sahiptir ve kendi donanımında tahmin eder; kilitlenme yok, log yok, SOC'un görebileceği bir şey yok. Bu yüzden SOC kırmayı değil yalnızca hırsızlığı yakalayabilir: credential dumping, LSASS erişimi, bir NTDS.dit kopyası, bir veritabanı dışa aktarımı."
+        },
+        {
+          "title": "NTLM: hızlı ve salt'sız",
+          "desc": "Windows NT hash'i parolanın salt'sız tek bir MD4'üdür. Aynı parola her makinede aynı hash'i verir, bir GPU saniyede milyarlarcasını dener ve pass-the-hash için hash'in kendisi yeterlidir. Hash dumping bu yüzden kritik bir alarmdır: saldırganın kullanabileceği ya da offline kırabileceği malzemeyi eline aldığı andır."
+        }
+      ]
+    },
+    {
+      "title": "Hash Saldırıları",
+      "sub": "Teknikler",
+      "desc": "Olay raporlarında okuyacağın saldırılar. Çoğu parola hash'lerini hedefler; biri kırmayı tamamen atlar.",
+      "children": [
+        {
+          "title": "Brute force",
+          "desc": "Olası her kombinasyonu dene. Er geç garantilidir, yalnızca kısa girdilerde pratiktir."
+        },
+        {
+          "title": "Dictionary",
+          "desc": "Gerçek sızmış parola listelerini artı kural tabanlı değişimleri dene (Password1!, Summer2026). Araçlar: Hashcat, John the Ripper."
+        },
+        {
+          "title": "Rainbow tables",
+          "desc": "Disk alanını hızla takas eden önceden hesaplanmış hash → parola tabloları. Salting ile tamamen etkisiz kalır."
+        },
+        {
+          "title": "Collision saldırısı",
+          "desc": "Aynı zayıf hash'e sahip iki dosya üret; örneğin sahte bir sertifikayı ya da zararlı bir dosyayı MD5 kontrolünden geçirmek için."
+        },
+        {
+          "title": "Pass-the-Hash",
+          "desc": "Windows NTLM hash'in kendisini kimlik kanıtı olarak kabul eder; bu yüzden çalınmış bir hash hiç kırılmadan oturum açmak için kullanılabilir. MITRE T1550.002."
+        },
+        {
+          "title": "Credential dumping",
+          "desc": "Hash'lerin geldiği yer: LSASS belleği, SAM veritabanı ya da domain controller'daki NTDS.dit. MITRE T1003."
+        }
+      ]
+    },
+    {
+      "title": "Savunmalar",
+      "sub": "Sırları doğru saklamak",
+      "desc": "Çalınan bir veritabanının bir parola listesine dönüşmemesi için sistemlerin sırları nasıl saklaması ve doğrulaması gerektiği.",
+      "children": [
+        {
+          "title": "Salt",
+          "desc": "Her parolayla birlikte saklanan ve onunla birlikte hash'lenen rastgele bir değer. Aynı parolalar farklı hash'ler üretir ve rainbow table'lar çalışmaz olur."
+        },
+        {
+          "title": "Pepper",
+          "desc": "Her parolaya eklenen ama veritabanının dışında, örneğin bir HSM'de saklanan bir sır. Kırmaya başlamak için tek başına bir veritabanı sızıntısı yetmez."
+        },
+        {
+          "title": "Yavaş fonksiyonlar",
+          "desc": "Donanım hızlandıkça zamanla yükseltilen bir cost faktörüyle Argon2id, scrypt ya da bcrypt."
+        },
+        {
+          "title": "HMAC",
+          "desc": "Gizli bir anahtarla hesaplanan hash. Hem bütünlüğü hem de gönderenin anahtarı bildiğini kanıtlar; API imzalamada ve TLS'te kullanılır."
+        },
+        {
+          "title": "Zayıf algoritmaları emekli et",
+          "desc": "İmzalar, sertifikalar ya da parolalar için MD5 ya da SHA-1 yok. Pass-the-hash maruziyetini küçültmek için Kerberos'un yerini alabildiği yerde NTLM'i kapat."
+        },
+        {
+          "title": "LSASS'ı koru",
+          "desc": "Credential dumping LSASS belleğini okur, bu yüzden onu sertleştir. Credential Guard sırları normal process'lerin ulaşamayacağı sanallaştırılmış bir kapta izole eder. LSA Protection (RunAsPPL) LSASS'ı yalnızca imzalı kodun açmasına izin verir. Yerel admin haklarını sınırla ve yerel admin parolalarını makine başına benzersiz yap (LAPS), çünkü LSASS'ı okumak yüksek yetki ister ve ortak parolalar çalınan hash'leri her yerde çalışır kılar."
+        }
+      ]
+    },
+    {
+      "title": "SOC'ta Hash'ler",
+      "sub": "Günlük kullanım",
+      "desc": "Analist için hash çoğunlukla bir dosyanın kimlik kartıdır: bu dosyanın burada ya da başka bir yerde daha önce görülüp görülmediğini sormanın en hızlı yolu.",
+      "children": [
+        {
+          "title": "Dosya IOC'si",
+          "desc": "Tehdit raporları zararlı dosyaların hash'lerini yayımlar. O hash için bir EDR ya da SIEM araması, ortamın herhangi bir yerinde çalışıp çalışmadığını anında gösterir."
+        },
+        {
+          "title": "İtibar sorgulama",
+          "desc": "Tespitleri ve ilk görülme tarihini görmek için bir SHA-256'yı VirusTotal'a ya da EDR'ın intel modülüne yapıştır. Hash'i sorgula, iç bir dosyayı asla yükleme; yüklemeler başkalarına görünür hale gelir."
+        },
+        {
+          "title": "Hesapla",
+          "desc": "PowerShell: Get-FileHash dosya.exe (varsayılan SHA-256). CMD: certutil -hashfile dosya.exe SHA256."
+        },
+        {
+          "title": "Zayıflık",
+          "desc": "Bir byte'ı değiştir, hash değişir. Saldırganlar malware'i yeniden derler ya da dolgu ekler, böylece her kurban benzersiz bir hash alır; Pyramid of Pain'in en altı, değiştirmesi onlar için önemsiz."
+        },
+        {
+          "title": "Fuzzy hashing",
+          "desc": "ssdeep ve TLSH iki dosyanın ne kadar benzer olduğunu puanlar; imphash bir programın import ettiği fonksiyonların parmak izini çıkarır. Kesin bir hash'in kaçırdığı varyantları yakalarlar."
+        },
+        {
+          "title": "Bütünlük kontrolleri",
+          "desc": "Bir indirmeyi vendor'ın yayımladığı hash'le ya da bir sistem dosyasını bilinen temiz bir baseline ile karşılaştırmak, kurcalanıp kurcalanmadığını gösterir."
+        },
+        {
+          "title": "Bir MD5 eşleşmesini doğrula",
+          "desc": "Bazı raporlar yalnızca MD5 listeler. MD5 collision'ları üretilebildiği için bir MD5 eşleşmesini kanıt değil ipucu say. Aynı dosyanın SHA-256'sını alıp o değeri de kontrol et: Get-FileHash dosya.exe -Algorithm MD5, ya da certutil -hashfile dosya.exe MD5."
+        }
+      ]
+    }
+  ],
+  "name": "Hashing"
+}

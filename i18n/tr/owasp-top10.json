@@ -1,0 +1,230 @@
+{
+  "title": "OWASP Top 10 (2025) Kavram Haritası",
+  "subtitle": "Web uygulamalarındaki en kritik on güvenlik riski, 2025 sürümü. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. IDOR, supply chain, JWT…",
+  "rootLabel": "OWASP Top 10",
+  "rootTitle": "OWASP Top 10 : 2025",
+  "rootDesc": "Web uygulaması güvenlik riskleri için standart farkındalık dokümanı; Kasım 2025'te yayınlandı, 2021'den beri ilk revizyon. 2,8 milyon uygulamadaki 175.000'den fazla CVE kaydı ve 248 CWE ile bir uygulayıcı topluluk anketi üzerine kurulu. Kategoriler semptom değil kök neden. Bu döngüde iki yeni kalem var: Software Supply Chain Failures (A03) ve Mishandling of Exceptional Conditions (A10); SSRF, A01'in içine alındı.",
+  "modules": [
+    {
+      "sub": "#1, önceden #1",
+      "desc": "Erişim kontrolleri zayıf uygulanır ve kullanıcı ulaşmaması gereken veri veya fonksiyonlara ulaşır. Dört sürümdür listenin başında; test edilen uygulamaların %3,73'ünde 40 CWE'sinden en az biri vardı. SSRF 2025'te bu kategoriye katıldı.",
+      "children": [
+        {
+          "desc": "Insecure Direct Object Reference: başkasının kaydını okumak için URL'deki veya istek gövdesindeki bir id'yi değiştirmek. API dilinde BOLA deniyor ve artık açıkça burada; API ağırlıklı uygulamalarda en çok istismar edilen desen."
+        },
+        {
+          "desc": "Broken Function Level Authorization: normal bir kullanıcının, hiç kontrol edilmemiş, sadece UI'dan gizlenmiş admin'e özel bir endpoint'i çağırması."
+        },
+        {
+          "desc": "Server-Side Request Forgery: sunucuyu senin adına, çoğu zaman iç servislere veya cloud metadata endpoint'lerine istek yapmaya kandırmak. 2025'te bu kategoriye taşındı."
+        },
+        {
+          "title": "Yetki yükseltme",
+          "desc": "Bir token, cookie veya role parametresini kurcalayarak daha yetkili bir kullanıcı gibi davranmak."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Varsayılan olarak reddet; yetkilendirmeyi asla UI'da değil, her endpoint'te sunucu tarafında uygula; elle yazılmış kontroller yerine framework'ün erişim kontrolünü kullan."
+        }
+      ]
+    },
+    {
+      "sub": "#2, önceden #5",
+      "desc": "Üç sıra yükseldi; 2025'in en sert çıkışı. Uygulama davranışı giderek koddan çok konfigürasyonla belirlendikçe yanlış konfigürasyonlar yaygınlaştı: test edilen uygulamaların %3,00'ünde 16 CWE'sinden biri vardı.",
+      "children": [
+        {
+          "title": "Varsayılan credential'lar",
+          "desc": "Bir servis, appliance veya admin panelinde değiştirilmeden bırakılmış hazır hesap ve parolalar."
+        },
+        {
+          "title": "Ayrıntılı hata mesajları",
+          "desc": "Production'da açığa çıkan stack trace'ler ve debug sayfaları; saldırgana stack'i, sürümleri ve iç dizinleri verir."
+        },
+        {
+          "title": "Gereksiz özellikler",
+          "desc": "Kullanılmayan portlar, servisler, örnek uygulamalar veya admin konsolları açık ve erişilebilir bırakılmış."
+        },
+        {
+          "title": "Cloud storage ifşası",
+          "desc": "Public bırakılmış bir storage bucket; toplu veri sızıntılarının klasik kaynağı."
+        },
+        {
+          "title": "Eksik güvenlik header'ları",
+          "desc": "CSP, HSTS veya frame options yok; tarayıcı savunmasız kalır."
+        }
+      ]
+    },
+    {
+      "sub": "#3, YENİ",
+      "desc": "2025'te yeni, eski 'Vulnerable and Outdated Components'tan genişletildi. Bağımlılıklar, build sistemleri ve dağıtım altyapısı ekosisteminin herhangi bir yerindeki ele geçirmeleri kapsar. Verideki en az görülen ama ortalama istismar ve etki puanı en yüksek kategori; topluluk tarafından da en büyük endişelerden biri olarak oylandı.",
+      "children": [
+        {
+          "title": "Zafiyetli bağımlılıklar",
+          "desc": "Doğrudan veya geçişli olarak, çoğu zaman ağacın birkaç seviye derininden çekilen, zafiyeti bilinen bir kütüphane."
+        },
+        {
+          "title": "Ele geçirilmiş build pipeline",
+          "desc": "CI/CD sisteminin kendisine saldırılır; böylece aksi halde meşru bir build'e zararlı kod enjekte edilir."
+        },
+        {
+          "title": "Zararlı paketler",
+          "desc": "Public bir registry'ye yayınlanıp habersiz bir geliştirici tarafından çekilen typosquat'lı veya ele geçirilmiş paketler."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Bir SBOM tut, bağımlılıkları sabitle ve doğrula, sürekli tara ve kökenleri kontrol edilebilsin diye artifact'leri imzala."
+        }
+      ]
+    },
+    {
+      "sub": "#4, önceden #2",
+      "desc": "Eksik kriptografi, zayıf kriptografi veya sızmış anahtarlardan kaynaklanan hatalar. İki sıra düştü ama 32 CWE ile test edilen uygulamaların %3,80'inde hâlâ var. Genelde hassas veri ifşasına yol açar.",
+      "children": [
+        {
+          "title": "Düz metin iletim",
+          "desc": "TLS olmadan gönderilen hassas veri; 389 portundaki LDAP'ın risk sinyali olup 636'daki LDAPS'ın olmamasının sebebi."
+        },
+        {
+          "title": "Zayıf algoritmalar",
+          "desc": "Kırılmalarından çok sonra hâlâ hash veya şifreleme için kullanılan MD5, SHA-1 veya DES."
+        },
+        {
+          "title": "Hardcoded anahtarlar",
+          "desc": "Kaynak koda veya config dosyalarına commit'lenmiş secret ve anahtarlar."
+        },
+        {
+          "title": "Zayıf parola saklama",
+          "desc": "Hash'lenmeden ya da salt ve bcrypt veya Argon2 gibi yavaş bir algoritma olmadan hash'lenerek saklanan parolalar."
+        }
+      ]
+    },
+    {
+      "sub": "#5, önceden #3",
+      "desc": "Güvenilmeyen girdi kod veya komut olarak yorumlanır. İki sıra düştü ama en çok test edilen kategori ve 38 CWE'si boyunca en fazla CVE'ye sahip; XSS'ten (yüksek sıklık, düşük etki) SQL injection'a (düşük sıklık, yüksek etki) kadar.",
+      "children": [
+        {
+          "desc": "Veritabanının saldırgan kontrolündeki SQL'i çalıştıracağı şekilde hazırlanmış girdi: veri hırsızlığı, authentication bypass, bazen host'un tamamen ele geçirilmesi."
+        },
+        {
+          "desc": "Bir sayfaya enjekte edilip başka bir kullanıcının tarayıcısında çalıştırılan script. 2021'den beri Injection altında sayılıyor."
+        },
+        {
+          "desc": "Bir shell çağrısına ulaşan girdi; saldırganın sunucuda OS komutları çalıştırmasını sağlar."
+        },
+        {
+          "desc": "Aynı hata sınıfı, SQL yerine dizin ve doküman deposu sorgularına karşı."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Parametreli sorgular ve prepared statement'lar; allow-list ile doğrula; çıktıyı düştüğü bağlama göre escape et."
+        }
+      ]
+    },
+    {
+      "sub": "#6, önceden #4",
+      "desc": "Eksik veya etkisiz kontrol tasarımı; kodlamada değil, tasarlanan şeyde bir hata. Misconfiguration ve supply chain üstünden atlayınca iki sıra kaydı; OWASP, threat modeling yaygınlaştığından beri burada gerçek bir sektör iyileşmesi olduğunu belirtiyor.",
+      "children": [
+        {
+          "title": "Eksik threat modeling",
+          "desc": "Kötüye kullanım senaryoları hiç düşünülmedi, bu yüzden onları durduracak bir kontrol tasarlanmadı."
+        },
+        {
+          "title": "Rate limiting yok",
+          "desc": "Sınırsız denemeye izin veren bir tasarım; credential stuffing, enumeration ve brute force peşinden gelir."
+        },
+        {
+          "title": "İş mantığı hataları",
+          "desc": "Uygulama tam kodlandığı gibi çalışır ama iş akışının kendisi kötüye kullanılabilir (bir ödeme adımını atlamak, bir indirimi tekrar kullanmak)."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Erken threat model çıkar, use case'lerin yanına abuse case'ler yaz, güvenli tasarım desenleri ve referans mimariler kullan."
+        }
+      ]
+    },
+    {
+      "sub": "#7, yeniden adlandırıldı",
+      "desc": "Saldırgan, sistemin geçersiz veya yanlış bir kullanıcıyı meşru olarak kabul etmesini sağlar. 36 CWE ile #7'de kaldı; 'Identification and Authentication Failures'tan yeniden adlandırıldı. Standart auth framework'leri görülme sıklığını azaltıyor gibi görünüyor.",
+      "children": [
+        {
+          "desc": "Başka ihlallerden sızmış kullanıcı adı/parola çiftlerini bu uygulamaya karşı tekrar denemek."
+        },
+        {
+          "title": "Zayıf session yönetimi",
+          "desc": "Tahmin edilebilir, login sonrası hiç yenilenmeyen veya logout'ta geçersiz kılınmayan session ID'ler."
+        },
+        {
+          "title": "Bozuk MFA",
+          "desc": "Atlatılabilen, geçilebilen ya da kullanıcı kabul edene kadar bildirim gönderilerek aşılabilen multi-factor."
+        },
+        {
+          "title": "JWT hataları",
+          "desc": "İmzası doğrulanmadan ya da algoritması 'none' olarak kabul edilen token'lar."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Standart bir authentication framework'ü kullan, MFA'yı zorunlu kıl, session ID'lerini yenile ve login denemelerine rate limit koy."
+        }
+      ]
+    },
+    {
+      "sub": "#8, sabit",
+      "desc": "Güven sınırlarını koruyamamak ve yazılım, kod ve veri artifact'lerinin bütünlüğünü doğrulayamamak; yukarıdaki supply chain kategorisinden daha alt bir seviyede.",
+      "children": [
+        {
+          "desc": "Güvenilmeyen serialize edilmiş verinin deserialize edilmesi; saldırgana remote code execution verebilir."
+        },
+        {
+          "title": "İmzasız güncellemeler",
+          "desc": "İmza doğrulamadan kod kuran bir otomatik güncelleme mekanizması."
+        },
+        {
+          "title": "Güvenilmeyen CDN içeriği",
+          "desc": "Bütünlük kontrolü olmadan üçüncü bir taraftan yüklenen script'ler; oradaki bir ele geçirme buradaki bir ele geçirmeye dönüşür."
+        }
+      ]
+    },
+    {
+      "sub": "#9, yeniden adlandırıldı",
+      "desc": "2025'te alerting'i vurgulamak için 'Logging and Monitoring'den yeniden adlandırıldı: alerting olmadan harika logging, incident'ları tespit etmek için çok az değer taşır. Test verisinde hep az temsil edildiği için topluluk anketiyle listeye giriyor. Bu SOC'un kendi kategorisi.",
+      "children": [
+        {
+          "title": "Eksik audit logları",
+          "desc": "Login'ler, hatalar ve yüksek değerli işlemler hiç kaydedilmez, bu yüzden bir incident yeniden kurulamaz."
+        },
+        {
+          "title": "Alert'siz loglar",
+          "desc": "Event'ler toplanır ama hiçbir şey tetiklenmez; bu kategorinin vurgulamak için yeniden adlandırıldığı başarısızlık tam olarak bu."
+        },
+        {
+          "title": "Bütünlük koruması yok",
+          "desc": "Logların saldırganın düzenleyebileceği veya silebileceği yerde saklanması; adli iz yok olur."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Logları host dışında bir SIEM'de merkezileştir, anlamlı desenlerde alert ver ve log deposunu yalnızca eklemeli yap."
+        }
+      ]
+    },
+    {
+      "sub": "#10, YENİ",
+      "desc": "2025'te yeni, 24 CWE ile. Yazılım olağandışı durumları önleyemez, tespit edemez veya onlara doğru yanıt veremez: anormal durumu durdurmaz, olduğunu fark etmez ya da sonrasında kötü tepki verir. Çökmelere, beklenmedik davranışa ve istismar edilebilir durumlara yol açar.",
+      "children": [
+        {
+          "title": "Fail open",
+          "desc": "Bir kontrol hata verdiğinde kod geçmiş gibi devam eder; reddedilmesi gereken bir istek izin verilmiş olur."
+        },
+        {
+          "title": "Hatalı hata yönetimi",
+          "desc": "Exception'ların sessizce yutulması ya da sistemi tutarsız bir durumda bırakacak şekilde ele alınması."
+        },
+        {
+          "title": "Yük altında mantık hataları",
+          "desc": "Sadece sistem stres altındayken veya eşzamanlı isteklerle vurulduğunda ortaya çıkan race condition'lar ve uç durumlar."
+        }
+      ]
+    }
+  ],
+  "name": "OWASP Top 10 : 2025"
+}

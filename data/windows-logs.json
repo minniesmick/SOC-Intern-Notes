@@ -1,0 +1,331 @@
+{
+  "id": "windows-logs",
+  "slug": "windows-logs",
+  "emoji": "🪟",
+  "accent": "#58a6ff",
+  "accentDim": "#16304d",
+  "rootFill": "#10161f",
+  "openFill": "#12171e",
+  "h1": "🪟 winlogs --sysmon",
+  "title": "Windows Logs & Sysmon",
+  "meta": "An interactive bubble concept map of Windows event logs and Sysmon for SOC analysts. Tap modules such as logon events, logon types, Kerberos, process creation, account changes, PowerShell logging, Sysmon event IDs and log tampering to expand them and read what each event ID means. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "The event IDs a SOC analyst should know by heart, what each one tells you, and what Sysmon adds on top. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. 4624, logon type 10, Sysmon 1…",
+  "rootLabel": "Windows Logs",
+  "rootTitle": "What Windows writes down",
+  "rootDesc": "Windows records security-relevant activity in event logs: logons, process starts, account changes, service installs. Out of the box many useful events are off, so audit policy and Sysmon are turned on to fill the gaps. Knowing the key event IDs lets you read an attack straight from the logs in the SIEM.",
+  "modules": [
+    {
+      "id": "basics",
+      "tag": "M1",
+      "title": "Log Basics",
+      "sub": "where events live",
+      "desc": "Event logs are stored as .evtx files under C:\\Windows\\System32\\winevt\\Logs and viewed with Event Viewer or PowerShell.",
+      "children": [
+        {
+          "title": "Security log",
+          "desc": "The main log for SOC work: logons, privilege use, account and policy changes. Only written by the system and needs admin rights to read."
+        },
+        {
+          "title": "System & Application",
+          "desc": "System: services, drivers, shutdowns (e.g. 7045 service installed). Application: app errors and messages, sometimes antivirus events."
+        },
+        {
+          "title": "Applications and Services logs",
+          "desc": "Per-feature logs such as Microsoft-Windows-PowerShell/Operational, Sysmon/Operational, TaskScheduler/Operational, Windows Defender/Operational."
+        },
+        {
+          "title": "Audit policy",
+          "desc": "Advanced Audit Policy (via GPO or auditpol.exe) decides which Security events are generated. Many important ones, like 4688, are off by default."
+        },
+        {
+          "title": "Get-WinEvent",
+          "desc": "PowerShell way to query logs, e.g. Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}. Handy on a single host; at scale use the SIEM."
+        }
+      ]
+    },
+    {
+      "id": "logon",
+      "tag": "M2",
+      "title": "Logon Events",
+      "sub": "who got in",
+      "desc": "The most searched events in any SOC. They show who authenticated, from where, and how.",
+      "children": [
+        {
+          "title": "4624 Successful logon",
+          "desc": "Fields to read: TargetUserName, LogonType, IpAddress, WorkstationName, LogonId and AuthenticationPackageName (NTLM or Kerberos)."
+        },
+        {
+          "title": "4625 Failed logon",
+          "desc": "Status and SubStatus codes explain why: 0xC000006A wrong password, 0xC0000064 no such user, 0xC0000234 account locked. Many 4625s = brute force or spraying."
+        },
+        {
+          "title": "4634 / 4647 Logoff",
+          "desc": "Match LogonId with the 4624 to know how long a session lasted."
+        },
+        {
+          "title": "4648 Explicit credentials",
+          "desc": "A process logged on with different credentials than the current user, e.g. runas or tools passing a username and password. Common in lateral movement."
+        },
+        {
+          "title": "4672 Special privileges",
+          "desc": "Logged right after a 4624 when the account has admin-level privileges. A quick way to spot admin logons."
+        },
+        {
+          "title": "4740 Account locked out",
+          "desc": "Written on the domain controller. A burst of lockouts across many users points to password spraying gone too far."
+        }
+      ]
+    },
+    {
+      "id": "types",
+      "tag": "M3",
+      "title": "Logon Types",
+      "sub": "how they got in",
+      "desc": "The LogonType field in 4624/4625 tells you the method, which often matters more than the username.",
+      "children": [
+        {
+          "title": "Type 2 Interactive",
+          "desc": "Someone typed credentials at the physical console (or via some remote tools like VNC)."
+        },
+        {
+          "title": "Type 3 Network",
+          "desc": "Access over the network: SMB shares, many remote admin tools. The most common type, and the one used by PsExec-style lateral movement."
+        },
+        {
+          "title": "Type 4 / 5",
+          "desc": "4 = Batch (scheduled tasks), 5 = Service (a service started under an account)."
+        },
+        {
+          "title": "Type 7 Unlock",
+          "desc": "User unlocked a locked workstation."
+        },
+        {
+          "title": "Type 9 NewCredentials",
+          "desc": "runas /netonly or similar: local identity stays the same, network access uses other credentials. Also seen with pass-the-hash tools."
+        },
+        {
+          "title": "Type 10 RemoteInteractive",
+          "desc": "RDP logon. Type 10 from unusual sources or to servers that users never RDP into is a classic hunt."
+        },
+        {
+          "title": "Type 11 Cached",
+          "desc": "CachedInteractive: logon with cached domain credentials when the DC was not reachable, typical for laptops off the network."
+        }
+      ]
+    },
+    {
+      "id": "kerberos",
+      "tag": "M4",
+      "title": "Kerberos & NTLM",
+      "sub": "domain controller logs",
+      "desc": "Authentication events written on domain controllers. They reveal several AD attacks.",
+      "children": [
+        {
+          "title": "4768 TGT requested",
+          "desc": "A user asked the DC for a Ticket Granting Ticket (the start of a Kerberos logon). Pre-auth type 0 here points to AS-REP roasting."
+        },
+        {
+          "title": "4769 Service ticket",
+          "desc": "A service ticket was requested. Many 4769s for different services with encryption type 0x17 (RC4) in a short time suggest Kerberoasting."
+        },
+        {
+          "title": "4771 Pre-auth failed",
+          "desc": "Kerberos version of a failed logon, usually wrong password. Useful for spotting spraying against Kerberos."
+        },
+        {
+          "title": "4776 NTLM validation",
+          "desc": "The DC validated NTLM credentials. Error codes work like 4625's. NTLM where Kerberos is expected deserves a look."
+        },
+        {
+          "title": "Ticket encryption types",
+          "desc": "0x12 / 0x11 = AES, 0x17 = RC4. Modern environments use AES; RC4 requests stand out, especially from user workstations."
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "tag": "M5",
+      "title": "Process & Persistence",
+      "sub": "what ran",
+      "desc": "Events that show programs starting and things set up to run again later.",
+      "children": [
+        {
+          "title": "4688 Process created",
+          "desc": "New process with parent process name. Enable 'Include command line in process creation events' by GPO, otherwise you only get the exe name."
+        },
+        {
+          "title": "7045 Service installed",
+          "desc": "System log: a new service was created. PsExec and many attack tools install a service, so random names or paths in Temp are a red flag."
+        },
+        {
+          "title": "4697 Service installed",
+          "desc": "The Security log version of a service install, when 'Audit Security System Extension' is enabled."
+        },
+        {
+          "title": "4698 Scheduled task",
+          "desc": "A scheduled task was created; the event includes its XML with the command. 4702 = task updated. Common persistence (T1053.005)."
+        },
+        {
+          "title": "4657 Registry value changed",
+          "desc": "Only for keys with auditing (SACL) set. Run and RunOnce keys are the usual persistence targets; Sysmon 13 covers this more easily."
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "tag": "M6",
+      "title": "Account Changes",
+      "sub": "identity tampering",
+      "desc": "Attackers create accounts and add themselves to privileged groups. These events catch it.",
+      "children": [
+        {
+          "title": "4720 User created",
+          "desc": "A new account. Outside the normal provisioning process, or created at night, it needs explaining."
+        },
+        {
+          "title": "4722 / 4725 / 4726",
+          "desc": "Account enabled / disabled / deleted. Re-enabling an old dormant account is a known attacker trick."
+        },
+        {
+          "title": "4724 / 4723 Password reset",
+          "desc": "4724: an admin reset someone's password. 4723: user changed their own. Resets of admin accounts by unusual actors are suspicious."
+        },
+        {
+          "title": "4728 / 4732 / 4756",
+          "desc": "Member added to a global / local / universal security group. Additions to Domain Admins, Enterprise Admins or local Administrators should alert."
+        },
+        {
+          "title": "4738 / 5136",
+          "desc": "4738: user account changed. 5136: directory object modified (needs DS auditing); catches changes like new SPNs or ACL edits used in AD attacks."
+        }
+      ]
+    },
+    {
+      "id": "ps",
+      "tag": "M7",
+      "title": "PowerShell Logging",
+      "sub": "the attacker's favourite",
+      "desc": "PowerShell is used by admins and attackers alike, so its logs are among the most valuable.",
+      "children": [
+        {
+          "title": "4104 Script Block",
+          "desc": "Records the code that actually ran, after decoding. Even an -EncodedCommand payload appears in readable form here. Enable Script Block Logging by GPO."
+        },
+        {
+          "title": "4103 Module logging",
+          "desc": "Records pipeline execution details, including parameters passed to commands."
+        },
+        {
+          "title": "400 / 600 Engine",
+          "desc": "Windows PowerShell log: engine start with HostApplication, useful to see version 2 being launched to dodge logging."
+        },
+        {
+          "title": "Transcription",
+          "desc": "Writes full input and output of PowerShell sessions to text files on disk or a share. Great for forensics."
+        },
+        {
+          "title": "Red flags",
+          "desc": "-enc, -nop, -w hidden, IEX, DownloadString, FromBase64String, Invoke-Mimikatz, AMSI bypass strings."
+        }
+      ]
+    },
+    {
+      "id": "sysmon",
+      "tag": "M8",
+      "title": "Sysmon Core Events",
+      "sub": "richer telemetry",
+      "desc": "Sysmon (Sysinternals) is a free driver and service that writes detailed events to Microsoft-Windows-Sysmon/Operational.",
+      "children": [
+        {
+          "title": "Event 1 Process create",
+          "desc": "Process start with full command line, hashes, parent process and its command line, user and integrity level. Better than 4688 for hunting."
+        },
+        {
+          "title": "Event 3 Network connect",
+          "desc": "TCP/UDP connections with the process that made them. Answers 'which program talked to that IP?'."
+        },
+        {
+          "title": "Event 7 Image loaded",
+          "desc": "DLL loaded by a process. Noisy, so configs filter it, but it catches DLL side-loading and unusual modules."
+        },
+        {
+          "title": "Event 8 / 10",
+          "desc": "8: CreateRemoteThread (code injection into another process). 10: ProcessAccess, e.g. a tool opening lsass.exe to dump credentials."
+        },
+        {
+          "title": "Event 11 File create",
+          "desc": "File created or overwritten. Watch for executables and scripts dropped into Temp, AppData or startup folders."
+        },
+        {
+          "title": "Event 13 Registry set",
+          "desc": "Registry value set (12 = key create/delete, 14 = rename). Easy way to watch Run keys and other persistence locations."
+        },
+        {
+          "title": "Event 22 DNS query",
+          "desc": "DNS lookups per process. Shows which program resolved a suspicious domain, something network logs alone cannot tell you."
+        }
+      ]
+    },
+    {
+      "id": "sysconfig",
+      "tag": "M9",
+      "title": "Sysmon Setup",
+      "sub": "config matters",
+      "desc": "Sysmon logs only what its XML config allows, so the config decides its value.",
+      "children": [
+        {
+          "title": "Install",
+          "desc": "sysmon64.exe -accepteula -i config.xml installs it; sysmon64.exe -c config.xml updates the config. Deploy by GPO or software distribution at scale."
+        },
+        {
+          "title": "Community configs",
+          "desc": "SwiftOnSecurity sysmon-config (a balanced start) and Olaf Hartong's sysmon-modular (ATT&CK-mapped modules) are the common bases."
+        },
+        {
+          "title": "Include / exclude",
+          "desc": "Rules filter by fields like Image, CommandLine, ParentImage or TargetFilename. Too broad = huge volume and SIEM cost; too narrow = blind spots."
+        },
+        {
+          "title": "Event 16 & 4",
+          "desc": "16: config changed. 4: Sysmon service state changed. An attacker trying to blind Sysmon shows up here first."
+        },
+        {
+          "title": "Sysmon vs EDR",
+          "desc": "EDRs like Falcon collect similar data. Sysmon still matters where there is no EDR, in labs, and for sending raw events to a SIEM you control."
+        }
+      ]
+    },
+    {
+      "id": "tamper",
+      "tag": "M10",
+      "title": "Log Tampering",
+      "sub": "covering tracks",
+      "desc": "Attackers try to delete or stop logs (ATT&CK T1070.001, T1562.002). Some of those actions are themselves logged.",
+      "children": [
+        {
+          "title": "1102 Security log cleared",
+          "desc": "Written when someone clears the Security log. Almost never legitimate on a server; should always alert."
+        },
+        {
+          "title": "104 Log cleared",
+          "desc": "System log event when another log (System, Application…) is cleared, e.g. with wevtutil cl."
+        },
+        {
+          "title": "4719 Audit policy changed",
+          "desc": "Someone changed what gets audited. Turning off auditing is a quiet way to go blind."
+        },
+        {
+          "title": "Event Log service stopped",
+          "desc": "Stopping or crashing the EventLog service (System 7036, 1100 'event logging service has shut down'). Investigate if not a planned shutdown."
+        },
+        {
+          "title": "Central collection",
+          "desc": "The real protection: forward logs to the SIEM in near real time, so local deletion does not erase the evidence."
+        }
+      ]
+    }
+  ],
+  "name": "Windows Logs & Sysmon",
+  "url": "https://claude.ai/artifact/JPHEhB7VWMYDtbkyo5G2hf"
+}

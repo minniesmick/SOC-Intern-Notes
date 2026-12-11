@@ -1,0 +1,381 @@
+{
+  "title": "Logging & SIEM Kavram Haritası",
+  "subtitle": "Tek bir log satırından doğrulanmış bir incident'a. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. CEF, sourcetype, triage…",
+  "rootLabel": "Logging & SIEM",
+  "rootTitle": "Logging & SIEM",
+  "rootDesc": "Bir SOC'un bildiği her şeyi loglardan bilir. Bu harita zinciri takip eder: bir uygulama log yazar, bir format onu taşır, SIEM toplar ve korele eder, bir kural onu alert'e çevirir ve bir analist bunun bir incident olup olmadığına karar verir. Burada somut araç olarak Splunk geçiyor ama kavramlar her SIEM'e aktarılabilir.",
+  "modules": [
+    {
+      "title": "Uygulama Logları",
+      "sub": "Kaynak",
+      "desc": "Bir uygulamanın kendi davranışı hakkında yazdığı kayıtlar. OS veya cihaz loglarından farklı olarak neyin yazılacağına uygulamanın kendi kodu karar verir; yani eksik olan şey bir toplama hatası değil, bir geliştirme kararıdır.",
+      "children": [
+        {
+          "title": "Access log",
+          "desc": "Kim neye ulaştı. Bir web sunucusu satırı client IP, zaman damgası, method ve URI, status code, byte sayısı, referer, user-agent ve yanıt süresini taşır."
+        },
+        {
+          "title": "Error log",
+          "desc": "Exception'lar ve stack trace'ler. Tespit için faydalı, kullanıcıya gösterilirse tehlikeli; o ifşa OWASP A02'dir."
+        },
+        {
+          "title": "Debug / trace log",
+          "desc": "Geliştiricinin ayrıntılı çıktısı. Production'da açık bırakılırsa iç dizin yollarını, sürümleri ve bazen kimlik bilgilerini sızdırır."
+        },
+        {
+          "title": "İçlerinde ne aranır",
+          "desc": "Tek oturumda sıralı object ID'ler (IDOR), 401/403 kümeleri (brute force), 500 patlamaları (injection denemeleri), tarayıcı user-agent'ları, olağandışı yanıt süresi desenleri (time-based SQLi)."
+        }
+      ]
+    },
+    {
+      "title": "Audit Logları",
+      "sub": "Hesap verebilirlik",
+      "desc": "Kim, ne zaman, neye, ne yaptı. Access log 'ne oldu' sorusunu yanıtlarken audit log 'kim sorumlu' sorusunu yanıtlar; bu da ona sıradan bir logun taşımadığı yasal ve düzenleyici ağırlık verir.",
+      "children": [
+        {
+          "title": "İçinde ne olmalı",
+          "desc": "Hesap oluşturma ve silme, yetki değişiklikleri, konfigürasyon değişiklikleri, hassas kayıtlara erişim, kimlik doğrulama sonuçları ve iş açısından kritik işlemler."
+        },
+        {
+          "title": "Değiştirilemezlik",
+          "desc": "Yalnızca ekleme yapılabilir ve kaynak host'un dışında saklanır. Audit trail'i düzenleyebilen bir saldırgan tüm soruşturmayı silebilir."
+        },
+        {
+          "title": "Zaman senkronizasyonu",
+          "desc": "Her kaynakta NTP. Saatler kayarsa sistemler arası korelasyon sessizce bozulur ve zaman çizelgeleri kullanılamaz hale gelir."
+        },
+        {
+          "title": "Saklama süresi",
+          "desc": "Bankacılık düzenlemeleri gün değil yıl ölçeğinde saklama süresi gerektirir ve verinin hangi index'e düşeceğini de belirler."
+        },
+        {
+          "title": "Örnekler",
+          "desc": "AWS CloudTrail, Windows Security Event Log, Linux auditd, veritabanı audit trail'leri."
+        }
+      ]
+    },
+    {
+      "sub": "RFC 5424",
+      "desc": "Hem bir taşıma protokolü hem bir format; ağ cihazları ve Unix sistemleri için uzun süredir varsayılan. UDP 514, TCP 514 veya TLS 6514 üzerinden gönderilir.",
+      "children": [
+        {
+          "title": "Yapı",
+          "desc": "Priority (facility artı severity), version, timestamp, hostname, app name, PID, message ID, structured data, ardından mesaj."
+        },
+        {
+          "title": "Serbest metin sorunu",
+          "desc": "Mesaj gövdesi standart değildir. Bir cümleden kullanıcı adını çıkarmak regex ister ve her vendor farklı yazar; bu yüzden her kaynağa ayrı bir parser gerekir."
+        },
+        {
+          "title": "Nerede karşına çıkar",
+          "desc": "Firewall'lar, switch'ler, Linux host'lar, appliance'lar; yapılandırılmış logging'den önce gelen ya da onu görmezden gelen her şey."
+        }
+      ]
+    },
+    {
+      "sub": "Common Event Format",
+      "desc": "Kökeni ArcSight. Log içeriğini standart alan adlarına normalize eder, genelde syslog üzerinden taşınır. Amaç şu: satırı hangi vendor yazmış olursa olsun src her zaman kaynak IP demektir.",
+      "children": [
+        {
+          "title": "Header",
+          "desc": "Pipe ile ayrılmış yedi alan: CEF version, device vendor, device product, device version, signature ID, name, severity."
+        },
+        {
+          "title": "Extension",
+          "desc": "Standart bir sözlük kullanan key=value çiftleri (src, dst, spt, dpt, duser, act); parser yazma yükünün çoğunu ortadan kaldırır."
+        },
+        {
+          "title": "Tasarım gereği düz",
+          "desc": "İç içe yapı yok. Basit ve öngörülebilir, ama JSON gibi yapılandırılmış nesneleri ifade edemez."
+        },
+        {
+          "title": "Nerede karşına çıkar",
+          "desc": "Özellikle güvenlik appliance'larında: firewall, IPS, DLP, mail gateway."
+        }
+      ]
+    },
+    {
+      "sub": "Yapılandırılmış",
+      "desc": "İç içe geçebilen key-value yapısı. Modern uygulamalar, cloud servisleri ve container'lar için varsayılan.",
+      "children": [
+        {
+          "title": "İç içe yapı",
+          "desc": "İlgili alanlar doğal olarak gruplanır: hem ip hem port tutan bir source nesnesi, ülke ve şehir tutan bir geo nesnesi."
+        },
+        {
+          "title": "Ödünleşim",
+          "desc": "Parse etmesi çok kolay ve ifade gücü yüksek, ama her key her event'te tekrarlandığı için hatta en büyük format; bu da ingestion hacmine mal olur."
+        },
+        {
+          "title": "Alan adlandırma",
+          "desc": "Yapı garanti, sözlük değil. ECS ve OCSF gibi şemalar tam da üstüne ortak bir sözlük koymak için var."
+        }
+      ]
+    },
+    {
+      "title": "Format Karşılaştırması",
+      "sub": "Sınav cevabı",
+      "desc": "Tek satırda fark: syslog taşımayı çözer, içeriği serbest bırakır; CEF alan adlarını standartlaştırır ama düz kalır; JSON esnek ve iç içe olabilir ama ortak bir sözlük garanti etmez.",
+      "children": [
+        {
+          "title": "Parse edilebilirlik",
+          "desc": "Syslog regex ister; CEF ve JSON doğrudan parse edilir. Yeni bir kaynak eklerken en büyük pratik fark budur."
+        },
+        {
+          "title": "Hattaki boyut",
+          "desc": "Syslog en küçük, CEF orta, JSON en büyük; bu doğrudan önemlidir çünkü çoğu SIEM ingest edilen hacme göre ücretlendirir."
+        },
+        {
+          "title": "İç içe yapı desteği",
+          "desc": "Sadece JSON. CEF ve syslog düzdür, yapılandırılmış veri ekstra alanlara düzleştirilmek zorundadır."
+        },
+        {
+          "title": "Normalizasyon",
+          "desc": "Ne gelirse gelsin SIEM onu tek ortak şemaya eşler; böylece kaynak IP her üründe tek bir aranabilir alan olur."
+        }
+      ]
+    },
+    {
+      "title": "Formatları Tanımak",
+      "sub": "Raw görünüm",
+      "desc": "Splunk'ın kendi log formatı yoktur: her event'i geldiği gibi _raw alanında saklar, bu yüzden her sourcetype farklı görünebilir. Events görünümünü List'ten Raw'a çevir ve bir satırın ilk karakterlerini aşağıdaki örneklerle karşılaştır. Adresler dokümantasyon aralıklarındandır.",
+      "children": [
+        {
+          "desc": "<134>Oct  5 10:12:01 web01 sshd[2211]: Accepted password for alice from 192.0.2.10 port 51514 ssh2 — açılı parantez içinde bir priority değeri (facility × 8 + severity), sonra timestamp, hostname, program ve PID. İki noktadan sonrası serbest metindir."
+        },
+        {
+          "title": "Syslog üzerinden CEF",
+          "desc": "<134>Oct  5 10:12:01 fw01 CEF:0|ExampleVendor|ExampleFW|1.0|100|Connection blocked|5|src=192.0.2.10 dst=198.51.100.20 dpt=445 act=blocked — syslog header'ı taşır; CEF:0'dan sonrası içeriktir. Syslog taşıma, CEF formattır; ikisi en çok bu şekilde bir araya gelir."
+        },
+        {
+          "desc": "{\"time\":\"2026-10-05T10:12:01Z\",\"user\":\"alice\",\"source\":{\"ip\":\"192.0.2.10\"},\"action\":\"login\",\"result\":\"success\"} — süslü parantezler ve tırnaklı anahtarlar, iç içe yapıyla. Cloud servisleri ve modern uygulamalara özgüdür; Splunk alanları otomatik olarak ya da | spath ile çıkarır."
+        },
+        {
+          "desc": "date=2026-10-05 time=10:12:01 type=traffic srcip=192.0.2.10 dstip=198.51.100.20 dstport=443 action=accept — CEF header'ı olmayan düz çiftler; her vendor kendi anahtar adlarını seçer. Firewall'larda yaygındır; Fortigate böyle yazar."
+        },
+        {
+          "desc": "1,2026/10/05 10:12:01,001122334455,TRAFFIC,end,2561,2026/10/05 10:12:01,192.0.2.10,198.51.100.20,... — adsız, sabit sırada virgülle ayrılmış değerler. Bir alan sadece konumuyla anlam kazanır, bu yüzden etiketlemek için vendor'ın add-on'u gerekir. Palo Alto'nun klasik formatı."
+        },
+        {
+          "desc": "LogName=Security EventCode=4624 ComputerName=PC01.example.com Message=An account was successfully logged on. — çok satırlı metin, ya da XmlWinEventLog olarak toplandığında Event xmlns=... etiketi ile başlayan XML. EventCode anahtar alandır: 4624 logon, 4625 başarısız logon, 4688 process oluşturma."
+        }
+      ]
+    },
+    {
+      "sub": "Platform",
+      "desc": "Security Information and Event Management: SIM (toplama, saklama, raporlama) ile SEM'in (gerçek zamanlı izleme ve alerting) birleşimi. Var olma sebebi şu: EDR tek endpoint'i, NDR ağı görür; saldırı ise ikisini birden geçer.",
+      "children": [
+        {
+          "title": "Toplama",
+          "desc": "Firewall, endpoint, AD, uygulama ve cloud loglarını tek bir yere çeker."
+        },
+        {
+          "title": "Normalizasyon",
+          "desc": "Her formatı ortak bir şemaya eşler; böylece alan adlarında anlaşamayan kaynaklarda tek sorgu çalışır."
+        },
+        {
+          "title": "Korelasyon",
+          "desc": "Asıl değer. Tek başına anlamsız event'ler birleşince anlam kazanır: bir bağlantı, ardından elli başarısız login, sonra bir başarılı, sonra o hesabın hiç kullanmadığı bir sunucuya dokunması."
+        },
+        {
+          "title": "Alerting",
+          "desc": "Bir desen eşleşince kurallar tetiklenir. Alerting olmadan logging, OWASP'ın 2025'te A09'u yeniden adlandırarak vurguladığı başarısızlığın ta kendisi."
+        },
+        {
+          "title": "Saklama & uyum",
+          "desc": "Soruşturma için aranabilir geçmiş ve düzenleyicilerin istediği kanıt izi."
+        },
+        {
+          "title": "Gürültü sorunu",
+          "desc": "Tines araştırmasına göre 2025'te ortalama bir SOC analisti günde 4.484 alert aldı ve %67'si incelenmeden kaldı. Tuning isteğe bağlı değil."
+        }
+      ]
+    },
+    {
+      "title": "Event → Incident",
+      "sub": "Huni",
+      "desc": "Sıklıkla gevşek kullanılan ama bir huniyi anlatan dört terim: her aşamada hacim düşer, anlam artar. Bir junior analistin gününün çoğu üçüncü adımda, dördüncüye geçip geçmemeye karar vermekle geçer.",
+      "children": [
+        {
+          "title": "Event",
+          "desc": "Bir sistemde olan herhangi bir şey. Kaydedilmesi bile gerekmez; hiç loglanmayan bir event, SOC açısından aslında hiç olmamıştır."
+        },
+        {
+          "title": "Log",
+          "desc": "Yazılıp saklanmış bir event. Hangi event'lerin log olacağı, incident'tan çok önce verilmiş bir konfigürasyon kararıdır."
+        },
+        {
+          "title": "Alert",
+          "desc": "Bir kurala veya eşiğe uyup dikkat için yükseltilmiş bir ya da daha fazla log."
+        },
+        {
+          "title": "Incident",
+          "desc": "İnceleme sonucunda gerçek bir güvenlik olayı olduğu doğrulanan alert. Her alert incident olmaz; false positive'leri doğru kapatmak, true positive'leri escalate etmek kadar işin parçasıdır."
+        },
+        {
+          "title": "Triage",
+          "desc": "Alert ile incident arasındaki karar adımı: bağlam topla, true mu false positive mi karar ver, escalate et ya da gerekçesiyle kapat."
+        },
+        {
+          "title": "Escalation sonrası",
+          "desc": "Incident response başlar: containment (örneğin host'u EDR ile izole etmek), eradication, recovery ve lessons learned."
+        }
+      ]
+    },
+    {
+      "sub": "Platform & SPL",
+      "desc": "Sadece bir güvenlik aracı değil, genel amaçlı bir makine verisi platformu. Üstündeki güvenlik ürünü Splunk Enterprise Security. Sorgu dili SPL, komutları pipe ile zincirler.",
+      "children": [
+        {
+          "title": "Forwarder",
+          "desc": "Her host'taki, logları indexer'a gönderen hafif agent."
+        },
+        {
+          "title": "Indexer",
+          "desc": "Gelen veriyi parse eder, zaman damgası ve metadata atar, index'ler ve saklar."
+        },
+        {
+          "title": "Search Head",
+          "desc": "SPL sorgularının çalıştığı ve dashboard'ların bulunduğu yer; analistin gerçekten çalıştığı konsol."
+        },
+        {
+          "title": "SPL",
+          "desc": "Pipe ile zincirlenen sorgu dili: index seç, filtrele, stats ile topla, where ile tekrar filtrele, sonra sırala. Kavramsal olarak bir PowerShell pipeline'ına yakın."
+        },
+        {
+          "title": "Enterprise Security",
+          "desc": "Hazır correlation search'ler, notable event'ler, incident review ekranı, risk-based alerting ve MITRE ATT&CK eşlemesi ekler."
+        },
+        {
+          "title": "BOTS veri setleri",
+          "desc": "Boss of the SOC: Splunk'ın ücretsiz, herkese açık saldırı senaryosu veri setleri. Gerçekçi veri üzerinde SPL öğrenmenin pratik yolu."
+        }
+      ]
+    },
+    {
+      "sub": "Splunk metadata",
+      "desc": "Splunk'ın verinin nereden geldiğini ve nasıl okunacağını bilmek için her event'e eklediği metadata. Bu üçünü doğru anlamak hızlı sorguyu yavaş sorgudan ayırır.",
+      "children": [
+        {
+          "title": "index",
+          "desc": "Verinin fiziksel olarak saklandığı yer; veri deposunda bir bölüm. Arama performansını, erişim kontrolünü ve saklama süresini belirler. Neredeyse her aramaya onunla başla."
+        },
+        {
+          "title": "source",
+          "desc": "Belirli köken: tam dosya yolu veya input noktası; örneğin bir web sunucusunun access.log'u ya da bir syslog portu."
+        },
+        {
+          "title": "sourcetype",
+          "desc": "Verinin formatı ve üçünün en önemlisi; Splunk'a event'i nasıl parse edeceğini söyler: zaman damgası nerede, alanlar nasıl çıkarılır, satır nerede biter."
+        },
+        {
+          "title": "host",
+          "desc": "Event'in geldiği makine. Diğer üçünün yanındaki dördüncü varsayılan metadata alanı."
+        },
+        {
+          "title": "Çalışılmış örnek",
+          "desc": "İki nginx sunucusu aynı index ve sourcetype'ı paylaşır ama host'ları farklıdır. Aynı sunucunun error log'unu eklersen index aynı kalır, format farklı olduğu için source ve sourcetype ikisi de değişir."
+        },
+        {
+          "title": "Sorgu hijyeni",
+          "desc": "Önce her zaman index ve sourcetype ile daralt. index=* ile aramak yavaştır ve doğurduğu lisans ve kaynak maliyeti yüzünden hoş karşılanmaz."
+        }
+      ]
+    },
+    {
+      "title": "Diğer SIEM Ürünleri",
+      "sub": "Pazar",
+      "desc": "Splunk'ın yanında adını duyacağın vendor'lar. Pazarın şeklini, son dönemde ne kadarının el değiştirdiği dahil, bilmeye değer.",
+      "children": [
+        {
+          "title": "Microsoft Sentinel",
+          "desc": "Azure üzerinde cloud-native; ortam zaten Microsoft ve Defender ağırlıklıysa en iyi uyum."
+        },
+        {
+          "title": "IBM QRadar",
+          "desc": "Düzenlemeye tabi ve bankacılık ortamlarında uzun süredir yerleşik; IBM SaaS varlıklarını 2024'te Palo Alto Networks'e sattı."
+        },
+        {
+          "title": "Elastic Security",
+          "desc": "ELK stack üzerine kurulu, açık kaynak temelli ve GB başına daha düşük maliyetli."
+        },
+        {
+          "title": "Falcon Next-Gen SIEM",
+          "desc": "CrowdStrike'ın LogScale tabanlı SIEM'i; Falcon haritasındaki M8 modülü, Falcon'un kendi telemetrisinin yanında üçüncü parti kaynakları da ingest eder."
+        },
+        {
+          "title": "Google SecOps (Chronicle)",
+          "desc": "Çok yüksek ingestion hacmi ve uzun hot retention için tasarlandı."
+        },
+        {
+          "title": "Açık kaynak seçenekler",
+          "desc": "Wazuh ve Graylog; bir home lab kurup onu Sysmon verisiyle beslemenin pratik yolu."
+        }
+      ]
+    },
+    {
+      "title": "Uygulamalı SPL",
+      "sub": "İlk sorgular",
+      "desc": "Alıştırmanın pratik yarısı: hangi veriyi görebildiğini bul, onu neyin ürettiğini öğren, sonra filtrele. Aşağıdaki alan adları web proxy loglarına özgüdür; kesin adlar vendor'a ve sourcetype'a bağlıdır, bu yüzden önce field sidebar'a bak.",
+      "children": [
+        {
+          "title": "Hangi index'leri görebiliyorum?",
+          "desc": "| eventcount summarize=false index=* rolünün arayabildiği her index'i listeler. | tstats count where index=* by index aynısını event hacmiyle verir ve sadece metadata okuduğu için hızlıdır."
+        },
+        {
+          "title": "İçlerinde ne var?",
+          "desc": "| tstats count where index=[index] by sourcetype, host bir index'i hangi sistemlerin ve log türlerinin beslediğini gösterir. Her sourcetype araştırılacak bir ipucudur: bir proxy, firewall, mail gateway ya da identity provider."
+        },
+        {
+          "title": "Kategoriye göre filtrele",
+          "desc": "index=[proxy] category=\"Gambling\" | stats count by user, url. İlk pipe'tan önceki alan-değer çiftleri arama anında filtreler; stats sonra ham event'leri tabloya çevirir."
+        },
+        {
+          "title": "Kategori + risk skoru",
+          "desc": "index=[proxy] category=\"Uncategorized\" risk_score>=70 | table _time user src_ip url action. İki koşulu birleştirmek gürültülü bir listeyi okumaya değer kısa bir listeye çevirir; uncategorized ve yüksek riskin birlikte görülmesi tek tek görülmelerinden çok daha nadirdir."
+        },
+        {
+          "title": "Kendi trafiğim",
+          "desc": "index=[proxy] user=\"[kullanıcı adın]\" earliest=-24h | stats count by domain | sort -count. Gerçekte neye göz attığını bildiğin için logların doğruyu söyleyip söylemediğini kontrol edebilirsin."
+        },
+        {
+          "title": "Neden bunu yapıyoruz",
+          "desc": "Kendi etkinliğini filtrelemek bir kalibrasyon alıştırmasıdır: bilinen gerçek, logun neyi kaydettiğini, neyi kaçırdığını ve gerçek bir kullanıcının nasıl göründüğünü gösterir. Bir soruşturmada başkasının trafiğindeki anomaliyi tanınır kılan bu baseline'dır."
+        }
+      ]
+    },
+    {
+      "title": "Bir IP'yi Araştırmak",
+      "sub": "Pratikte",
+      "desc": "Bilinmeyen bir IP'nin Splunk içinden nasıl göründüğü ve ilk tahmini yanlış çıkaran tuzaklar. Yöntem: geniş ara, IP'nin her event'te hangi rolü oynadığını oku, bir hipotez kur, sonra yazmadan önce onu çürütmeye çalış.",
+      "children": [
+        {
+          "desc": "host, logu gönderen makinedir ve çoğu zaman hostname olarak yazılır. src bağlantıyı başlatandır; dest alandır. Sadece host=[ip] aramak, IP'nin bir bağlantının öbür ucu olduğu her logu kaçırır."
+        },
+        {
+          "title": "IP'yi terim olarak ara",
+          "desc": "index=* TERM([ip]) | stats count by index, sourcetype, host IP'yi herhangi bir alanda bulur. Sonra index=* dest=[ip] | stats count by dest_port hangi servisleri sunduğunu, src=[ip] de neyle konuştuğunu gösterir."
+        },
+        {
+          "title": "Ham event'i oku",
+          "desc": "stats ve tstats event değil tablo döndürür; Events sekmesini almak için düz bir arama çalıştır. Bir event'i okla genişlet, bir değere tıklayıp aramaya ekle ve komşu satırları görmek için Show Source kullan."
+        },
+        {
+          "title": "Görünürlük sınırları",
+          "desc": "Splunk sadece toplananı görür; ağ trafiği çoğu zaman yalnızca bir firewall'u geçtiği yerde loglanır. Aynı segment içindeki trafik hiç görünmeyebilir, bu yüzden düşük bir sayı düşük etkinlik değil düşük görünürlük anlamına gelebilir."
+        },
+        {
+          "title": "Envanterde yok ≠ şüpheli",
+          "desc": "Sunucu envanterleri genellikle iş istasyonlarını içermez; onlar DHCP adresi alır ve EDR ya da AD'de takip edilir. Bir istemcinin 389 üzerinden domain controller'a LDAP konuşması normal arka plan trafiğidir, bir dizin sunucusu işareti değildir."
+        },
+        {
+          "title": "İsimler ve hipotezler",
+          "desc": "Hostname'lerdeki kısaltmalar yanıltır: DC domain controller da olabilir data center da. Bir ismi ipucu say, DNS ile doğrula (SRV kayıtları, reverse lookup) ve bir hipotezin ne zaman ve neden değiştiğini kaydet."
+        }
+      ]
+    }
+  ],
+  "name": "Logging & SIEM"
+}

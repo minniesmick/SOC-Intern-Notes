@@ -1,0 +1,323 @@
+{
+  "id": "attack-ir",
+  "slug": "attack-ir",
+  "emoji": "🧭",
+  "accent": "#e3b341",
+  "accentDim": "#4a3a12",
+  "rootFill": "#1d1a10",
+  "openFill": "#1b1812",
+  "h1": "🧭 att&ck --ir",
+  "title": "MITRE ATT&CK & Incident Response",
+  "meta": "An interactive bubble concept map of the MITRE ATT&CK framework and the incident response lifecycle. Tap modules such as tactics, techniques, Navigator, kill chain, preparation, containment, eradication, forensics and lessons learned to expand their concepts and read short explanations. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "The shared language for attacker behaviour, and the playbook a SOC follows when an alert turns into an incident. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. T1059, containment, NIST…",
+  "rootLabel": "ATT&CK + IR",
+  "rootTitle": "Name the behaviour, then handle the incident",
+  "rootDesc": "MITRE ATT&CK is a public knowledge base of how real attackers operate, organised as tactics (goals) and techniques (methods). Incident response is the structured process a team follows once an attack is confirmed: prepare, detect, contain, eradicate, recover, learn. A SOC uses ATT&CK to describe what it sees and IR to decide what to do next.",
+  "modules": [
+    {
+      "id": "matrix",
+      "tag": "M1",
+      "title": "ATT&CK Structure",
+      "sub": "how it is built",
+      "desc": "ATT&CK is maintained by MITRE and built from public reports of real intrusions. Separate matrices exist for Enterprise, Mobile and ICS.",
+      "children": [
+        {
+          "title": "Tactic",
+          "desc": "The attacker's goal at a step, the 'why'. Enterprise has 14 tactics, from Reconnaissance to Impact. IDs look like TA0006 (Credential Access)."
+        },
+        {
+          "title": "Technique",
+          "desc": "How a goal is reached, the 'how'. ID format T1003 (OS Credential Dumping). One technique can serve several tactics."
+        },
+        {
+          "title": "Sub-technique",
+          "desc": "A more specific variant, e.g. T1003.001 LSASS Memory. Detections are usually written at this level."
+        },
+        {
+          "title": "Procedure",
+          "desc": "The exact way a specific group or malware used a technique, e.g. 'APT29 used rundll32 to run its DLL'. Listed with references on each technique page."
+        },
+        {
+          "title": "Data sources",
+          "desc": "Each technique lists which telemetry can reveal it (process creation, command line, network traffic…), so you know what logs you need."
+        },
+        {
+          "title": "Mitigations",
+          "desc": "Each technique also lists preventive controls with IDs like M1026 (Privileged Account Management)."
+        }
+      ]
+    },
+    {
+      "id": "tactics",
+      "tag": "M2",
+      "title": "The 14 Tactics",
+      "sub": "attack lifecycle",
+      "desc": "Read left to right, the Enterprise tactics roughly follow an intrusion from start to finish, though real attacks jump around.",
+      "children": [
+        {
+          "title": "Recon & Resource Dev",
+          "desc": "Before touching the target: gather info, buy domains, set up infrastructure, build or obtain tools."
+        },
+        {
+          "title": "Initial Access",
+          "desc": "Getting the first foothold: phishing (T1566), exploiting public-facing apps (T1190), valid accounts (T1078), supply chain compromise (T1195)."
+        },
+        {
+          "title": "Execution & Persistence",
+          "desc": "Running code (PowerShell T1059.001, scheduled tasks) and making sure access survives reboots and password changes."
+        },
+        {
+          "title": "Priv Esc & Defense Evasion",
+          "desc": "Gaining higher rights and avoiding detection: disabling tools, obfuscation, masquerading as legit binaries. Defense Evasion has the most techniques of any tactic."
+        },
+        {
+          "title": "Cred Access & Discovery",
+          "desc": "Stealing passwords and tickets, then mapping the environment: users, groups, shares, domain trusts."
+        },
+        {
+          "title": "Lateral Movement",
+          "desc": "Moving to other hosts with stolen credentials: RDP, SMB/admin shares, WinRM, PsExec-style remote services."
+        },
+        {
+          "title": "Collection, C2, Exfil, Impact",
+          "desc": "Gathering data, talking to command-and-control, sending data out, and the final damage such as ransomware encryption (T1486)."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "tag": "M3",
+      "title": "Using ATT&CK",
+      "sub": "in the SOC",
+      "desc": "ATT&CK is most useful as a shared vocabulary and a way to measure coverage.",
+      "children": [
+        {
+          "title": "Alert mapping",
+          "desc": "Most EDR and SIEM alerts carry a technique ID. It tells you instantly what stage the attacker is at and what usually comes next."
+        },
+        {
+          "title": "ATT&CK Navigator",
+          "desc": "Free web tool to colour the matrix: e.g. green for techniques you detect, red for gaps. Layers are saved as JSON."
+        },
+        {
+          "title": "Coverage gaps",
+          "desc": "Map your detection rules to techniques to see blind spots, then prioritise the techniques that the groups targeting your sector actually use."
+        },
+        {
+          "title": "Groups & software",
+          "desc": "ATT&CK profiles threat groups (G-IDs) and malware (S-IDs) with the techniques they use. Useful for threat-informed defence."
+        },
+        {
+          "title": "Don't chase 100%",
+          "desc": "Full coverage is neither possible nor useful. Some techniques are normal admin behaviour; focus on high-value, high-likelihood ones."
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "tag": "M4",
+      "title": "Related Models",
+      "sub": "kill chain & co",
+      "desc": "Other frameworks you will hear next to ATT&CK.",
+      "children": [
+        {
+          "title": "Cyber Kill Chain",
+          "desc": "Lockheed Martin's 7 phases: recon, weaponisation, delivery, exploitation, installation, C2, actions on objectives. Simpler and more linear than ATT&CK."
+        },
+        {
+          "title": "Pyramid of Pain",
+          "desc": "David Bianco's model: blocking hashes or IPs barely bothers attackers; detecting their tools and TTPs (behaviour) hurts them most."
+        },
+        {
+          "title": "Diamond Model",
+          "desc": "Describes each event by four points: adversary, capability, infrastructure, victim. Used in threat intelligence analysis."
+        },
+        {
+          "title": "MITRE D3FEND",
+          "desc": "A companion knowledge base of defensive techniques, mapped against ATT&CK offensive techniques."
+        },
+        {
+          "title": "TTPs",
+          "desc": "Tactics, Techniques and Procedures: the behaviour of an attacker, which changes far more slowly than IOCs like IPs and hashes."
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "tag": "M5",
+      "title": "IR Frameworks",
+      "sub": "the lifecycle",
+      "desc": "Incident response follows a standard lifecycle so that nothing is skipped under pressure.",
+      "children": [
+        {
+          "title": "NIST SP 800-61",
+          "desc": "The classic NIST guide: Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity. Revision 3 (2025) aligns it with the NIST Cybersecurity Framework 2.0."
+        },
+        {
+          "title": "SANS PICERL",
+          "desc": "Six steps: Preparation, Identification, Containment, Eradication, Recovery, Lessons learned. Same idea, split differently."
+        },
+        {
+          "title": "Event vs incident",
+          "desc": "An event is anything observable (a login). An incident is an event that violates policy or threatens the organisation. Not every alert is an incident."
+        },
+        {
+          "title": "Severity levels",
+          "desc": "Incidents get a severity (e.g. SEV1 to SEV4) based on impact and scope. It decides who is paged and how fast."
+        },
+        {
+          "title": "Roles",
+          "desc": "Incident commander (decides), analysts and responders (investigate and act), communications, legal, and business owners. Clear roles avoid chaos."
+        }
+      ]
+    },
+    {
+      "id": "prep",
+      "tag": "M6",
+      "title": "Preparation",
+      "sub": "before it happens",
+      "desc": "The work done before an incident decides how well the response goes.",
+      "children": [
+        {
+          "title": "IR plan",
+          "desc": "Approved document stating scope, roles, severity definitions, escalation paths and when to involve management, legal and regulators."
+        },
+        {
+          "title": "Playbooks",
+          "desc": "Step-by-step guides for common cases: phishing, malware on endpoint, compromised account, ransomware, data leak."
+        },
+        {
+          "title": "Logging & tools",
+          "desc": "Logs centralised and retained long enough, EDR on all hosts, forensic tools ready, out-of-band communication channel prepared."
+        },
+        {
+          "title": "Tabletop exercises",
+          "desc": "Walking through a fictional incident as a team to find gaps in the plan before a real one does."
+        },
+        {
+          "title": "Contact lists",
+          "desc": "Asset owners, IT, vendors, the external IR retainer, and regulators. In a Turkish bank, BDDK rules and the national CERT (USOM) set reporting duties."
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "tag": "M7",
+      "title": "Detection & Analysis",
+      "sub": "is it real? how big?",
+      "desc": "Confirm the incident, understand what happened, and find its full scope.",
+      "children": [
+        {
+          "title": "Triage",
+          "desc": "Validate the alert, rule out false positives, assign severity. Speed matters, but so does not jumping to conclusions."
+        },
+        {
+          "title": "Scoping",
+          "desc": "Which hosts, accounts and data are involved? Search for the same IOCs and behaviours across the environment."
+        },
+        {
+          "title": "Timeline",
+          "desc": "Order every relevant event by time, from first access to now. The timeline drives every later decision and the final report."
+        },
+        {
+          "title": "Patient zero",
+          "desc": "The first compromised system or account. Finding it reveals the entry point that must be closed."
+        },
+        {
+          "title": "Documentation",
+          "desc": "Record every action with time, person and reason in the case ticket. Needed for handovers, audits and possible legal action."
+        }
+      ]
+    },
+    {
+      "id": "contain",
+      "tag": "M8",
+      "title": "Containment",
+      "sub": "stop the spread",
+      "desc": "Limit damage quickly, while keeping evidence and not tipping off the attacker too early.",
+      "children": [
+        {
+          "title": "Short-term",
+          "desc": "Fast actions: network-isolate hosts with EDR, disable accounts, block IPs and domains, revoke sessions and tokens."
+        },
+        {
+          "title": "Long-term",
+          "desc": "Temporary fixes that let the business keep running while you prepare a clean rebuild: segmenting networks, extra monitoring."
+        },
+        {
+          "title": "Evidence first",
+          "desc": "Capture memory and key logs before rebooting or wiping. Many attacker tools live only in memory."
+        },
+        {
+          "title": "Timing",
+          "desc": "Contain too early and a careful attacker may switch to other access you have not found. Contain too late and damage grows. The incident commander decides."
+        },
+        {
+          "title": "Credential reset",
+          "desc": "If domain admin was compromised, resetting passwords is not enough: the KRBTGT account must be reset twice to invalidate forged Kerberos tickets."
+        }
+      ]
+    },
+    {
+      "id": "eradicate",
+      "tag": "M9",
+      "title": "Eradication & Recovery",
+      "sub": "clean and restore",
+      "desc": "Remove every trace of the attacker, then bring systems back safely.",
+      "children": [
+        {
+          "title": "Remove persistence",
+          "desc": "Delete malware, backdoor accounts, scheduled tasks, services and web shells found during scoping."
+        },
+        {
+          "title": "Rebuild vs clean",
+          "desc": "For serious compromises, rebuilding from known-good images is safer than trying to clean a host."
+        },
+        {
+          "title": "Close the entry",
+          "desc": "Patch the exploited vulnerability, fix the misconfiguration, enforce MFA where a password was the way in."
+        },
+        {
+          "title": "Restore & monitor",
+          "desc": "Restore from clean, tested backups and watch the restored systems closely for signs of return."
+        },
+        {
+          "title": "Ransomware specifics",
+          "desc": "Check backups were not touched, identify the strain (ID Ransomware, vendor reports), and check whether data was stolen before encryption (double extortion)."
+        }
+      ]
+    },
+    {
+      "id": "post",
+      "tag": "M10",
+      "title": "Post-Incident",
+      "sub": "learn & report",
+      "desc": "The incident ends with improvements, not just a closed ticket.",
+      "children": [
+        {
+          "title": "Lessons learned",
+          "desc": "Blameless review within days: what happened, what went well, what failed, what changes. Actions get owners and dates."
+        },
+        {
+          "title": "New detections",
+          "desc": "Every incident should produce rules for the techniques that were missed or caught late."
+        },
+        {
+          "title": "Incident report",
+          "desc": "Executive summary, timeline, root cause, impact, actions taken, recommendations. Written so both management and engineers can use it."
+        },
+        {
+          "title": "Regulatory reporting",
+          "desc": "Banks, and companies handling personal data, have legal notification duties with deadlines, e.g. KVKK data breach notifications in Turkey or GDPR's 72 hours in the EU."
+        },
+        {
+          "title": "Metrics",
+          "desc": "MTTD (mean time to detect), MTTR (mean time to respond/recover), dwell time. Tracked over time to show whether the SOC is improving."
+        }
+      ]
+    }
+  ],
+  "name": "MITRE ATT&CK & Incident Response",
+  "url": "https://claude.ai/artifact/SZNQ652r5nyNuSaUCmPoXe"
+}

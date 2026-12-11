@@ -1,0 +1,315 @@
+{
+  "id": "soar",
+  "slug": "soar",
+  "emoji": "🤖",
+  "accent": "#5ab0ff",
+  "accentDim": "#1a334a",
+  "rootFill": "#121b25",
+  "openFill": "#141a23",
+  "h1": "🤖 soar --playbook",
+  "title": "SOAR & Playbooks",
+  "meta": "An interactive bubble concept map of SOAR and playbooks for SOC teams: what security orchestration, automation and response is, playbook design, triggers, enrichment, case management, integrations, common playbooks such as phishing and malware, human approval, metrics and tools like Shuffle, TheHive and Cortex XSOAR. Tap modules to expand concepts. A study note in a series of security concept maps.",
+  "subtitle": "Turning repeatable SOC work into playbooks: automate the boring parts, keep humans on decisions. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. playbook, approval, MTTR…",
+  "rootLabel": "SOAR",
+  "rootTitle": "Automate the repeatable",
+  "rootDesc": "SOAR (security orchestration, automation and response) connects the SOC's tools and runs playbooks: step-by-step workflows that enrich alerts, open cases, ask for approvals and take response actions. Done well it cuts triage time and analyst fatigue; done badly it automates mistakes at machine speed.",
+  "modules": [
+    {
+      "id": "basics",
+      "tag": "M1",
+      "title": "SOAR Basics",
+      "sub": "what it is",
+      "desc": "The three parts of SOAR and why SOCs adopt it.",
+      "children": [
+        {
+          "title": "Orchestration",
+          "desc": "Connecting different tools (SIEM, EDR, email, firewall, ticketing) so they work together through APIs."
+        },
+        {
+          "title": "Automation",
+          "desc": "Running steps without a human: look up an IP, pull an email, add a tag, send a notification."
+        },
+        {
+          "title": "Response",
+          "desc": "Taking action on threats: isolate a host, block a domain, disable an account, reset a password."
+        },
+        {
+          "title": "Why SOCs need it",
+          "desc": "Alert volume grows faster than teams. Automation removes repetitive work so analysts spend time on judgement."
+        },
+        {
+          "title": "SOAR vs SIEM",
+          "desc": "The SIEM collects and correlates data to produce alerts; SOAR takes those alerts and works them. Many platforms now combine both."
+        }
+      ]
+    },
+    {
+      "id": "playbook",
+      "tag": "M2",
+      "title": "Playbook Design",
+      "sub": "the workflow",
+      "desc": "A playbook is a documented, repeatable response to a type of alert or incident.",
+      "children": [
+        {
+          "title": "Runbook vs playbook",
+          "desc": "A runbook is usually a human checklist; a playbook is the automated or semi-automated version that a SOAR engine runs."
+        },
+        {
+          "title": "Inputs & outputs",
+          "desc": "Define what the playbook receives (alert fields, indicators) and what it must produce (verdict, case, actions)."
+        },
+        {
+          "title": "Branches",
+          "desc": "Decisions based on results: if the hash is known-malicious, contain; if unknown, send to sandbox; if clean, close."
+        },
+        {
+          "title": "Error handling",
+          "desc": "APIs fail and rate limits hit. Every step needs a timeout, retries and a fallback such as 'assign to analyst'."
+        },
+        {
+          "title": "Start small",
+          "desc": "Automate enrichment first, then notifications, and only then response actions once the logic is trusted."
+        }
+      ]
+    },
+    {
+      "id": "triggers",
+      "tag": "M3",
+      "title": "Triggers & Inputs",
+      "sub": "what starts it",
+      "desc": "Playbooks start from events, schedules or people.",
+      "children": [
+        {
+          "title": "SIEM alerts",
+          "desc": "The most common trigger: a correlation rule fires and sends the alert with its fields to the SOAR platform."
+        },
+        {
+          "title": "Webhooks",
+          "desc": "Tools push events over HTTP, e.g. an EDR detection or a user-reported phishing email."
+        },
+        {
+          "title": "Mailbox polling",
+          "desc": "Reading a shared phishing-report mailbox and starting a playbook for each new message."
+        },
+        {
+          "title": "Schedules",
+          "desc": "Timed jobs: daily IOC sweeps, weekly account reviews, expiring old blocks."
+        },
+        {
+          "title": "Manual run",
+          "desc": "An analyst starts a playbook from a case, e.g. 'collect triage package from this host'."
+        }
+      ]
+    },
+    {
+      "id": "enrich",
+      "tag": "M4",
+      "title": "Enrichment",
+      "sub": "the safest win",
+      "desc": "Automatic context gathering is the most common and lowest-risk automation.",
+      "children": [
+        {
+          "title": "Indicator lookups",
+          "desc": "Query VirusTotal, AbuseIPDB, internal TIP and allow-lists for every IP, domain, URL and hash in the alert."
+        },
+        {
+          "title": "Asset context",
+          "desc": "Look up the host in the CMDB: owner, department, criticality, operating system, internet-facing or not."
+        },
+        {
+          "title": "User context",
+          "desc": "Directory data: role, manager, VIP or privileged status, recent password changes, MFA status."
+        },
+        {
+          "title": "Related alerts",
+          "desc": "Search the SIEM for other alerts on the same host, user or indicator in the last days."
+        },
+        {
+          "title": "Scoring",
+          "desc": "Combine the results into a risk score or suggested verdict that helps the analyst decide quickly."
+        }
+      ]
+    },
+    {
+      "id": "cases",
+      "tag": "M5",
+      "title": "Case Management",
+      "sub": "tracking the work",
+      "desc": "Every investigation needs a record of evidence, decisions and actions.",
+      "children": [
+        {
+          "title": "Cases & tasks",
+          "desc": "A case groups alerts, observables, tasks and notes for one incident, with an owner and a status."
+        },
+        {
+          "title": "Observables",
+          "desc": "Indicators attached to a case (IP, hash, user) that can be enriched and reused across cases."
+        },
+        {
+          "title": "SLA timers",
+          "desc": "Track time to acknowledge and time to resolve per severity, and escalate when they run out."
+        },
+        {
+          "title": "Audit trail",
+          "desc": "Every automated and manual action is logged with time and actor, which matters for regulators and post-incident review."
+        },
+        {
+          "title": "Ticketing integration",
+          "desc": "Sync with ServiceNow, Jira or the bank's ITSM so IT teams receive tasks such as reimaging a laptop."
+        }
+      ]
+    },
+    {
+      "id": "integrations",
+      "tag": "M6",
+      "title": "Integrations",
+      "sub": "the connectors",
+      "desc": "SOAR is only as useful as the tools it can talk to.",
+      "children": [
+        {
+          "title": "APIs & apps",
+          "desc": "Each tool is connected through an app or connector that wraps its API: SIEM, EDR, mail, firewall, IAM, TIP."
+        },
+        {
+          "title": "Service accounts",
+          "desc": "Integrations use API keys or service accounts. Give them least privilege, store secrets in a vault and rotate them."
+        },
+        {
+          "title": "EDR actions",
+          "desc": "Isolate a host, kill a process, collect files or run a script, e.g. through CrowdStrike Falcon's API."
+        },
+        {
+          "title": "Email actions",
+          "desc": "Search and pull a phishing email from every mailbox, block the sender, or notify the reporter."
+        },
+        {
+          "title": "Identity actions",
+          "desc": "Disable an account, revoke sessions, force a password reset or MFA re-registration."
+        }
+      ]
+    },
+    {
+      "id": "common",
+      "tag": "M7",
+      "title": "Common Playbooks",
+      "sub": "what SOCs automate",
+      "desc": "Playbooks most teams build first.",
+      "children": [
+        {
+          "title": "Phishing triage",
+          "desc": "Parse the reported email, extract URLs and attachments, check reputation, sandbox files, search for other recipients, and pull or close."
+        },
+        {
+          "title": "Malware alert",
+          "desc": "Enrich the hash, check the process tree in EDR, isolate the host if confidence is high, and open a case."
+        },
+        {
+          "title": "Suspicious login",
+          "desc": "Check impossible travel, new device and VPN data; ask the user to confirm; revoke sessions if they deny it."
+        },
+        {
+          "title": "IOC blocking",
+          "desc": "Take vetted indicators from a report and push them to firewall, proxy, EDR and mail filters, with an expiry date."
+        },
+        {
+          "title": "Vulnerability alerts",
+          "desc": "Match a new critical CVE with the asset inventory and open tickets for owners of affected systems."
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "tag": "M8",
+      "title": "Human in the Loop",
+      "sub": "keep control",
+      "desc": "Not every step should run on its own, especially in a bank.",
+      "children": [
+        {
+          "title": "Approval steps",
+          "desc": "The playbook pauses and asks an analyst or manager to approve actions like isolating a server or disabling an executive's account."
+        },
+        {
+          "title": "Blast radius",
+          "desc": "Judge what an action can break. Blocking a CDN IP or isolating a payment server can stop the business."
+        },
+        {
+          "title": "Allow-lists",
+          "desc": "Protect critical assets, VIP accounts and trusted domains from automated actions."
+        },
+        {
+          "title": "Reversibility",
+          "desc": "Prefer actions that can be undone easily, and record how to roll each one back."
+        },
+        {
+          "title": "Change management",
+          "desc": "Treat playbooks like code: review, test in a lab, version them and document changes."
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "tag": "M9",
+      "title": "Metrics",
+      "sub": "proving value",
+      "desc": "Measure whether automation actually helps.",
+      "children": [
+        {
+          "title": "MTTD & MTTR",
+          "desc": "Mean time to detect and mean time to respond. Automation should reduce both."
+        },
+        {
+          "title": "Time saved",
+          "desc": "Minutes saved per run multiplied by runs per month is a simple way to show value to management."
+        },
+        {
+          "title": "Auto-closed rate",
+          "desc": "Share of alerts closed by automation. Watch it with quality checks so true positives are not closed by mistake."
+        },
+        {
+          "title": "Failure rate",
+          "desc": "How often playbooks fail or fall back to a human; high rates point to broken integrations."
+        },
+        {
+          "title": "Analyst feedback",
+          "desc": "Ask analysts which steps still waste time; they know what to automate next."
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "tag": "M10",
+      "title": "Tools",
+      "sub": "platforms",
+      "desc": "Commercial and open-source options.",
+      "children": [
+        {
+          "title": "Cortex XSOAR",
+          "desc": "Palo Alto Networks' SOAR platform with a large marketplace of integrations and playbooks."
+        },
+        {
+          "title": "Splunk SOAR",
+          "desc": "Formerly Phantom; tightly linked with Splunk SIEM, playbooks built visually or in Python."
+        },
+        {
+          "title": "Falcon Fusion",
+          "desc": "CrowdStrike's built-in workflow automation in the Falcon platform, triggered by detections and incidents."
+        },
+        {
+          "title": "Shuffle",
+          "desc": "Open-source SOAR with a visual workflow editor; good for learning and home labs."
+        },
+        {
+          "title": "TheHive & Cortex",
+          "desc": "Open-source case management (TheHive) with Cortex analyzers and responders for enrichment and actions."
+        },
+        {
+          "title": "Microsoft Sentinel",
+          "desc": "Uses Logic Apps playbooks and automation rules for SOAR-style response in Azure."
+        }
+      ]
+    }
+  ],
+  "name": "SOAR & Playbooks",
+  "url": "https://claude.ai/artifact/3xcRicbcie9swxLYpfuC3F"
+}

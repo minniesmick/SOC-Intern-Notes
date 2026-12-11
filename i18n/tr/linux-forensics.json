@@ -1,0 +1,281 @@
+{
+  "title": "Linux Logları ve Forensics",
+  "subtitle": "Linux sunucuların kanıtlarını nerede tuttuğu, saldırganların neyi değiştirdiği ve ipuçlarını yok etmeden bir host'un nasıl triage edileceği. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. auth.log, cron, auditd…",
+  "rootLabel": "Linux",
+  "rootTitle": "Sunucuların çoğu Linux",
+  "rootDesc": "Web sunucuları, veritabanları, container'lar ve bulut iş yükleri çoğunlukla Linux üzerinde çalışır; bu yüzden bir bankanın internete açık sistemlerine ulaşan saldırganlar genelde birine düşer. Linux logları Windows event'lerinden farklı yerlerde durur, kalıcılık farklı çalışır ve canlı triage dikkatli, salt okunur bir yaklaşım ister.",
+  "modules": [
+    {
+      "title": "Log Konumları",
+      "sub": "/var/log",
+      "desc": "Çoğu dağıtımda hâlâ bulunan klasik syslog tarzı metin logları.",
+      "children": [
+        {
+          "title": "auth.log / secure",
+          "desc": "Kimlik doğrulama olayları: SSH girişleri, sudo kullanımı, su, başarısız şifreler. Debian/Ubuntu'da auth.log, RHEL/CentOS'ta secure."
+        },
+        {
+          "title": "syslog / messages",
+          "desc": "Servislerden ve kernel'den gelen genel sistem mesajları. Debian/Ubuntu'da syslog, RHEL ailesinde messages."
+        },
+        {
+          "title": "Web sunucu logları",
+          "desc": "Apache ve Nginx access ve error logları istekleri, durum kodlarını ve user agent'ları gösterir; web saldırıları ve web shell'ler için kritiktir."
+        },
+        {
+          "title": "wtmp, btmp, lastlog",
+          "desc": "Binary giriş kayıtları: başarılı girişler için wtmp (last ile okunur), başarısızlar için btmp (lastb), kullanıcı başına son giriş için lastlog."
+        },
+        {
+          "title": "Log rotasyonu",
+          "desc": "logrotate eski logları sıkıştırır ve siler (.1, .gz). Döndürülmüş dosyaları kontrol et ve saldırganların logları silebileceğini veya kesebileceğini unutma."
+        }
+      ]
+    },
+    {
+      "title": "journald ve rsyslog",
+      "sub": "modern loglama",
+      "desc": "systemd journal'ı ve syslog daemon'ları logları toplar ve iletir.",
+      "children": [
+        {
+          "title": "journalctl",
+          "desc": "systemd journal'ını sorgula: journalctl -u ssh, --since '1 hour ago', -p err veya root'un olayları için _UID=0."
+        },
+        {
+          "title": "Kalıcı journal",
+          "desc": "/var/log/journal yoksa journal bellekte yaşar ve yeniden başlatmada kaybolur. Ona güvenmeden önce bunu kontrol et."
+        },
+        {
+          "title": "rsyslog iletimi",
+          "desc": "rsyslog veya syslog-ng logları merkezi bir sunucuya veya SIEM'e gönderir; host silinse bile kanıt hayatta kalır."
+        },
+        {
+          "title": "Facility ve severity",
+          "desc": "Syslog mesajları filtreleme ve yönlendirme için bir facility (auth, kern, daemon…) ve severity (emerg'den debug'a) taşır."
+        },
+        {
+          "title": "Zaman damgaları ve saat dilimleri",
+          "desc": "Host'lar ve loglar arasındaki karışık saat dilimleri zaman çizelgesi hatalarına yol açar. Host'un saat dilimini ve NTP'nin çalışıp çalışmadığını not et."
+        }
+      ]
+    },
+    {
+      "title": "auditd",
+      "sub": "ayrıntılı denetim",
+      "desc": "Linux audit framework'ü güvenlik izleme için system call'ları ve dosya erişimini kaydeder.",
+      "children": [
+        {
+          "title": "Audit kuralları",
+          "desc": "Kimin neyi değiştirdiğini veya çalıştırdığını kaydetmek için dosyaları (-w /etc/passwd -p wa) veya system call'ları (execve) izle."
+        },
+        {
+          "title": "execve loglama",
+          "desc": "Çalıştırılan her komutu argümanlarıyla kaydetmek, Windows'taki Sysmon Event 1'e benzer bir süreç izi verir."
+        },
+        {
+          "title": "ausearch ve aureport",
+          "desc": "Audit logunu anahtar, kullanıcı veya zamana göre ara ve girişlerin, komutların ve başarısızlıkların özetlerini üret."
+        },
+        {
+          "title": "auid",
+          "desc": "Audit user ID'si sudo veya su sonrasında aynı kalır; böylece root komutunu gerçekte hangi orijinal kullanıcının çalıştırdığını görebilirsin."
+        },
+        {
+          "title": "Alternatifler",
+          "desc": "EDR ajanları, Linux için Sysmon, osquery veya Falco gibi eBPF araçları daha kolay yönetimle benzer görünürlük sağlar."
+        }
+      ]
+    },
+    {
+      "title": "Erişim ve Kimlik",
+      "sub": "nasıl giriyorlar",
+      "desc": "Saldırganların Linux hesaplarına ulaşmasının ve kullanmasının tipik yolları.",
+      "children": [
+        {
+          "title": "SSH brute force",
+          "desc": "Tek bir IP'den çok sayıda 'Failed password' satırı ve ardından bir 'Accepted' satırı, tahmin edilmiş bir şifre demektir. Fail2ban ve sadece anahtarla giriş yardımcı olur."
+        },
+        {
+          "title": "SSH anahtarları",
+          "desc": "Saldırganlar sessizce tekrar erişmek için kendi public key'lerini ~/.ssh/authorized_keys dosyasına ekler. Her kullanıcının dosyasını ve değişiklik zamanını kontrol et."
+        },
+        {
+          "title": "sudo kötüye kullanımı",
+          "desc": "sudoers girdilerine ve NOPASSWD kurallarına bak; sudo log satırları kimin hangi komutu root olarak çalıştırdığını gösterir."
+        },
+        {
+          "title": "Yeni veya değişmiş hesaplar",
+          "desc": "/etc/passwd'de beklenmedik kullanıcılar, ikinci bir UID 0 hesabı veya /etc/shadow ve gruplarda değişiklikler."
+        },
+        {
+          "title": "Web shell'ler",
+          "desc": "Bir web sunucusuna yüklenmiş, komut çalıştıran script'ler (PHP, JSP). Web root'larında garip dosyalara ve shell başlatan web sunucu süreçlerine bak."
+        }
+      ]
+    },
+    {
+      "title": "Kalıcılık",
+      "sub": "makinede kalmak",
+      "desc": "Saldırganların erişimlerini yeniden başlatmalardan sağ çıkardığı yerler.",
+      "children": [
+        {
+          "title": "cron ve at",
+          "desc": "/etc/crontab, /etc/cron.*, /var/spool/cron ve kullanıcı crontab'larındaki zamanlanmış işler (crontab -l -u kullanıcı)."
+        },
+        {
+          "title": "systemd servisleri ve timer'ları",
+          "desc": "/etc/systemd/system veya ~/.config/systemd/user içinde zararlı bir program başlatan yeni unit dosyaları."
+        },
+        {
+          "title": "Shell profilleri",
+          "desc": ".bashrc, .profile veya /etc/profile.d'ye eklenen komutlar her kullanıcı girişinde çalışır."
+        },
+        {
+          "title": "LD_PRELOAD ve kütüphaneler",
+          "desc": "/etc/ld.so.preload veya LD_PRELOAD her sürece bir kütüphaneyi zorla yükler; yaygın bir user-mode rootkit hilesidir."
+        },
+        {
+          "title": "Kernel modülleri",
+          "desc": "Zararlı modüller (lsmod, /lib/modules) süreçleri ve dosyaları gizleyebilir; ciddi bir ele geçirmenin işareti."
+        }
+      ]
+    },
+    {
+      "title": "Canlı Triage",
+      "sub": "şu an ne çalışıyor",
+      "desc": "Çalışan bir host üzerinde hızlı, salt okunur kontroller. Bir şeyi değiştirmeden önce topla.",
+      "children": [
+        {
+          "title": "Süreçler",
+          "desc": "ps auxf, top ve /proc çalışan süreçleri, parent'larını ve sahiplerini gösterir. Web sunucu kullanıcısı altında bir shell kırmızı bayraktır."
+        },
+        {
+          "title": "/proc hileleri",
+          "desc": "/proc/PID/exe gerçek binary'yi gösterir (silinmiş olsa bile), cmdline argümanları, environ ise ortam değişkenlerini."
+        },
+        {
+          "title": "Ağ bağlantıları",
+          "desc": "ss -tunap veya netstat dinleyen portları ve canlı bağlantıları sahip süreçle birlikte listeler."
+        },
+        {
+          "title": "Açık dosyalar",
+          "desc": "lsof her sürecin tuttuğu dosya ve socket'leri gösterir; hâlâ kullanımda olan silinmiş dosyalar dahil."
+        },
+        {
+          "title": "Güvenilir araçlar",
+          "desc": "Saldırgan ps veya ls'i değiştirmiş olabilir. USB'den statik derlenmiş araçlar veya UAC gibi bir toplama script'i kullan."
+        }
+      ]
+    },
+    {
+      "title": "Dosya Sistemi İzleri",
+      "sub": "diskte ne var",
+      "desc": "Bir sızmanın hikâyesini anlatan dosyalar ve metadata.",
+      "children": [
+        {
+          "title": "Shell geçmişi",
+          "desc": "~/.bash_history bir kullanıcının yazdığı komutları listeler; saldırganlar genelde temizler veya HISTFILE=/dev/null ile kapatır."
+        },
+        {
+          "title": "/tmp ve /dev/shm",
+          "desc": "Saldırganların araç ve miner bıraktığı herkesin yazabildiği klasörler; /dev/shm bellekte yaşar."
+        },
+        {
+          "title": "Zaman damgaları",
+          "desc": "stat erişim, değişiklik ve change zamanlarını gösterir. Dosyaları olay saatine yakın change zamanına göre sıralamak bırakılmış araçları bulur."
+        },
+        {
+          "title": "SUID binary'ler",
+          "desc": "Sahibinin (genelde root) yetkisiyle çalışan programlar. Beklenmedik bir SUID dosyası klasik bir backdoor veya yetki yükseltme yoludur."
+        },
+        {
+          "title": "Paket doğrulama",
+          "desc": "rpm -Va veya debsums kurulu dosyaları paket hash'leriyle karşılaştırarak değiştirilmiş sistem binary'lerini bulur."
+        }
+      ]
+    },
+    {
+      "title": "Kanıt Toplama",
+      "sub": "adli açıdan sağlam",
+      "desc": "Uçuculuk sırasına göre topla ve kanıtı güvenilir tut.",
+      "children": [
+        {
+          "title": "Uçuculuk sırası",
+          "desc": "Önce bellek ve ağ durumu, sonra çalışan süreçler, sonra disk. Yeniden başlatmak veya kapatmak en uçucu veriyi kaybettirir."
+        },
+        {
+          "title": "Bellek yakalama",
+          "desc": "AVML veya LiME RAM'i döker; Volatility 3 de imajdan süreçleri, bağlantıları ve gizli modülleri listeler."
+        },
+        {
+          "title": "Disk imajları",
+          "desc": "dd veya dc3dd bit bit kopya oluşturur. İmajı hash'le (SHA256) ve asla orijinal üzerinde değil, kopya üzerinde çalış."
+        },
+        {
+          "title": "Triage toplayıcıları",
+          "desc": "UAC (Unix-like Artifacts Collector) veya Velociraptor logları, yapılandırmaları ve izleri birçok host'ta dakikalar içinde toplar."
+        },
+        {
+          "title": "Delil zinciri",
+          "desc": "Kanıt hukuki işlem için gerekebileceğinden, neyi kimin, ne zaman, nasıl topladığını ve nerede saklandığını kaydet."
+        }
+      ]
+    },
+    {
+      "title": "Yaygın Saldırılar",
+      "sub": "göreceklerin",
+      "desc": "Linux sunucularda tekrar tekrar görülen örüntüler.",
+      "children": [
+        {
+          "title": "Kripto miner'lar",
+          "desc": "Yüksek CPU, xmrig gibi veya rastgele adlı süreçler ve mining pool'larına bağlantılar. Genelde açık bırakılmış bir servisin ilk işaretidir."
+        },
+        {
+          "title": "İstismar edilen web uygulamaları",
+          "desc": "Zafiyetli CMS eklentileri, framework'ler veya servisler web kullanıcısı olarak shell verir, ardından yetki yükseltme gelir."
+        },
+        {
+          "title": "Yetki yükseltme",
+          "desc": "Kernel exploit'leri, sudo yanlış yapılandırmaları, yazılabilir cron script'leri veya SUID binary'ler normal kullanıcıdan root'a götürür."
+        },
+        {
+          "title": "Botnet ve DDoS bot'ları",
+          "desc": "Zayıf sunucularda Mirai varyantları gibi IoT tarzı malware'ler; toplu tarama ve dışarıya flood ile."
+        },
+        {
+          "title": "Linux ransomware",
+          "desc": "Gruplar artık sanal makineleri ve veritabanlarını tek seferde şifrelemek için ESXi ve Linux sunucuları hedefliyor."
+        }
+      ]
+    },
+    {
+      "title": "Bulut ve Container'lar",
+      "sub": "modern Linux",
+      "desc": "İş yükleri kısa ömürlü ve yönetilen olduğunda forensics değişir.",
+      "children": [
+        {
+          "title": "Kısa ömürlü host'lar",
+          "desc": "Otomatik ölçekleme ve container'lar sen bakmadan host'u silebilir. Merkezi loglama ve snapshot'lar şarttır."
+        },
+        {
+          "title": "Container logları",
+          "desc": "docker logs ve Kubernetes pod logları uygulama çıktısını gösterir; Falco gibi runtime araçları şüpheli syscall'ları izler."
+        },
+        {
+          "title": "Snapshot'lar",
+          "desc": "Bulutta şüpheli bir VM'e giriş yapmak yerine diskinin snapshot'ını al ve izole bir hesapta analiz et."
+        },
+        {
+          "title": "Bulut audit logları",
+          "desc": "Instance'ı veya anahtarlarını kimin değiştirdiğini görmek için host kanıtını CloudTrail veya Azure activity loglarıyla birleştir."
+        },
+        {
+          "title": "Değişmez yeniden kurulum",
+          "desc": "Kanıtı topladıktan sonra ele geçirilmiş host'u temizlemek yerine bilinen temiz bir imajdan yeniden kur."
+        }
+      ]
+    }
+  ],
+  "name": "Linux Logları & Forensics"
+}

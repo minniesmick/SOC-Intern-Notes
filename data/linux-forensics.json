@@ -1,0 +1,311 @@
+{
+  "id": "linux-forensics",
+  "slug": "linux-forensics",
+  "emoji": "🐧",
+  "accent": "#f2c94c",
+  "accentDim": "#463a16",
+  "rootFill": "#1b1c1a",
+  "openFill": "#191b1d",
+  "h1": "🐧 linux --dfir",
+  "title": "Linux Logs & Forensics",
+  "meta": "An interactive bubble concept map of Linux logs and forensics for SOC analysts: log locations, journald, auth.log, auditd, persistence mechanisms, process and network triage, file system artefacts, memory and disk evidence, and common Linux attack patterns. Tap modules to expand concepts. A study note in a series of security concept maps.",
+  "subtitle": "Where Linux servers keep their evidence, what attackers change, and how to triage a host without destroying clues. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. auth.log, cron, auditd…",
+  "rootLabel": "Linux",
+  "rootTitle": "Most servers run Linux",
+  "rootDesc": "Web servers, databases, containers and cloud workloads mostly run Linux, so attackers who reach a bank's internet-facing systems often land on one. Linux logs live in different places than Windows events, persistence works differently, and live triage needs a careful, read-only approach.",
+  "modules": [
+    {
+      "id": "logs",
+      "tag": "M1",
+      "title": "Log Locations",
+      "sub": "/var/log",
+      "desc": "Classic syslog-style text logs, still present on most distributions.",
+      "children": [
+        {
+          "title": "auth.log / secure",
+          "desc": "Authentication events: SSH logins, sudo use, su, failed passwords. auth.log on Debian/Ubuntu, secure on RHEL/CentOS."
+        },
+        {
+          "title": "syslog / messages",
+          "desc": "General system messages from services and the kernel. syslog on Debian/Ubuntu, messages on RHEL family."
+        },
+        {
+          "title": "Web server logs",
+          "desc": "Apache and Nginx access and error logs show requests, status codes and user agents; key for web attacks and web shells."
+        },
+        {
+          "title": "wtmp, btmp, lastlog",
+          "desc": "Binary login records: wtmp for successful logins (read with last), btmp for failures (lastb), lastlog for last login per user."
+        },
+        {
+          "title": "Log rotation",
+          "desc": "logrotate compresses and deletes old logs (.1, .gz). Check rotated files, and note that attackers may delete or truncate logs."
+        }
+      ]
+    },
+    {
+      "id": "journald",
+      "tag": "M2",
+      "title": "journald & rsyslog",
+      "sub": "modern logging",
+      "desc": "systemd's journal and syslog daemons collect and forward logs.",
+      "children": [
+        {
+          "title": "journalctl",
+          "desc": "Query the systemd journal: journalctl -u ssh, --since '1 hour ago', -p err, or _UID=0 for root's events."
+        },
+        {
+          "title": "Persistent journal",
+          "desc": "Without /var/log/journal the journal lives in memory and is lost on reboot. Check this before relying on it."
+        },
+        {
+          "title": "rsyslog forwarding",
+          "desc": "rsyslog or syslog-ng send logs to a central server or SIEM, so evidence survives if the host is wiped."
+        },
+        {
+          "title": "Facilities & severity",
+          "desc": "Syslog messages carry a facility (auth, kern, daemon…) and severity (emerg to debug) used for filtering and routing."
+        },
+        {
+          "title": "Timestamps & time zones",
+          "desc": "Mixed time zones between hosts and logs cause timeline errors. Note the host's zone and whether NTP was working."
+        }
+      ]
+    },
+    {
+      "id": "auditd",
+      "tag": "M3",
+      "title": "auditd",
+      "sub": "detailed auditing",
+      "desc": "The Linux audit framework records system calls and file access for security monitoring.",
+      "children": [
+        {
+          "title": "Audit rules",
+          "desc": "Watch files (-w /etc/passwd -p wa) or system calls (execve) to record who changed or ran what."
+        },
+        {
+          "title": "execve logging",
+          "desc": "Recording every executed command with its arguments gives a process trail similar to Sysmon Event 1 on Windows."
+        },
+        {
+          "title": "ausearch & aureport",
+          "desc": "Search the audit log by key, user or time, and produce summaries of logins, commands and failures."
+        },
+        {
+          "title": "auid",
+          "desc": "The audit user ID stays the same after sudo or su, so you can see which original user really ran a root command."
+        },
+        {
+          "title": "Alternatives",
+          "desc": "EDR agents, Sysmon for Linux, osquery or eBPF tools such as Falco give similar visibility with easier management."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "tag": "M4",
+      "title": "Access & Auth",
+      "sub": "how they get in",
+      "desc": "Typical ways attackers reach and use Linux accounts.",
+      "children": [
+        {
+          "title": "SSH brute force",
+          "desc": "Many 'Failed password' lines from one IP, followed by an 'Accepted' line, means a guessed password. Fail2ban and key-only login help."
+        },
+        {
+          "title": "SSH keys",
+          "desc": "Attackers add their public key to ~/.ssh/authorized_keys for quiet repeat access. Check every user's file and its change time."
+        },
+        {
+          "title": "sudo abuse",
+          "desc": "Look at sudoers entries and NOPASSWD rules; sudo log lines show who ran which command as root."
+        },
+        {
+          "title": "New or changed accounts",
+          "desc": "Unexpected users in /etc/passwd, a second UID 0 account, or changes to /etc/shadow and groups."
+        },
+        {
+          "title": "Web shells",
+          "desc": "Scripts uploaded to a web server (PHP, JSP) that run commands. Look for odd files in web roots and web server processes spawning shells."
+        }
+      ]
+    },
+    {
+      "id": "persist",
+      "tag": "M5",
+      "title": "Persistence",
+      "sub": "staying on the box",
+      "desc": "Places where attackers make their access survive reboots.",
+      "children": [
+        {
+          "title": "cron & at",
+          "desc": "Scheduled jobs in /etc/crontab, /etc/cron.*, /var/spool/cron and user crontabs (crontab -l -u user)."
+        },
+        {
+          "title": "systemd services & timers",
+          "desc": "New unit files in /etc/systemd/system or ~/.config/systemd/user that start a malicious program."
+        },
+        {
+          "title": "Shell profiles",
+          "desc": "Commands added to .bashrc, .profile or /etc/profile.d run whenever a user logs in."
+        },
+        {
+          "title": "LD_PRELOAD & libraries",
+          "desc": "/etc/ld.so.preload or LD_PRELOAD force a library into every process, a common user-mode rootkit trick."
+        },
+        {
+          "title": "Kernel modules",
+          "desc": "Malicious modules (lsmod, /lib/modules) can hide processes and files; a sign of a serious compromise."
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "tag": "M6",
+      "title": "Live Triage",
+      "sub": "what is running now",
+      "desc": "Quick read-only checks on a running host. Collect before you change anything.",
+      "children": [
+        {
+          "title": "Processes",
+          "desc": "ps auxf, top and /proc show running processes, parents and owners. A shell under a web server user is a red flag."
+        },
+        {
+          "title": "/proc tricks",
+          "desc": "/proc/PID/exe shows the real binary (even if deleted), cmdline the arguments, and environ the environment."
+        },
+        {
+          "title": "Network connections",
+          "desc": "ss -tunap or netstat lists listening ports and live connections with the owning process."
+        },
+        {
+          "title": "Open files",
+          "desc": "lsof shows which files and sockets each process holds, including deleted files still in use."
+        },
+        {
+          "title": "Trusted tools",
+          "desc": "An attacker may replace ps or ls. Use statically built tools from a USB or a collection script such as UAC."
+        }
+      ]
+    },
+    {
+      "id": "fs",
+      "tag": "M7",
+      "title": "File System Artefacts",
+      "sub": "what is on disk",
+      "desc": "Files and metadata that tell the story of an intrusion.",
+      "children": [
+        {
+          "title": "Shell history",
+          "desc": "~/.bash_history lists commands typed by a user; attackers often clear it or disable it with HISTFILE=/dev/null."
+        },
+        {
+          "title": "/tmp & /dev/shm",
+          "desc": "World-writable folders where attackers drop tools and miners; /dev/shm lives in memory."
+        },
+        {
+          "title": "Timestamps",
+          "desc": "stat shows access, modify and change times. Sorting files by change time around the incident finds dropped tools."
+        },
+        {
+          "title": "SUID binaries",
+          "desc": "Programs that run as their owner (often root). An unexpected SUID file is a classic backdoor or privilege escalation path."
+        },
+        {
+          "title": "Package verification",
+          "desc": "rpm -Va or debsums compare installed files with package hashes to find replaced system binaries."
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "tag": "M8",
+      "title": "Evidence Collection",
+      "sub": "forensically sound",
+      "desc": "Collect in order of volatility and keep evidence trustworthy.",
+      "children": [
+        {
+          "title": "Order of volatility",
+          "desc": "Memory and network state first, then running processes, then disk. Rebooting or powering off loses the most volatile data."
+        },
+        {
+          "title": "Memory capture",
+          "desc": "AVML or LiME dump RAM; Volatility 3 then lists processes, connections and hidden modules from the image."
+        },
+        {
+          "title": "Disk images",
+          "desc": "dd or dc3dd create a bit-for-bit copy. Hash the image (SHA256) and work on a copy, never the original."
+        },
+        {
+          "title": "Triage collectors",
+          "desc": "UAC (Unix-like Artifacts Collector) or Velociraptor gather logs, configs and artefacts in minutes across many hosts."
+        },
+        {
+          "title": "Chain of custody",
+          "desc": "Record who collected what, when, how and where it was stored, in case evidence is needed for legal action."
+        }
+      ]
+    },
+    {
+      "id": "attacks",
+      "tag": "M9",
+      "title": "Common Attacks",
+      "sub": "what you will see",
+      "desc": "Patterns that appear again and again on Linux servers.",
+      "children": [
+        {
+          "title": "Cryptominers",
+          "desc": "High CPU, processes such as xmrig or random names, and connections to mining pools. Often the first sign of an exposed service."
+        },
+        {
+          "title": "Exploited web apps",
+          "desc": "Vulnerable CMS plugins, frameworks or services give a shell as the web user, followed by privilege escalation."
+        },
+        {
+          "title": "Privilege escalation",
+          "desc": "Kernel exploits, sudo misconfigurations, writable cron scripts or SUID binaries lead from a normal user to root."
+        },
+        {
+          "title": "Botnets & DDoS bots",
+          "desc": "IoT-style malware such as Mirai variants on weak servers, with mass scanning and outbound flooding."
+        },
+        {
+          "title": "Linux ransomware",
+          "desc": "Groups now target ESXi and Linux servers to encrypt virtual machines and databases at once."
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "tag": "M10",
+      "title": "Cloud & Containers",
+      "sub": "modern Linux",
+      "desc": "Forensics changes when workloads are short-lived and managed.",
+      "children": [
+        {
+          "title": "Short-lived hosts",
+          "desc": "Auto-scaling and containers may delete the host before you look. Central logging and snapshots are essential."
+        },
+        {
+          "title": "Container logs",
+          "desc": "docker logs and Kubernetes pod logs show application output; runtime tools such as Falco watch for suspicious syscalls."
+        },
+        {
+          "title": "Snapshots",
+          "desc": "In the cloud, snapshot the disk of a suspicious VM and analyse it in an isolated account, instead of logging in."
+        },
+        {
+          "title": "Cloud audit logs",
+          "desc": "Combine host evidence with CloudTrail or Azure activity logs to see who changed the instance or its keys."
+        },
+        {
+          "title": "Immutable rebuild",
+          "desc": "After collecting evidence, rebuild from a known-good image rather than cleaning a compromised host."
+        }
+      ]
+    }
+  ],
+  "name": "Linux Logs & Forensics",
+  "url": "https://claude.ai/artifact/DqiyK4Gyhp4jsJkGQxWSXh"
+}

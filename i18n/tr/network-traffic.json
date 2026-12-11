@@ -1,0 +1,281 @@
+{
+  "title": "Ağ Trafiği Analizi",
+  "subtitle": "Kabloda dolaşanı okumak: paketler, flow'lar ve protokol logları ve saldırganı ele veren örüntüler. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. Zeek, JA3, beacon…",
+  "rootLabel": "Ağ",
+  "rootTitle": "Kablo yalan söylemez",
+  "rootDesc": "Ağı kullanan her saldırı trafikte iz bırakır: bir DNS sorgusu, bir TLS handshake, garip bir porta giden bir flow, gece yapılan büyük bir upload. Ağ trafiği analizi (NTA), SOC'un endpoint'lerin ve logların kaçırdığını görmesini, bir alarmın iddiasını doğrulamasını ve bir olayın kapsamını birçok host'ta aynı anda çıkarmasını sağlar.",
+  "modules": [
+    {
+      "title": "Protokol Temelleri",
+      "sub": "bilinmesi gerekenler",
+      "desc": "Normal trafiğin nasıl göründüğünü bilmeden anormali fark edemezsin.",
+      "children": [
+        {
+          "title": "TCP/IP ve portlar",
+          "desc": "Three-way handshake (SYN, SYN-ACK, ACK), RST ve FIN gibi flag'ler ve yaygın portlar: 22 SSH, 53 DNS, 80/443 web, 445 SMB, 3389 RDP."
+        },
+        {
+          "title": "DNS",
+          "desc": "İsimleri UDP/TCP 53 üzerinden adrese çevirir. Neredeyse her bağlantı bir DNS sorgusuyla başlar; bu da DNS loglarını zengin bir kaynak yapar."
+        },
+        {
+          "title": "HTTP ve HTTPS",
+          "desc": "Metotlar, durum kodları, Host ve User-Agent gibi header'lar. HTTPS içeriği gizler ama hedefi, sertifikayı ve zamanlamayı gizlemez."
+        },
+        {
+          "title": "SMB ve RDP",
+          "desc": "Windows dosya paylaşımı ve uzak masaüstü. Lateral movement için yaygındır; kullanıcı iş istasyonları arasında görüldüğünde şüphelidir."
+        },
+        {
+          "title": "Doğu-batı vs kuzey-güney",
+          "desc": "Kuzey-güney trafik çevreyi aşıp internete gider; doğu-batı iç host'lar arasında dolaşır. Lateral movement doğu-batıda yaşar."
+        }
+      ]
+    },
+    {
+      "title": "Yakalama ve Görünürlük",
+      "sub": "veri nereden gelir",
+      "desc": "Neyi analiz edebileceğin trafiğin nerede ve nasıl toplandığına bağlıdır.",
+      "children": [
+        {
+          "title": "Tam paket yakalama",
+          "desc": "Her baytı kaydeder (PCAP). En çok ayrıntıyı verir ama depolamada ağırdır; genelde aylar değil günler boyunca tutulur."
+        },
+        {
+          "title": "SPAN ve TAP",
+          "desc": "SPAN portu switch trafiğini bir sensöre yansıtır; ağ TAP'ı paket düşürmeden donanımda kopyalar."
+        },
+        {
+          "title": "NetFlow ve IPFIX",
+          "desc": "Flow kayıtları: kim kiminle, ne zaman, kaç bayt ve paketle konuştu; içerik yok. Uzun süre saklaması ucuzdur."
+        },
+        {
+          "title": "Proxy ve firewall logları",
+          "desc": "Web proxy logları URL'leri, kullanıcıları ve kategorileri; firewall logları izin verilen ve reddedilen bağlantıları gösterir. Çoğu zaman SIEM'deki ilk ağ kaynağıdır."
+        },
+        {
+          "title": "Bulut flow logları",
+          "desc": "VPC Flow Logs ve benzerleri, fiziksel sensör takamadığın bulut ağları için flow verisi sağlar."
+        }
+      ]
+    },
+    {
+      "title": "Wireshark",
+      "sub": "paket seviyesinde bakış",
+      "desc": "PCAP dosyalarını açıp paketleri tek tek incelemek için standart araç.",
+      "children": [
+        {
+          "title": "Display filtreleri",
+          "desc": "Yakalamadan sonra filtrele: ip.addr==10.0.0.5, dns, http.request, tcp.flags.syn==1 && tcp.flags.ack==0."
+        },
+        {
+          "title": "Follow stream",
+          "desc": "Bütün bir TCP veya HTTP konuşmasını sırasıyla yeniden kurar; böylece değiş tokuş edilen komutları veya veriyi okuyabilirsin."
+        },
+        {
+          "title": "İstatistikler",
+          "desc": "Conversations, Endpoints ve Protocol Hierarchy en çok konuşanları ve olağandışı protokolleri bir bakışta gösterir."
+        },
+        {
+          "title": "Nesne dışa aktarma",
+          "desc": "HTTP, SMB veya diğer protokollerle aktarılan dosyaları yakalamadan çıkar, sonra güvenle hash'le ve analiz et."
+        },
+        {
+          "title": "tcpdump ve tshark",
+          "desc": "Komut satırında yakalama ve analiz; sunucularda ve script yazarken kullanışlı: tcpdump -i eth0 -w out.pcap port 53."
+        }
+      ]
+    },
+    {
+      "title": "Zeek",
+      "sub": "protokol logları",
+      "desc": "Zeek ham trafiği protokol başına yapılandırılmış loglara çevirir; bunlar SIEM'de kolayca aranır.",
+      "children": [
+        {
+          "title": "conn.log",
+          "desc": "Her bağlantı için bir satır: uçlar, portlar, süre, baytlar ve bağlantı durumu. Çoğu ağ avının temeli."
+        },
+        {
+          "title": "dns.log",
+          "desc": "Her sorgu ve cevap, türü ve yanıt koduyla. Nadir domainleri, DGA örüntülerini ve tünellemeyi bulur."
+        },
+        {
+          "title": "http.log ve ssl.log",
+          "desc": "HTTP metotları, host'lar, URI'ler ve user agent'lar; TLS sunucu adları (SNI), sürümler ve sertifika ayrıntıları."
+        },
+        {
+          "title": "files.log ve x509.log",
+          "desc": "Kabloda görülen dosyalar hash ve MIME türleriyle, ayrıca gözlenen her sertifikanın ayrıntıları."
+        },
+        {
+          "title": "UID ile bağlama",
+          "desc": "Her bağlantının benzersiz bir ID'si vardır; böylece DNS, HTTP, TLS ve dosya kayıtlarını birleştirebilirsin."
+        }
+      ]
+    },
+    {
+      "title": "IDS / IPS",
+      "sub": "imza tabanlı tespit",
+      "desc": "Trafiği kurallarla karşılaştırıp gerçek zamanlı alarm üreten veya engelleyen motorlar.",
+      "children": [
+        {
+          "title": "Suricata",
+          "desc": "Trafiği kurallarla inceleyen, ayrıca Zeek'e benzer protokol metadata'sı (EVE JSON) yazan açık kaynak IDS/IPS."
+        },
+        {
+          "title": "Snort",
+          "desc": "Klasik açık kaynak IDS. Kural sözdizimi, paylaşılan birçok topluluk ve üretici kuralının temelidir."
+        },
+        {
+          "title": "Kural anatomisi",
+          "desc": "Eylem, protokol, kaynak ve hedef, ardından seçenekler: content eşleşmeleri, flow yönü, msg ve benzersiz bir sid."
+        },
+        {
+          "title": "Kural setleri",
+          "desc": "ET Open (ücretsiz) ve ET Pro veya üretici kuralları malware C2'sini, exploit'leri ve politika ihlallerini kapsar. Kendi ağına göre ayarla."
+        },
+        {
+          "title": "IDS vs IPS",
+          "desc": "IDS sadece alarm verir; IPS hat üzerinde durur ve trafiği düşürebilir. Kötü bir IPS kuralı iş trafiğini engelleyebilir, bu yüzden değişiklikler dikkat ister."
+        }
+      ]
+    },
+    {
+      "title": "DNS Analizi",
+      "sub": "değerli sinyaller",
+      "desc": "Saldırganların C2 ve phishing için DNS'e ihtiyacı vardır; bu yüzden DNS logları çok şey ortaya çıkarır.",
+      "children": [
+        {
+          "title": "Yeni kayıtlı domainler",
+          "desc": "Sadece birkaç günlük domainlerin zararlı olma ihtimali çok daha yüksektir. Sorgu loglarını kayıt verisiyle karşılaştır."
+        },
+        {
+          "title": "DGA",
+          "desc": "Domain generation algorithm'ları rastgele görünen çok sayıda isim üretir (x7kq2v9p.com); birini engellemek malware'i durdurmaz. Yüksek NXDOMAIN oranlarına dikkat et."
+        },
+        {
+          "title": "DNS tünelleme",
+          "desc": "Veriyi uzun subdomain'lerde veya TXT kayıtlarında saklamak. Çok uzun sorgulara, çok sayıda benzersiz subdomain'e ve tek domaine yüksek hacme bak."
+        },
+        {
+          "title": "Fast flux",
+          "desc": "IP adresleri çok sık değişen bir domain; gerçek sunucuları birçok ele geçirilmiş host'un arkasına saklar."
+        },
+        {
+          "title": "DoH ve atlatma",
+          "desc": "DNS over HTTPS veya dış resolver'lara doğrudan sorgular şirket DNS loglamasını atlatır. Kendi resolver'ların dışındaki her şeye giden port 53 trafiğine dikkat et."
+        }
+      ]
+    },
+    {
+      "title": "Şifreli Trafik",
+      "sub": "çözmeden TLS",
+      "desc": "Trafiğin çoğu şifrelidir ama metadata hâlâ çok şey söyler.",
+      "children": [
+        {
+          "title": "SNI",
+          "desc": "İstemcinin TLS handshake'te istediği sunucu adı; genelde düz metin olarak görünür. HTTPS trafiğinin hedefini gösterir."
+        },
+        {
+          "title": "Sertifikalar",
+          "desc": "Garip domainlerde self-signed, çok yeni veya ücretsiz sertifikalar ya da uyuşmayan isimler saldırgan altyapısına işaret edebilir."
+        },
+        {
+          "title": "JA3 / JA4",
+          "desc": "TLS client hello'nun parmak izleri. Bir malware ailesinin veya C2 implant'ı gibi bir aracın genelde tanınabilir bir parmak izi vardır."
+        },
+        {
+          "title": "TLS inceleme",
+          "desc": "Bazı proxy'ler incelemek için trafiği çözer. Güçlüdür ama hukuki, gizlilik ve performans kararları ve bankacılık ya da sağlık siteleri için istisnalar gerektirir."
+        },
+        {
+          "title": "Boyut ve zamanlama",
+          "desc": "Paket boyutları, bağlantı süreleri ve aralıklar içerik gizliyken bile örüntüleri ortaya çıkarır."
+        }
+      ]
+    },
+    {
+      "title": "C2 ve Veri Sızdırma",
+      "sub": "saldırgan örüntüleri",
+      "desc": "Ele geçirilmiş host'ların tipik trafik örüntüleri.",
+      "children": [
+        {
+          "title": "Beaconing",
+          "desc": "Aynı hedefe düzenli check-in'ler, örn. küçük bir jitter ile her 60 saniyede bir. Uzun süren, düşük hacimli, çok tutarlı bağlantılar göze batar."
+        },
+        {
+          "title": "Nadir hedefler",
+          "desc": "Şirkette sadece tek bir host'un bağlandığı bir domain veya IP incelenmeyi hak eder."
+        },
+        {
+          "title": "Veri sızdırma",
+          "desc": "Özellikle gece, bulut depolamaya, dosya paylaşım sitelerine veya yeni domainlere giden büyük upload'lar. Giden baytları gelen baytlarla karşılaştır."
+        },
+        {
+          "title": "Protokolün kötüye kullanımı",
+          "desc": "Port 443 üzerinde HTTP olmayan trafik, olağandışı portlarda SSH veya büyük payload'lu ICMP paketleri."
+        },
+        {
+          "title": "Güvenilir servislerden yaşamak",
+          "desc": "Slack, Telegram, GitHub veya bulut depolama üzerinden C2 normal trafiğe karışır; bağlantıyı hangi sürecin yaptığına bak."
+        }
+      ]
+    },
+    {
+      "title": "İç Hareket",
+      "sub": "doğu-batı",
+      "desc": "Saldırganın ağ içinde yayıldığının işaretleri.",
+      "children": [
+        {
+          "title": "İç tarama",
+          "desc": "Tek bir host'un kısa sürede çok sayıda iç IP'ye veya porta dokunması; genelde 445, 3389 veya 22'de."
+        },
+        {
+          "title": "İş istasyonundan iş istasyonuna",
+          "desc": "Kullanıcı PC'leri arasında SMB, RDP veya WinRM çoğu şirkette nadirdir ve güçlü bir lateral movement sinyalidir."
+        },
+        {
+          "title": "Kimlik doğrulama trafiği",
+          "desc": "Kerberos ve NTLM'de ani artışlar veya tek bir hesabın birçok host'a kimlik doğrulaması kimlik bilgisi kullanımına işaret eder."
+        },
+        {
+          "title": "Yeni yönetim kanalları",
+          "desc": "Daha önce hiç kullanmamış host'lardan PsExec, WMI veya uzak PowerShell."
+        },
+        {
+          "title": "Segmentasyon",
+          "desc": "İyi ağ segmentasyonu lateral movement'ı zorlaştırır ve anomalileri görmeyi kolaylaştırır."
+        }
+      ]
+    },
+    {
+      "title": "İnceleme Akışı",
+      "sub": "hepsini birleştirmek",
+      "desc": "Ağla ilgili bir alarmı çalışmanın pratik bir yolu.",
+      "children": [
+        {
+          "title": "Alarmla başla",
+          "desc": "Kaynak ve hedefi, zamanı, portları ve neyin tetiklediğini not et. Kaynak bir sunucu mu, kullanıcı PC'si mi, VPN istemcisi mi?"
+        },
+        {
+          "title": "Göstergelerden pivotla",
+          "desc": "Hedef IP'yi veya domaini DNS, proxy, firewall ve flow loglarında ara ve onunla başka kimin konuştuğunu gör."
+        },
+        {
+          "title": "Zaman çizelgesi kur",
+          "desc": "DNS sorgusu, bağlantı, indirme, süreç başlatma ve giden trafiği sıraya koyarak gerçekte ne olduğunu gör."
+        },
+        {
+          "title": "Endpoint ile ilişkilendir",
+          "desc": "Bağlantıyı hangi sürecin yaptığını EDR ile bul. Ağ verisi neyi, endpoint verisi kimi söyler."
+        },
+        {
+          "title": "Kontrol altına al ve belgele",
+          "desc": "Göstergeyi engelle, gerekirse host'ları izole et ve kanıtları ve kararları ticket'a yaz."
+        }
+      ]
+    }
+  ],
+  "name": "Ağ Trafiği Analizi"
+}

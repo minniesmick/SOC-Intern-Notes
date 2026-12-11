@@ -1,0 +1,257 @@
+{
+  "title": "Ev Laboratuvarı",
+  "subtitle": "Evde güvenle saldırabileceğin, log toplayıp tespit edebileceğin küçük, izole bir ağ. Ne kurulur, neyle kurulur ve neler çalışılır. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. Wazuh, Sysmon, Atomic…",
+  "rootLabel": "Ev Lab'ı",
+  "rootTitle": "Boz, logla, tespit et",
+  "rootDesc": "Ev lab'ı, sanal makinelerden oluşan kendi küçük ağındır: birkaç Windows host ve bir domain controller, bir saldırgan makine ve loglarını toplayan bir SIEM. Kendi makinelerine gerçek saldırılar yaparsın, sonra onları loglarda bulur ve detection yazarsın. Saldırılar hakkında okuduklarını bir SOC konsolunda gördüklerine bağlamanın en hızlı yolu.",
+  "modules": [
+    {
+      "title": "Donanım",
+      "sub": "neye ihtiyacın var",
+      "desc": "Sunucu kabinine gerek yok. Başlamak için iyi bir laptop veya masaüstü yeter.",
+      "children": [
+        {
+          "title": "Önce RAM",
+          "desc": "Aynı anda kaç VM çalışacağını RAM sınırlar. 16 GB küçük bir lab'ı (DC + 1 client + Kali) çalıştırır; SIEM eklenince 32 GB veya fazlası rahat eder."
+        },
+        {
+          "title": "SSD depolama",
+          "desc": "SSD'deki VM'ler çok daha hızlı açılır ve snapshot alır. Her Windows VM için 40 ila 80 GB, log tutan bir SIEM için daha fazlasını planla."
+        },
+        {
+          "title": "CPU sanallaştırma",
+          "desc": "Intel VT-x veya AMD-V BIOS/UEFI'de açık olmalı. Olmazsa hypervisor'lar yavaş çalışır ya da 64-bit misafir sistemleri çalıştırmayı reddeder."
+        },
+        {
+          "title": "Mini PC / eski masaüstü",
+          "desc": "Proxmox çalıştıran ikinci, sürekli açık bir makine (ikinci el mini PC veya emekli ofis bilgisayarı), lab'ın ana PC'ni yavaşlatmadan çalışmasını sağlar."
+        },
+        {
+          "title": "Cloud seçeneği",
+          "desc": "Azure, AWS veya GCP ücretsiz kredileri lab barındırabilir ama açık unuttuğun VM'lerde maliyet büyür ve saldırı trafiği sağlayıcının kurallarını ihlal edebilir."
+        }
+      ]
+    },
+    {
+      "title": "Hypervisor'lar",
+      "sub": "VM'lerin yaşadığı yer",
+      "desc": "Tek bir fiziksel bilgisayarda birkaç sanal makine çalıştıran yazılım.",
+      "children": [
+        {
+          "desc": "Type 1 doğrudan donanım üzerinde çalışır (Proxmox, ESXi, Hyper-V Server). Type 2 OS'inde bir uygulama olarak çalışır (VirtualBox, VMware Workstation). Başlamak için en kolayı Type 2."
+        },
+        {
+          "desc": "Ücretsiz ve çok platformlu. Hazır zafiyetli VM'lerin çoğu VirtualBox image'ı (.ova) olarak gelir."
+        },
+        {
+          "desc": "2024'ten beri kişisel kullanım için ücretsiz. Sağlam ağ özellikleri ve snapshot'lar."
+        },
+        {
+          "desc": "Windows Pro/Enterprise'a yerleşik. Aynı makinedeki diğer hypervisor'larla çakışabileceğini unutma."
+        },
+        {
+          "desc": "Web arayüzlü ücretsiz Type 1 hypervisor, ayrılmış bir lab makinesi için iyi. VM'leri ve hafif LXC container'ları destekler."
+        },
+        {
+          "desc": "Bir saldırı veya malware çalıştırmadan önce VM'in durumunu kaydet ve saniyeler içinde geri dön. En önemli lab alışkanlığı."
+        }
+      ]
+    },
+    {
+      "title": "Lab Ağı",
+      "sub": "izole tut",
+      "desc": "Saldırılar ve malware ev ağına veya internete sızmamalı.",
+      "children": [
+        {
+          "desc": "VM'lerin birbirleriyle (ve istenirse host'la) konuşmasına izin veren ama ev LAN'ına izin vermeyen VM ağ modları. Saldırı lab'ları için varsayılan."
+        },
+        {
+          "desc": "VM'ler host üzerinden internete çıkar ama dışarıdan erişilemez. Güncelleme ve kurulum için kullan, riskli iş için kapat."
+        },
+        {
+          "desc": "Lab'ın önünde VM olarak çalışan ücretsiz firewall dağıtımları: ayrı subnet'ler, firewall kuralları ve ağ loglarını toplayacak bir yer."
+        },
+        {
+          "title": "Segmentasyon",
+          "desc": "Örneğin domain için bir subnet, saldırgan için bir tane, SIEM için bir tane; küçük bir şirket gibi. Lateral movement ve firewall kurallarını çalışmanı sağlar."
+        },
+        {
+          "title": "Malware hijyeni",
+          "desc": "Gerçek malware sadece tamamen izole bir ağda; paylaşımlı klasör veya pano yok, sonra snapshot'a geri dön."
+        }
+      ]
+    },
+    {
+      "title": "AD Lab'ı",
+      "sub": "mini bir şirket",
+      "desc": "Kurumsal saldırıların çoğu Active Directory'den geçer, bu yüzden çoğu lab bir tane kurar.",
+      "children": [
+        {
+          "title": "Deneme lisansları",
+          "desc": "Microsoft, Evaluation Center üzerinden Windows Server ve Windows Enterprise'ın ücretsiz, süreli deneme ISO'larını sunuyor. Bir lab için yeterli."
+        },
+        {
+          "desc": "AD DS ve DNS rolleri olan bir Windows Server VM. lab.local gibi bir domain, kullanıcılar, gruplar ve OU'lar oluştur."
+        },
+        {
+          "title": "Domain'e katılmış client'lar",
+          "desc": "Domain'e katılmış, normal kullanıcı olarak oturum açılmış bir ya da iki Windows 10/11 VM. Bunlar senin kurbanların."
+        },
+        {
+          "title": "Bilerek zayıf bırak",
+          "desc": "Gerçekçi hatalar ekle: SPN'li ve zayıf parolalı bir servis hesabı, çok fazla grupta olan bir kullanıcı, eski bir admin paylaşımı. Sonra onlara saldır."
+        },
+        {
+          "title": "Otomatik kurulumlar",
+          "desc": "GOAD (Game of Active Directory) ve Detection Lab tarzı script'ler gibi projeler Vagrant/Ansible ile tam bir zafiyetli AD kurar ve saatlerce kurulum işinden kurtarır."
+        }
+      ]
+    },
+    {
+      "sub": "logların düştüğü yer",
+      "desc": "SOC odaklı bir lab'ın kalbi: her host'un loglarında arama, korelasyon ve alert için tek bir yer.",
+      "children": [
+        {
+          "desc": "Ücretsiz, açık kaynak SIEM/XDR: host'larda agent'lar, MITRE ATT&CK'e eşlenmiş yerleşik kurallar, dosya bütünlüğü izleme ve bir web dashboard'u. Lab'lar için çok popüler."
+        },
+        {
+          "desc": "Günlük 500 MB index'lenen veriyle sınırlı, alerting ve kullanıcı hesapları olmayan ücretsiz lisanslı Splunk Enterprise. Birçok SOC'un kullandığı SPL'i öğrenmek için harika."
+        },
+        {
+          "desc": "Elasticsearch + Kibana + Elastic Agent. Ücretsiz katman SIEM detection kurallarını içerir. RAM'de Wazuh'tan daha ağır."
+        },
+        {
+          "desc": "Ağ güvenliği izleme ve log yönetimi için ücretsiz dağıtım: Suricata, Zeek ve Elastic tek kurulumda. Bol RAM ister."
+        },
+        {
+          "title": "Log yönlendirme",
+          "desc": "Agent'lar (Wazuh agent, Splunk Universal Forwarder, Elastic Agent) veya Windows Event Forwarding logları SIEM'e gönderir. Detection'ları test etmeden önce verinin gerçekten geldiğini kontrol et."
+        }
+      ]
+    },
+    {
+      "title": "Endpoint Telemetrisi",
+      "sub": "neyi görebilirsin",
+      "desc": "Varsayılan Windows logging çok şey kaçırır. Birkaç değişiklik saldırıları görünür kılar.",
+      "children": [
+        {
+          "desc": "Process oluşturmayı komut satırları ve hash'lerle (Event ID 1), ağ bağlantılarını (3), LSASS erişimini (10), dosya oluşturmayı (11) ve fazlasını loglayan ücretsiz Microsoft Sysinternals aracı."
+        },
+        {
+          "desc": "Sysmon neyi loglayacağına karar vermek için bir config ister. SwiftOnSecurity veya Olaf Hartong'un (sysmon-modular) topluluk config'leri olağan başlangıç noktaları."
+        },
+        {
+          "desc": "Logon'lar (4624/4625), process oluşturma (komut satırıyla 4688), Kerberos (4768/4769) ve hesap değişiklikleri için gelişmiş audit policy'yi aç."
+        },
+        {
+          "desc": "Script Block Logging (Event ID 4104), komut satırında gizlenmiş veya encode edilmiş olsa bile çalışan gerçek PowerShell kodunu kaydeder."
+        },
+        {
+          "title": "Ücretsiz EDR seçenekleri",
+          "desc": "Microsoft Defender yerleşik geliyor; Wazuh ve osquery veya Velociraptor gibi açık kaynak agent'lar görünürlük ekler. Ticari EDR'lar genelde bir deneme sürümü ister."
+        }
+      ]
+    },
+    {
+      "title": "Saldırı Simülasyonu",
+      "sub": "biraz gürültü yap",
+      "desc": "Tespit edilecek bir şey olsun diye bilerek gerçekçi saldırgan davranışı üretmek.",
+      "children": [
+        {
+          "title": "Kali saldırgan VM'i",
+          "desc": "Nmap, Impacket, NetExec, Responder ve BloodHound'lu saldırı makinen. AD lab'ına saldır ve her eylemin tam zamanını not al."
+        },
+        {
+          "desc": "Red Canary'nin her biri tek bir MITRE ATT&CK tekniğine eşlenmiş küçük testlerden oluşan kütüphanesi. Invoke-AtomicRedTeam onları bir lab host'unda PowerShell'den çalıştırır."
+        },
+        {
+          "desc": "MITRE'nin otomatik saldırgan emülasyonu platformu: agent'lar gerçek bir saldırı gibi teknik zincirleri çalıştırır."
+        },
+        {
+          "title": "Gerçek saldırıları taklit et",
+          "desc": "Bir tehdit raporu seç (örn. bir ransomware grubunun playbook'u) ve adımlarını tekrarla: phishing dokümanı, PowerShell indirme, credential dump, lateral movement."
+        },
+        {
+          "title": "Not al",
+          "desc": "Neyi, ne zaman, nereden çalıştırdığını kaydet. SIEM'de aramaya çıktığında o kayıt cevap anahtarın olur."
+        }
+      ]
+    },
+    {
+      "title": "Detection Pratiği",
+      "sub": "SOC getirisi",
+      "desc": "Asıl hedef: her saldırıdan sonra onu bul, anla ve bir dahaki sefere alert vermesi için bir kural yaz.",
+      "children": [
+        {
+          "title": "Kanıtı avla",
+          "desc": "Çalıştırdığın her adımı SIEM'de ara: hangi event'ler göründü, onu hangi alanlar tanımlıyor, gürültü ne. Boşluklar eşleşmelerden daha çok şey öğretir."
+        },
+        {
+          "desc": "Vendor'dan bağımsız detection kural formatı. Bir kez yaz, Splunk SPL, Elastic, Sentinel KQL ve diğerlerine dönüştür. SigmaHQ repo'sunda binlerce örnek var."
+        },
+        {
+          "title": "False positive'leri ayıkla",
+          "desc": "Normal admin aktivitesini de çalıştır ve kuralının yanlışlıkla neyi yakaladığını gör. Sadece saldırıda alert verene kadar daralt."
+        },
+        {
+          "title": "ATT&CK'e eşle",
+          "desc": "Hangi teknikleri tespit edebildiğini bir ATT&CK Navigator katmanında takip et. Kapsamı bir bakışta gösterir ve güçlü bir portfolyo parçasıdır."
+        },
+        {
+          "title": "Yazıya dök",
+          "desc": "Kısa blog yazıları veya GitHub repo'ları (saldırı → loglar → kural) mülakatçılara tam olarak ne yapabildiğini gösterir."
+        }
+      ]
+    },
+    {
+      "title": "Zafiyetli Makineler",
+      "sub": "pratik hedefleri",
+      "desc": "Hacklenmek için yapılmış sistemler; saldırı becerilerini yasal olarak çalışabilirsin.",
+      "children": [
+        {
+          "desc": "Rapid7'nin bilerek zafiyetli bırakılmış Linux VM'i. Nmap ve Metasploit pratiği için klasik ilk hedef."
+        },
+        {
+          "desc": "Bilerek zafiyetli web uygulamaları. DVWA zorluk seviyeleriyle temelleri kapsar; OWASP Juice Shop onlarca görevli modern bir uygulama. İkisi de Docker'da kolay çalışır."
+        },
+        {
+          "desc": "Doğrudan VirtualBox veya VMware'e aktarılan, birçok zorluk seviyesinde ücretsiz indirilebilir zafiyetli VM'ler."
+        },
+        {
+          "desc": "VPN üzerinden erişilen barındırılmış makineli online platformlar. TryHackMe'de rehberli SOC ve blue team yolları var; HackTheBox Academy ve Sherlock'ları savunma odaklı incelemeleri de kapsar."
+        },
+        {
+          "title": "Blue team platformları",
+          "desc": "CyberDefenders, Blue Team Labs Online ve LetsDefend, günlük SOC işine yakın şekilde incelenecek gerçek log setleri, PCAP'ler ve alert kuyrukları verir."
+        }
+      ]
+    },
+    {
+      "title": "Ekstra Projeler",
+      "sub": "seviye atla",
+      "desc": "Temeller çalışınca, gerçek bir SOC'un da çalıştırdığı parçaları ekle.",
+      "children": [
+        {
+          "title": "Ağ IDS'i",
+          "desc": "Mirror bir portta veya pfSense makinesinde Suricata ya da Zeek: endpoint loglarının yanında ağ seviyesi alert'leri ve bağlantı loglarını gör."
+        },
+        {
+          "title": "Malware sandbox'ı",
+          "desc": "Bir örneğin ne yaptığını izlemek için Process Monitor, Wireshark ve FLARE-VM gibi araçlarla izole bir Windows VM ya da CAPE sandbox. İzolasyon şart."
+        },
+        {
+          "title": "SOAR & ticketing",
+          "desc": "Shuffle (açık kaynak SOAR) ve TheHive (vaka yönetimi) alert zenginleştirmeyi otomatikleştirmeni ve vakaları gerçek bir SOC gibi takip etmeni sağlar."
+        },
+        {
+          "desc": "IOC'leri saklamak ve SIEM'e beslemek için MISP veya OpenCTI; böylece bilinen kötü IP'ler ve hash'ler otomatik alert verir."
+        },
+        {
+          "desc": "Tüm lab'ı Terraform, Vagrant veya Ansible ile yeniden kur. Dakikalar içinde silip yeniden oluşturabilirsin ve kodun kendisi iyi bir portfolyo malzemesi."
+        }
+      ]
+    }
+  ],
+  "name": "Ev Laboratuvarı"
+}

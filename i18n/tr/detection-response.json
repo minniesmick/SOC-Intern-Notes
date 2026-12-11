@@ -1,0 +1,142 @@
+{
+  "title": "EPP · EDR · XDR · NDR Kavram Haritası",
+  "subtitle": "Her teknoloji neyi görür, nerede müdahale eder, birbirinden nasıl ayrılır. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: ör. telemetry, isolate, beaconing…",
+  "rootLabel": "EPP · EDR · XDR · NDR",
+  "rootTitle": "Tespit ve Müdahale Teknolojileri",
+  "rootDesc": "Sık karıştırılan dört ürün kategorisi. Onları ayırmanın yolu üç sorudur: hangi veriyi görür, hangi noktada müdahale edebilir ve neye kördür? EPP ve EDR endpoint'te, NDR ağda yaşar; XDR ise verilerini birleştirerek bunların üstünde durur.",
+  "modules": [
+    {
+      "title": "EPP",
+      "sub": "Endpoint Protection Platform",
+      "desc": "Her cihazda önleme: bilinen ve muhtemelen zararlı dosyaların çalışmasını durdurur. Antivirüsün halefi.",
+      "children": [
+        {
+          "title": "Görür",
+          "desc": "Endpoint'te yazılan ya da çalıştırılan dosyalar, hash'leri ve yapıları, yaygın uygulamaları exploit etme girişimleri."
+        },
+        {
+          "title": "Müdahale",
+          "desc": "Çalışmadan önce ya da çalışma anında: dosyayı engeller, karantinaya alır, USB cihazını ya da exploit'i reddeder."
+        },
+        {
+          "title": "Yöntemler",
+          "desc": "İmzalar, hash itibarı, statik machine learning, exploit koruması, uygulama ve cihaz kontrolü."
+        },
+        {
+          "title": "Kör olduğu yer",
+          "desc": "Bir şeyin çalışmasına izin verildikten sonra olanlar: kötü amaçla kullanılan meşru araçlar, çalınmış kimlik bilgileri, yavaş elle yürütülen saldırılar."
+        },
+        {
+          "title": "Falcon'da",
+          "desc": "Falcon Prevent EPP katmanıdır: ML ile dosya analizi, davranışsal engelleme ve host üzerinde karantina."
+        }
+      ]
+    },
+    {
+      "title": "EDR",
+      "sub": "Endpoint Detection & Response",
+      "desc": "Endpoint'te olanları sürekli kaydeder, bu kayıtta zararlı davranışı tespit eder ve analiste araştırma ve müdahale araçları verir.",
+      "children": [
+        {
+          "title": "Görür",
+          "desc": "Ayrıntılı telemetry: komut satırı ve parent'ıyla her process, ağ bağlantıları, DNS istekleri, dosya ve registry değişiklikleri, logon'lar."
+        },
+        {
+          "title": "Müdahale",
+          "desc": "Çalışma sırasında ve sonrasında: process'i öldür, dosyayı karantinaya al, host'u ağdan izole et, live response için uzak shell aç."
+        },
+        {
+          "title": "Araştırma",
+          "desc": "Process tree'ler, host timeline'ları ve aranabilir geçmiş, analistin olanı yeniden kurmasını ve aynı etkinliği başka host'larda avlamasını sağlar."
+        },
+        {
+          "title": "Kör olduğu yer",
+          "desc": "Agent'ı olmayan cihazlar (yazıcılar, IoT, yönetilmeyen dizüstüler), yalnızca ağda olan etkinlik ve host dışındaki kimlik ya da cloud event'leri."
+        },
+        {
+          "title": "Falcon'da",
+          "desc": "Falcon Insight EDR katmanıdır: Detections, Process Tree, Host Timeline ve network containment gibi müdahale aksiyonları."
+        }
+      ]
+    },
+    {
+      "title": "NDR",
+      "sub": "Network Detection & Response",
+      "desc": "Host'ları değil ağ trafiğini izler; genellikle kilit noktalardaki trafiğin bir kopyasından (SPAN port ya da TAP).",
+      "children": [
+        {
+          "title": "Görür",
+          "desc": "Kim kiminle, ne kadar, hangi protokolle konuşuyor: flow'lar, paket metadata'sı, DNS, TLS parmak izleri; agent çalıştıramayan cihazlar dahil."
+        },
+        {
+          "title": "Müdahale",
+          "desc": "İletim sırasında: alarm verir, entegrasyonlarla firewall'da trafiği engeller ya da bağlantıyı sıfırlar."
+        },
+        {
+          "title": "İyi olduğu yer",
+          "desc": "Host'lar arası lateral movement, C2 beaconing kalıpları, büyük veri transferleri ve yetkisiz ya da yönetilmeyen cihazlar."
+        },
+        {
+          "title": "Kör olduğu yer",
+          "desc": "Host'un içinde olanlar: hangi process, hangi kullanıcı, hangi komut. Şifreli trafik yalnızca metadata ile değerlendirilebilir."
+        }
+      ]
+    },
+    {
+      "title": "XDR",
+      "sub": "Extended Detection & Response",
+      "desc": "Endpoint, kimlik, e-posta, cloud ve ağ gibi birkaç kaynağı tek olaylarda ilişkilendirerek tespit ve müdahaleyi endpoint'in ötesine taşır.",
+      "children": [
+        {
+          "title": "Görür",
+          "desc": "Birleşik telemetry: EDR verisi artı kimlik girişleri, e-posta, cloud iş yükleri ve ağ verisi."
+        },
+        {
+          "title": "Müdahale",
+          "desc": "Tek konsoldan birden çok kontrolde: host'u izole et, hesabı devre dışı bırak, phishing e-postasını her posta kutusundan çek."
+        },
+        {
+          "title": "Korelasyon",
+          "desc": "Bir phishing e-postası, çalışan makro ve sonra yeni bir konumdan kullanılan hesap, üç ilgisiz alarm yerine tek olay olur."
+        },
+        {
+          "title": "Native ve open",
+          "desc": "Native XDR baştan sona tek vendor'ın ürünlerini kullanır; open XDR üçüncü taraf araçları da alır. Falcon Insight XDR endpoint merkezlidir ve dışa doğru genişletilmiştir."
+        },
+        {
+          "title": "SIEM ile farkı",
+          "desc": "SIEM arama, uyumluluk ve korelasyon için her logu toplar. XDR daha dardır ama hazır detection'lar ve yerleşik müdahale ile gelir. Çoğu SOC ikisini birden çalıştırır."
+        }
+      ]
+    },
+    {
+      "title": "Yan Yana",
+      "sub": "Cevap",
+      "desc": "Mentorun sorusu tek yerde: her biri neyi görür, nerede müdahale eder ve nasıl ayrılır.",
+      "children": [
+        {
+          "title": "Görülen veri",
+          "desc": "EPP: dosyalar. EDR: host'taki her şey, zaman içinde. NDR: host'lar arası trafik. XDR: bunların hepsi artı kimlik, e-posta ve cloud."
+        },
+        {
+          "title": "Müdahale noktası",
+          "desc": "EPP: çalışmadan önce. EDR: sırasında ve sonrasında, host'ta. NDR: iletimde, ağda. XDR: olayın dokunduğu her yerde."
+        },
+        {
+          "title": "Yanıtladığı ana soru",
+          "desc": "EPP: bu dosya zararlı mı? EDR: bu process ne yaptı? NDR: bu host neyle konuşuyor? XDR: saldırının bütünü ne?"
+        },
+        {
+          "title": "Her birinin kör noktası",
+          "desc": "EPP çalıştıktan sonra, EDR host dışında, NDR host içinde. XDR onu hangi kaynakların beslediğine bağlıdır."
+        },
+        {
+          "title": "Nasıl birleşirler",
+          "desc": "Modern endpoint agent'ları EPP ve EDR'ı birlikte paketler. NDR agent'sız cihazları kapsar. XDR ya da SIEM hepsini birbirine bağlar."
+        }
+      ]
+    }
+  ],
+  "name": "Tespit ve Müdahale Teknolojileri"
+}

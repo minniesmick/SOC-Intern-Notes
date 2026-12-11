@@ -1,0 +1,336 @@
+{
+  "title": "IP, DNS ve Port Kavram Haritası",
+  "subtitle": "Bilinmeyen bir IP adresinden onun ne olduğunu ve neden var olduğunu bilmeye. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: ör. FQDN, nslookup, VIP, ICAP…",
+  "rootLabel": "IP · DNS · Port",
+  "rootTitle": "IP, DNS, Port ve Servisler",
+  "rootDesc": "Analist alarmlarda ve loglarda sürekli çıplak IP adresleriyle karşılaşır. Bu harita bir IP hakkında sorduğun soruları izler: ne tür bir adres, adı ne, ayakta mı, hangi portlar neden yanıt veriyor ve sonunda arkasında ne tür bir varlık duruyor.",
+  "modules": [
+    {
+      "title": "IP Adresi",
+      "sub": "Layer 3 kimliği",
+      "desc": "Bir cihazın ağda kullandığı mantıksal adres. Cihazın ne olduğunu değil nerede olduğunu söyler; aynı makine IP değiştirebilir ve bir IP birçok makinenin önünde durabilir.",
+      "children": [
+        {
+          "title": "IPv4 ve IPv6",
+          "desc": "IPv4 dört oktet olarak yazılan 32 bittir (10.20.30.40). IPv6 hex gruplarıyla yazılan 128 bittir (2001:db8::1). Çoğu kurumsal iç ağ hâlâ büyük ölçüde IPv4'tür."
+        },
+        {
+          "title": "Private aralıklar",
+          "desc": "RFC 1918: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. İnternette yönlendirilmez; bu yüzden logdaki bir private IP her zaman iç bir varlık demektir."
+        },
+        {
+          "title": "Public adresler",
+          "desc": "Küresel olarak yönlendirilebilir ve bir sahibe kayıtlıdır. WHOIS ve ASN sorguları bloğun hangi kuruma ya da cloud sağlayıcısına ait olduğunu söyler."
+        },
+        {
+          "title": "Statik ve DHCP",
+          "desc": "Sunucular genellikle sabit IP tutar; iş istasyonları DHCP'den kiralar ve değişebilir. Bu yüzden tek başına IP, bir şeyi hangi kullanıcının yaptığına zayıf kanıttır; zamanı ve DHCP kirasını kontrol et."
+        },
+        {
+          "title": "NAT",
+          "desc": "Birçok iç adres ağdan tek bir public IP üzerinden çıkar. Dışarıdan bakınca bütün şirket tek bir adres gibi görünebilir."
+        },
+        {
+          "title": "Özel adresler",
+          "desc": "127.0.0.1 loopback'tir (makinenin kendisi). 169.254.x.x (APIPA) DHCP'nin başarısız olduğunu gösterir. Bir listener'da 0.0.0.0 tüm arayüzler demektir."
+        }
+      ]
+    },
+    {
+      "title": "Subnet",
+      "sub": "CIDR ve maskeler",
+      "desc": "Tek bir ağ segmentinde duran ardışık adresler bloğu. Subnetting, aralarındaki trafik kontrol edilebilsin diye ağların amaca göre (kullanıcılar, sunucular, yönetim, DMZ) bölünme biçimidir.",
+      "children": [
+        {
+          "title": "CIDR gösterimi",
+          "desc": "10.20.30.0/24 ilk 24 bitin ağ kısmı olduğunu söyler. Bir /24'te 256 adres, 254 kullanılabilir adres vardır; bir /16'da 65.536."
+        },
+        {
+          "title": "Subnet mask",
+          "desc": "Aynı şeyin adres olarak yazılışı: /24 = 255.255.255.0. ipconfig her IP'nin yanında gösterir."
+        },
+        {
+          "title": "Network ve broadcast",
+          "desc": "İlk adres ağı adlandırır, sonuncusu broadcast'tir; ikisi de bir host'a verilmez."
+        },
+        {
+          "title": "Default gateway",
+          "desc": "Hedef kendi subnet'inin dışındaysa host'un trafiği gönderdiği router adresi."
+        },
+        {
+          "title": "SOC için neden önemli",
+          "desc": "Subnet'ler genellikle rollere karşılık gelir. Bir aralığın sunucu VLAN'ı ya da VPN havuzu olduğunu bilmek, başka bir şeye bakmadan bir IP hakkında çok şey söyler."
+        }
+      ]
+    },
+    {
+      "title": "DNS",
+      "sub": "İsimler ↔ adresler",
+      "desc": "Domain Name System isimleri IP adreslerine ve geri çevirir. Neredeyse her bağlantı bir DNS sorgusuyla başladığı için bir SOC'un en zengin log kaynaklarından biridir.",
+      "children": [
+        {
+          "title": "Çözümleme akışı",
+          "desc": "İstemci resolver'ına sorar; resolver root → TLD (.com) → domain'in authoritative sunucusu şeklinde ilerler, sonra yanıtı TTL'i boyunca önbellekler."
+        },
+        {
+          "title": "A / AAAA",
+          "desc": "İsimden IPv4'e ve isimden IPv6'ya. En yaygın kayıtlar."
+        },
+        {
+          "title": "CNAME",
+          "desc": "Başka bir isme işaret eden takma ad. Load balancer'ların ve SaaS servislerinin önünde yaygındır."
+        },
+        {
+          "title": "PTR (reverse)",
+          "desc": "IP'den isme geri. İsteğe bağlıdır ve ayrı yönetilir; bu yüzden eksik ya da eski bir PTR kaydı normaldir ve tek başına şüpheli değildir."
+        },
+        {
+          "title": "MX / TXT / NS",
+          "desc": "Mail sunucuları, serbest metin kayıtları (SPF, DKIM, domain doğrulama) ve zone için hangi sunucuların authoritative olduğu."
+        },
+        {
+          "title": "İç ve public DNS",
+          "desc": "Split-horizon: iç bir isim yalnızca kurumsal ağda çözülebilir ya da içeride dışarıdakinden farklı bir IP'ye çözülebilir. Hangi DNS sunucusunun yanıt verdiğini her zaman not et."
+        }
+      ]
+    },
+    {
+      "title": "FQDN",
+      "sub": "Tam ad",
+      "desc": "Fully Qualified Domain Name: hostname'den top-level domain'e kadar bir host'un eksiksiz, belirsizliksiz adı.",
+      "children": [
+        {
+          "title": "Anatomi",
+          "desc": "web01.corp.example.com → host web01, domain corp.example.com, TLD com. Kesin konuşursak sondaki nokta (com.) root'u işaret eder."
+        },
+        {
+          "title": "Kısa ad ve FQDN",
+          "desc": "web01 yazmak yalnızca işletim sistemi arama listesindeki DNS son eklerini eklediği için çalışır. FQDN o DNS zone'una ulaşabilen her yerden çalışır."
+        },
+        {
+          "title": "İsimlendirme kuralları",
+          "desc": "Hostname'ler çoğu zaman lokasyonu, rolü, ortamı ve numarayı kodlar. Kuralı öğrenmek bir varlığın amacını doğrudan adından okumanı sağlar."
+        },
+        {
+          "title": "Loglarda",
+          "desc": "Bazı kaynaklar kısa adı, bazıları FQDN'i, bazıları yalnızca IP'yi loglar. Aralarında ilişki kurmak her birini aynı kimliğe çözmek demektir."
+        }
+      ]
+    },
+    {
+      "title": "Portlar ve Servisler",
+      "sub": "Layer 4",
+      "desc": "IP trafiği bir makineye götürür; port onu o makinedeki belirli bir servise götürür. Port numarası bir gelenektir, garanti değil; herhangi bir servis herhangi bir portu dinleyebilir.",
+      "children": [
+        {
+          "title": "TCP ve UDP",
+          "desc": "TCP üçlü el sıkışmayla bağlantı kurar ve teslimi onaylar. UDP sadece gönderir. DNS sorguları ve syslog genellikle UDP, web ve RDP TCP kullanır."
+        },
+        {
+          "title": "Uzak erişim",
+          "desc": "22 SSH (Linux, ağ cihazları), 3389 RDP (Windows), 5985/5986 WinRM."
+        },
+        {
+          "title": "Web",
+          "desc": "80 HTTP, 443 HTTPS, artı alternatif ya da admin arayüzleri için 8080/8443."
+        },
+        {
+          "title": "Windows ve dizin",
+          "desc": "445 SMB (dosya paylaşımları), 135 RPC, 88 Kerberos, 389/636 LDAP/LDAPS. 88 ile 389'u birlikte görmek güçlü biçimde bir domain controller'a işaret eder."
+        },
+        {
+          "title": "Altyapı",
+          "desc": "53 DNS, 25 SMTP, 123 NTP, 161 SNMP, 514 syslog, 1433 MSSQL, 3306 MySQL."
+        },
+        {
+          "title": "Port durumları",
+          "desc": "Open: bir şey dinliyor ve yanıt verdi. Closed: host yanıt verdi ama dinleyen yok (TCP reset). Filtered: hiç yanıt yok, genellikle paketi düşüren bir firewall."
+        }
+      ]
+    },
+    {
+      "title": "CMD / PowerShell Araç Seti",
+      "sub": "Uygulamalı",
+      "desc": "Hiçbir şey kurmadan bir IP hakkındaki soruların çoğunu yanıtlayan yerleşik Windows komutları.",
+      "children": [
+        {
+          "title": "nslookup",
+          "desc": "nslookup [isim] ileri çözümleme yapar; nslookup [ip] reverse (PTR) sorgusu yapar. nslookup [isim] [dns-sunucusu] belirli bir sunucuya sorar; iç ve public yanıtları karşılaştırmak için kullanışlıdır."
+        },
+        {
+          "title": "Resolve-DnsName",
+          "desc": "Kayıt türleriyle PowerShell karşılığı: Resolve-DnsName [isim] -Type A ya da -Type PTR. Çıktı yapılandırılmıştır, bu yüzden pipe'a temiz akar."
+        },
+        {
+          "title": "ping",
+          "desc": "ping -a [ip] ICMP echo gönderir ve reverse isim çözümlemesi de dener. Yanıt host'un ayakta olduğunu kanıtlar; yanıt gelmemesi tek başına hiçbir şey kanıtlamaz."
+        },
+        {
+          "title": "Test-NetConnection",
+          "desc": "Test-NetConnection [ip] -Port 443 gerçek bir TCP bağlantısı kurar ve TcpTestSucceeded bildirir. 'Bu porta buradan ulaşılabiliyor mu' sorusu için doğru araç."
+        },
+        {
+          "title": "tracert",
+          "desc": "Yoldaki router'ları listeler. Hop'ların durduğu yer trafiğin kabaca nerede düşürüldüğünü gösterir."
+        },
+        {
+          "title": "ipconfig ve netstat",
+          "desc": "ipconfig /all kendi IP'ni, maskeni, gateway'ini ve DNS sunucularını gösterir. netstat -ano makinenin açık bağlantılarını ve her birinin arkasındaki process ID'yi gösterir."
+        }
+      ]
+    },
+    {
+      "title": "Ayakta mı?",
+      "sub": "Canlılık",
+      "desc": "Bir adresin kullanımda olup olmadığına karar vermek göründüğünden zordur, çünkü birçok host bilerek sessizdir. Tek değil birkaç sinyal kullan.",
+      "children": [
+        {
+          "title": "ICMP çoğu zaman engelli",
+          "desc": "Firewall'lar ve Windows host'ları sık sık ping'i düşürür. Sessiz bir ping 'ölü' değil 'bilinmiyor' demektir."
+        },
+        {
+          "title": "Bir TCP portu dene",
+          "desc": "Olası herhangi bir portta (443, 445, 22, 3389) başarılı bir Test-NetConnection, ping başarısız olsa bile host'un ayakta olduğunu kanıtlar. Reddedilen bir bağlantı da kanıtlar; bir şey yanıt vermiştir."
+        },
+        {
+          "title": "DNS canlılık değildir",
+          "desc": "Çözülen bir isim yalnızca bir kaydın var olduğunu kanıtlar. Hizmetten çıkarılmış sunucular DNS kayıtlarını çoğu zaman aylarca korur."
+        },
+        {
+          "title": "Aynı subnet kontrolü",
+          "desc": "Yerel subnet'te bir ping'ten sonra arp -a, ICMP host tarafından engellense bile bir MAC adresinin yanıt verip vermediğini gösterir."
+        },
+        {
+          "title": "Kapsam ve izin",
+          "desc": "Birkaç elle kontrol normaldir. nmap gibi bir araçla aralıkları port taramak alarm tetikleyebilir ve politikaya aykırı olabilir; yalnızca açıkça kapsamdaysa yap."
+        }
+      ]
+    },
+    {
+      "title": "Port Neden Erişilemez",
+      "sub": "Teşhis",
+      "desc": "Erişilemeyen bir port genellikle bir arıza değil bir tasarım kararıdır. Amaç trafiğin hangi katmanda durduğunu bulmaktır.",
+      "children": [
+        {
+          "title": "Dinleyen yok",
+          "desc": "Hızlı 'connection refused': host'a ulaşılıyor ama servis durmuş ya da hiç kurulmamış."
+        },
+        {
+          "title": "Ağ firewall'u",
+          "desc": "Yanıtsız timeout: subnet'ler arasındaki bir firewall trafiği düşürüyor. Segmentasyon, bir iş istasyonunun bir veritabanı portuna doğrudan ulaşmaması gerektiği anlamına gelir."
+        },
+        {
+          "title": "Host firewall'u",
+          "desc": "Hedefteki Windows Firewall ya da iptables portu yalnızca belirli kaynaklardan, örneğin admin jump host'larından açar."
+        },
+        {
+          "title": "localhost'a bağlı",
+          "desc": "Servis yalnızca 127.0.0.1'i dinler; bu yüzden makinenin kendisinden erişilebilir ama başka hiçbir yerden değil."
+        },
+        {
+          "title": "Yanlış bakış noktası",
+          "desc": "Erişilebilirlik nereden test ettiğine bağlıdır. Ofis ağı, VPN ve bir sunucu zone'u aynı IP'de farklı açık port kümeleri görebilir."
+        },
+        {
+          "title": "Least privilege",
+          "desc": "Yukarıdakilerin çoğunun altındaki neden: bir servisi yalnızca ihtiyacı olanlara aç. Daha az erişilebilir port daha az saldırı yüzeyi demektir."
+        }
+      ]
+    },
+    {
+      "title": "Bu Varlık Ne?",
+      "sub": "Bir araya getirmek",
+      "desc": "Son soru: bu IP neden var, nerede kullanılıyor ve hangi sisteme ya da servise bağlı. Yukarıdaki her ipucunu kurumun kendi kayıtlarıyla birleştirerek yanıtla.",
+      "children": [
+        {
+          "title": "İsmi oku",
+          "desc": "Reverse DNS adı ya da FQDN ve isimlendirme kuralı çoğu zaman rolü, lokasyonu ve ortamı açıkça söyler."
+        },
+        {
+          "title": "Portları oku",
+          "desc": "Açık portlar kümesi bir parmak izidir: 3389 + 445 bir Windows sunucusuna, tek başına 22 bir Linux host'una ya da ağ cihazına, tek başına 443 bir web ön yüzüne, load balancer VIP'ine ya da cihaza işaret eder."
+        },
+        {
+          "title": "Envantere sor",
+          "desc": "Varlık envanteri ya da CMDB sahibi, amacı ve kritikliği kaydeder. Yetkili yanıt odur; geri kalan her şey çıkarımdır."
+        },
+        {
+          "title": "SIEM ve EDR'a sor",
+          "desc": "IP'yi loglarda ara: hangi host'lar onunla hangi portlarda, ne sıklıkla konuşuyor. EDR orada bir agent çalışıp çalışmadığını ve hangi hostname'i bildirdiğini gösterir."
+        },
+        {
+          "title": "Public IP sorguları",
+          "desc": "Dış adresler için: WHOIS, ASN ve itibar servisleri sahibini (bir cloud sağlayıcısı, CDN, SaaS vendor'ı) ve bilinen kötü geçmişini gösterir."
+        },
+        {
+          "title": "Yaygın varlık türleri",
+          "desc": "İş istasyonu, sunucu, ağ cihazı, load balancer VIP'i, DNS ya da domain controller, dış SaaS. VIP birkaç sunucunun önündeki ortak bir adrestir; bu yüzden bulduğun isim, portlar ve sahip tek bir makineyi değil servisi tanımlar."
+        }
+      ]
+    },
+    {
+      "title": "Load Balancer'lar ve VIP'ler",
+      "sub": "Servis adresleri",
+      "desc": "Bir load balancer istemci trafiğini tek bir adreste alır ve birkaç backend sunucusuna dağıtır. O adres (VIP) bir makineye değil bir servise aittir; bu yüzden araştırdığın diğer IP'lerden farklı davranır.",
+      "children": [
+        {
+          "title": "VIP nedir",
+          "desc": "Load balancer'da yapılandırılmış sanal bir IP. İstemciler ona bağlanır; load balancer sağlıklı bir backend seçer ve isteği iletir. Bir backend çökerse VIP yanıt vermeye devam eder."
+        },
+        {
+          "title": "VIP subnet'i",
+          "desc": "Load balancer'lar VIP'lerini genellikle ayrılmış bir aralıktan alır. O aralığı bilmek, içindeki her adresin bir host değil servis adresi olarak hemen okunmasını sağlar."
+        },
+        {
+          "title": "Parmak izi",
+          "desc": "Yalnızca servis portları yanıt verir (tipik olarak 443 ya da 389); 3389, 445 ya da 22 gibi yönetim portları yoktur. SIEM'de asla host olarak görünmez, çünkü arkasında kendi loglarını gönderen bir işletim sistemi yoktur."
+        },
+        {
+          "title": "Source NAT",
+          "desc": "Birçok load balancer iletirken istemcinin adresini kendi adresiyle değiştirir. Backend sunucuları her isteği load balancer'dan geliyor görür; gerçek istemciyi bulmak load balancer'ın loglarına bakmak demektir."
+        },
+        {
+          "title": "Health check'ler",
+          "desc": "Load balancer trafik alıp alamayacağına karar vermek için her backend'i düzenli aralıklarla yoklar. Bu yoklamalar load balancer'dan backend'lere sabit, düzenli bağlantılar olarak görünür."
+        },
+        {
+          "title": "Servisi tanımlamak",
+          "desc": "Doğru soru bunun hangi makine olduğu değil, hangi uygulamaya hizmet ettiği ve arkasında ne durduğudur. DNS adı genellikle ilkini yanıtlar; load balancer yapılandırması ya da onu yöneten ekip ikincisini."
+        }
+      ]
+    },
+    {
+      "title": "ICAP",
+      "sub": "İçerik tarama",
+      "desc": "Internet Content Adaptation Protocol (RFC 3507). Bir proxy'nin içeriği kendisi taramak yerine incelemesi için ayrı bir sunucuya vermesini ve sonra karara göre davranmasını sağlar. ICAP etiketli bir sunucu neredeyse her zaman bir proxy ya da mail gateway arkasındaki antivirüs, sandbox ya da DLP motorudur.",
+      "children": [
+        {
+          "title": "Akış",
+          "desc": "Bir kullanıcı bir dosya indirir ya da form gönderir. Proxy içeriği ICAP sunucusuna yollar; sunucu tarar ve yanıt verir: izin ver, engelle ya da değiştirilmiş bir sürüm. Proxy sonra teslim eder ya da engeller."
+        },
+        {
+          "title": "REQMOD",
+          "desc": "Request modification: giden istek çıkmadan önce incelenir. Tipik olarak DLP için: hassas veri yükleniyor mu?"
+        },
+        {
+          "title": "RESPMOD",
+          "desc": "Response modification: gelen yanıt kullanıcıya ulaşmadan önce incelenir. Tipik olarak antivirüs ve sandboxing için: indirilen dosya zararlı mı?"
+        },
+        {
+          "title": "Portlar",
+          "desc": "ICAP için 1344, TLS üzerinden ICAPS için 11344. Bir sunucuda açık 1344 onu içerik tarama katmanı olarak işaretler."
+        },
+        {
+          "title": "Kim ulaşabilir",
+          "desc": "Yalnızca içerik gönderen sistemler: proxy'ler, mail gateway'leri, dosya yükleme uygulamaları. Bir iş istasyonundan bakınca 1344 genellikle filtered görünür; bu bir arıza değil amaçlanan tasarımdır."
+        },
+        {
+          "title": "SIEM'de",
+          "desc": "dest_port=1344 ile stats count by src hangi sistemlerin tarama için içerik gönderdiğini ortaya çıkarır; çoğu zaman proxy'nin kendisi. ICAP sunucusu logları genellikle kullanıcıyı, URL'yi ve tarama kararını taşır."
+        }
+      ]
+    }
+  ],
+  "name": "IP, DNS, Port ve Servisler"
+}

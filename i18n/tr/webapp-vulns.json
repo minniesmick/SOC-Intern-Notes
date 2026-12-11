@@ -1,0 +1,246 @@
+{
+  "title": "Web Uygulama Zafiyetleri Kavram Haritası",
+  "subtitle": "Sahada gerçekten karşılaşacağın zafiyet sınıfları. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. XSS, CSRF, SSTI, LFI…",
+  "rootLabel": "Web App Vulns",
+  "rootTitle": "Web Uygulama Zafiyetleri",
+  "rootDesc": "OWASP Top 10 kök neden risk kategorilerini adlandırırken bu harita somut zafiyet sınıflarını anlatır: testlerde bulunan ve incident'larda istismar edilen gerçek bug'lar. Her biri bir OWASP kategorisine ve bir CWE'ye bağlanır; her birinin bir SOC'un WAF ve uygulama loglarında izleyebileceği bir tespit açısı var. Son modül, bir advisory düştüğünde onu nasıl okuyacağını anlatır.",
+  "modules": [
+    {
+      "desc": "Girdi bir veritabanı sorgusuna parametresiz ulaşır, böylece saldırganın metni SQL olarak parse edilir. Bugün düşük sıklıkta ama yüksek etkili: authentication bypass, tüm tabloların dökülmesi, bazen veritabanı host'unda kod çalıştırma.",
+      "children": [
+        {
+          "desc": "Görünen yanıta başka tablolardan veri çekmek için sorguya bir UNION SELECT eklemek."
+        },
+        {
+          "desc": "Veri dönmez, bu yüzden saldırgan sayfanın true/false koşullara nasıl yanıt verdiğinden veriyi bit bit çıkarır."
+        },
+        {
+          "desc": "Aynı çıkarım, ama sayfa içeriği bile bir şey ele vermediğinde sinyal olarak kasıtlı gecikmeler kullanılır."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Parametrelerde SQL anahtar kelimeleri ve tırnak karakterleri, 500 hatalarında ani artışlar ya da tek karakterle farklılaşan çok sayıda neredeyse aynı istek."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Her yerde parametreli sorgular; en az yetkili veritabanı hesapları; bir sorguyu asla string birleştirerek kurma."
+        }
+      ]
+    },
+    {
+      "desc": "Saldırganın kontrolündeki script, uygulamanın origin'i altında başka bir kullanıcının tarayıcısında çalışır. Sık görülür ve genelde getirisi session hırsızlığı ya da kurban adına yapılan işlemlerdir.",
+      "children": [
+        {
+          "desc": "Payload sunucu tarafında saklanır (bir yorum, bir profil alanı) ve onu görüntüleyen her kullanıcı için tetiklenir. En zarar verici varyant."
+        },
+        {
+          "desc": "Payload istekle gelir ve doğrudan yanıtta geri döner; kurbanın hazırlanmış bir linke tıklaması gerekir."
+        },
+        {
+          "desc": "Sunucuya hiç dokunmaz; client tarafı JavaScript güvenilmeyen girdiyi DOM'a güvensiz biçimde yazar."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Parametrelerde script tag'leri ve event handler'lar, cookie değerleri taşıyan olağandışı dış istekler."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Bağlama duyarlı output encoding, sıkı bir Content-Security-Policy ve script'in session'ı okuyamaması için HttpOnly cookie'ler."
+        }
+      ]
+    },
+    {
+      "title": "IDOR / Bozuk Nesne Erişimi",
+      "desc": "Bir nesne referansı (id, dosya adı veya hesap numarası), bu kullanıcının ona erişip erişemeyeceği kontrol edilmeden kabul edilir. İstismarı çok kolay ve API testlerindeki en yaygın ciddi bulgu.",
+      "children": [
+        {
+          "title": "Sıralı ID'ler",
+          "desc": "URL'deki sayısal bir id'yi artırarak diğer kullanıcıların kayıtlarını tek tek gezmek."
+        },
+        {
+          "desc": "Sunucunun filtrelemeden nesneye bağladığı ekstra alanlar (role, isAdmin, balance) göndermek."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Tek bir session'ın kısa sürede çok sayıda farklı nesne id'si taraması; uygulama loglarında açıkça göze çarpan bir desen."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Her nesne erişiminde sahipliği sunucu tarafında kontrol et; tahmin edilemez ID'leri tercih et ama asla kontrol olarak onlara güvenme."
+        }
+      ]
+    },
+    {
+      "desc": "Uygulama kullanıcının verdiği bir URL'yi çeker, böylece saldırgan sunucuya kendi adına, ağ perimeter'ının içinden istek attırır. 2025 Top 10'da Broken Access Control'ün içine alındı.",
+      "children": [
+        {
+          "title": "Cloud metadata erişimi",
+          "desc": "Instance credential'larını ve IAM token'larını çalmak için sunucuyu kendi cloud metadata endpoint'ine yönlendirmek."
+        },
+        {
+          "title": "İç port taraması",
+          "desc": "Dışarıdan erişilemeyen servisleri haritalamak için yanıt süresi ve hata farklarını kullanmak."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Bir uygulama sunucusundan, ulaşmasının hiçbir gerekçesi olmayan iç aralıklara veya metadata adreslerine giden istekler."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Hedefleri allow-list'e al, link-local ve iç aralıkları çıkışta engelle ve iç servislerde authentication iste."
+        }
+      ]
+    },
+    {
+      "desc": "Kurbanın tarayıcısı, zaten login olduğu bir uygulamaya kimliği doğrulanmış, durum değiştiren bir istek göndermeye kandırılır; istek gerçektir, niyet değil.",
+      "children": [
+        {
+          "title": "Zorla durum değişikliği",
+          "desc": "Saldırganın sayfasından, kurbanın canlı session'ı kullanılarak tetiklenen bir parola değişikliği, transfer veya ayar güncellemesi."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Session'a bağlı anti-CSRF token'ları, SameSite cookie öznitelikleri ve yüksek değerli işlemler için yeniden kimlik doğrulama."
+        }
+      ]
+    },
+    {
+      "desc": "Geçerli credential olmadan kimliği doğrulanmış bir bağlama ulaşmak; hatalı bir token, atlanmış bir adım ya da login akışındaki bir mantık açığı üzerinden.",
+      "children": [
+        {
+          "title": "JWT kurcalama",
+          "desc": "Algoritmayı 'none' yapmak ya da token'ı imzasını doğrulamadan decode eden bir sunucuyu istismar etmek."
+        },
+        {
+          "desc": "Login'den önce kurbana bilinen bir session ID'si dayatıp sonra onu yeniden kullanmak."
+        },
+        {
+          "title": "Zorla gezinme",
+          "desc": "Sadece gizlenmiş, hiç korunmamış bir login sonrası URL'ye doğrudan gitmek."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Bozuk veya imzasız token'larla başarılı erişim; aynı anda birbirinden uzak iki konumdan kullanılan session'lar."
+        }
+      ]
+    },
+    {
+      "title": "Güvensiz Dosya Yükleme",
+      "desc": "Bir upload özelliği kabul etmemesi gereken bir dosyayı kabul eder ya da çalıştırılabileceği bir yerde saklar. Bir web bug'ından sunucuda çalışan koda giden en kısa yol.",
+      "children": [
+        {
+          "title": "Web shell yükleme",
+          "desc": "Web'den sunulan bir dizine bir script dosyası yükleyip sonra onu istemek; komut çalıştırma imkânı verir."
+        },
+        {
+          "desc": "Client'ın iddiasına güvenen bir kontrolü geçmek için beyan edilen türü veya uzantıyı taklit etmek."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Uzantıya göre değil içeriğe göre doğrula, web root dışında sakla, kaydederken yeniden adlandır ve indirmeleri bir handler üzerinden sun."
+        }
+      ]
+    },
+    {
+      "desc": "Kullanıcı girdisinden kurulan bir dosya yolu hedeflenen dizinden kaçar; saldırgan host'taki başka dosyaları okuyabilir, bazen include edip çalıştırabilir.",
+      "children": [
+        {
+          "desc": "../ gibi diziler hedeflenen klasörden yukarı çıkarak config dosyalarına, anahtarlara veya parola dosyalarına ulaşır."
+        },
+        {
+          "desc": "Gezilen dosya sadece okunmaz, include edilip yorumlanır; bu da kod çalıştırmaya kadar yükselebilir."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Path parametrelerinde traversal dizileri veya encode edilmiş varyantları; uygulamanın kendi ağacının çok dışındaki dosyaları okuması."
+        }
+      ]
+    },
+    {
+      "desc": "Sonu aynı olan iki farklı bug: güvenilmeyen girdi onu değerlendiren bir şeye verilir ve saldırgan sunucuda kod çalıştırma elde eder.",
+      "children": [
+        {
+          "desc": "Kullanıcı girdisi sonradan render edilen bir template'e konur, böylece girdideki template sözdizimi değerlendirilir."
+        },
+        {
+          "desc": "Güvenilmeyen bir kaynaktan gelen serialize edilmiş nesneler yeniden kurulur ve saldırgan kodunu çalıştıran gadget zincirlerini tetikler."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Kullanıcı girdisini asla template olarak render etme; sadece imzalı veya şemayla doğrulanmış serialize veriyi kabul et ya da düz veri formatları kullan."
+        }
+      ]
+    },
+    {
+      "title": "Açıkta Config & Secret'lar",
+      "desc": "Hiçbir şey enjekte edilmez, hiçbir şey atlatılmaz; bilgi sadece erişilebilir bırakılmıştır. Saldırganın ilk kontrol ettiği şeyler arasında ve düzeltmesi en kolaylardan.",
+      "children": [
+        {
+          "title": "Açıkta .git / yedekler",
+          "desc": "Web sunucusu tarafından sunulur halde bırakılmış kaynak repository'leri, veritabanı dump'ları veya editör yedek dosyaları."
+        },
+        {
+          "title": "Sızmış API key'leri",
+          "desc": "Client tarafı JavaScript'te, public repository'lerde veya hata çıktılarında secret'lar."
+        },
+        {
+          "title": "Açık admin panelleri",
+          "desc": "İnternetten erişilebilen, çoğu zaman hâlâ varsayılan credential'larla duran yönetim arayüzleri."
+        },
+        {
+          "title": "Tespit",
+          "desc": "İyi bilinen hassas yolları yoklayan istekler; internete açık her web logunda sürekli bir arka plan deseni."
+        }
+      ]
+    },
+    {
+      "desc": "Zincirdeki iki sunucu (önde bir proxy, load balancer veya WAF, arkada uygulama sunucusu) bir HTTP isteğinin nerede bitip bir sonrakinin nerede başladığında anlaşamaz. Saldırgan bu anlaşmazlığı ön tarafın kontrollerinden ikinci bir isteği kaçırmak için kullanır. Citrix NetScaler bülteninde CVE-2026-88773'ün arkasındaki hata tam olarak bu.",
+      "children": [
+        {
+          "desc": "Klasik varyantlar: bir sunucu Content-Length header'ına, diğeri Transfer-Encoding'e güvenir. Uyumsuzluk, saldırgan gövdesinin bir kısmını bir sonraki isteğin başında bırakır."
+        },
+        {
+          "title": "Ön taraf kontrollerini atlatma",
+          "desc": "Kaçırılan istek ön tarafın authentication, routing veya WAF kurallarından hiç geçmez; arka taraf parse ettiğinde zaten içeridedir."
+        },
+        {
+          "title": "İstek zehirleme",
+          "desc": "Kaçırılan parça başka bir kullanıcının isteğinin başına eklenir; kurban saldırganın yanıtını alır ya da hiç yapmadığı bir işlemi yapar."
+        },
+        {
+          "title": "Nerede görülür",
+          "desc": "Proxy zinciri olan her yerde: CDN'ler, reverse proxy'ler ve HTTP'yi sonlandırıp yeniden üreten NetScaler gibi edge appliance'lar."
+        },
+        {
+          "title": "Savunma",
+          "desc": "İstekleri edge'de normalize et, hem Content-Length hem Transfer-Encoding taşıyanları reddet ve mümkünse uçtan uca HTTP/2 kullan."
+        }
+      ]
+    },
+    {
+      "title": "CVE Okumak",
+      "desc": "Bir advisory'nin acil durum mu yoksa pazartesi işi mi olduğuna nasıl karar verilir. Puan tek başına nadiren söyler; vector ve ön koşullar söyler.",
+      "children": [
+        {
+          "desc": "CVE tek bir üründeki belirli bir zafiyettir. CWE onun ait olduğu zayıflık sınıfıdır; OWASP kategorileri CWE'lerden oluşur, bir advisory'nin zaten bildiğin şeye bu şekilde bağlanır."
+        },
+        {
+          "desc": "Sadece sayıyı değil vector'ü oku. AV:N ağ üzerinden erişilebilir, AC:L kolay, PR:N credential gerekmez, UI:N kurban aksiyonu gerekmez demek. Dördü bir aradaysa en kötü senaryo."
+        },
+        {
+          "title": "Ön koşullar",
+          "desc": "Dar bir ön koşulu olan yüksek bir puan sana hiç dokunmayabilir; varsayılan konfigürasyona uyan biraz daha düşük bir puan muhtemelen dokunur. Appliance'larından hangilerinin koşulu gerçekten karşıladığını her zaman kontrol et."
+        },
+        {
+          "desc": "Known Exploited Vulnerabilities kataloğu: orada listelenen bir CVE'nin sahada istismar edildiği doğrulanmıştır; neyi önce patch'leyeceğine karar verirken her puandan önce gelir."
+        },
+        {
+          "title": "Patch yetmez",
+          "desc": "İnternete açık bir cihaz düzeltmeden önce istismar edildiyse saldırganın zaten bir webshell'i, çalınmış bir session'ı veya kalıcılığı olabilir. Patch kapıyı kapatır; içeride olanı dışarı atmaz."
+        }
+      ]
+    }
+  ],
+  "name": "Web Uygulama Zafiyetleri"
+}

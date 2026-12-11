@@ -1,0 +1,260 @@
+{
+  "title": "Active Directory Saldırıları",
+  "subtitle": "Saldırganlar tek bir domain kullanıcısından Domain Admin'e nasıl çıkar ve her adımı hangi loglar ele verir. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. DCSync, 4769, relay…",
+  "rootLabel": "AD Saldırıları",
+  "rootTitle": "Dizini ele geçir, şirketi ele geçir",
+  "rootDesc": "Active Directory, Windows kullanan bir şirkette kimin nereye giriş yapabileceğini kontrol eder. Saldırganların burada zero-day'e nadiren ihtiyacı olur: zayıf parolalar, eski protokoller ve fazla yetkiler yeterlidir. Aşağıdaki her saldırının tipik bir log izi var; saldırıyı bilmek SOC analistine tam olarak neye bakacağını söyler.",
+  "modules": [
+    {
+      "title": "AD Temelleri",
+      "sub": "neye saldırıyorsun",
+      "desc": "Saldırıların dayandığı yapı taşları.",
+      "children": [
+        {
+          "desc": "AD DS çalıştıran sunucu. Her hesabın parola hash'ini içeren NTDS.dit veritabanını tutar. Bir DC'yi ele geçirmek domain'i ele geçirmek demektir."
+        },
+        {
+          "title": "Kullanıcılar, gruplar, OU'lar",
+          "desc": "Hesaplar security group'lara (yetkiler) ve organizational unit'lere (yönetim ve GPO hedefleme) gruplanır."
+        },
+        {
+          "title": "Yetkili gruplar",
+          "desc": "Domain Admins, Enterprise Admins, Administrators, Account Operators, Backup Operators ve diğerleri. Üyelik az olmalı ve izlenmeli."
+        },
+        {
+          "desc": "Group Policy Object'ler bilgisayarlara ayar ve script gönderir. Birçok host'a bağlı bir GPO'ya yazma yetkisi güçlü bir saldırı yoludur."
+        },
+        {
+          "desc": "Her AD objesinin yetkileri vardır. Başka bir hesap üzerinde GenericAll, WriteDACL veya ForceChangePassword gibi haklar, BloodHound'un saldırı yollarına çevirdiği şeylerdir."
+        },
+        {
+          "title": "Servis hesapları",
+          "desc": "Servisleri çalıştıran hesaplar; çoğu zaman eski, hiç değişmemiş parolaları ve fazla hakları olur. Favori hedef."
+        }
+      ]
+    },
+    {
+      "title": "Kerberos 101",
+      "sub": "ticket sistemi",
+      "desc": "Varsayılan domain kimlik doğrulama protokolü. Birçok AD saldırısı ticket'larını kötüye kullanır.",
+      "children": [
+        {
+          "desc": "Key Distribution Center, her DC'de çalışır. Tüm ticket'ları o verir."
+        },
+        {
+          "desc": "Ticket Granting Ticket: oturum açtığının kanıtı, KRBTGT hesabının anahtarıyla şifrelenir. Servis ticket'ı istemek için kullanılır."
+        },
+        {
+          "title": "Servis ticket'ı (TGS)",
+          "desc": "Belirli bir servis için ticket, o servis hesabının parola hash'iyle şifrelenir. Offline kırılabilmesinin nedeni bu."
+        },
+        {
+          "desc": "Service Principal Name, örn. MSSQLSvc/db01.lab.local:1433. Bir servisi onu çalıştıran hesaba bağlar."
+        },
+        {
+          "desc": "Ticket'ların içindeki Privilege Attribute Certificate, kullanıcının grup üyeliklerini listeler. Sahte ticket'lar bunu taklit eder."
+        }
+      ]
+    },
+    {
+      "title": "Keşif",
+      "sub": "domain'i haritalamak",
+      "desc": "Varsayılan olarak her domain kullanıcısı AD'nin çoğunu okuyabilir. Saldırganlar onu okuyarak başlar.",
+      "children": [
+        {
+          "title": "LDAP sorguları",
+          "desc": "Kullanıcılar, gruplar, bilgisayarlar, SPN'ler ve ACL'ler yerleşik araçlarla veya PowerView tarzı script'lerle LDAP üzerinden listelenebilir."
+        },
+        {
+          "desc": "SharpHound ilişkileri toplar; BloodHound Domain Admins'e en kısa yolu gösterir. Savunmacılar onu önce çalıştırmalı."
+        },
+        {
+          "title": "net komutları",
+          "desc": "net user /domain, net group \"Domain Admins\" /domain: basit, yerleşik ve gerçek saldırılarda çok yaygın."
+        },
+        {
+          "title": "Tespit",
+          "desc": "Bir iş istasyonundan büyük hacimli LDAP sorguları, SharpHound dosya adları veya çok sayıda SAMR/session enumeration çağrısı. Microsoft Defender for Identity keşfi işaretler."
+        },
+        {
+          "desc": "Keşifte bulunan tüm kullanıcılara tek bir yaygın parolayı denemek. Birçok hesaba yayılmış 4625/4771 başarısızlıkları olarak görünür."
+        }
+      ]
+    },
+    {
+      "title": "Roasting",
+      "sub": "ticket'ları offline kır",
+      "desc": "DC'den parolaya dayalı materyal alıp hesaba bir daha dokunmadan kırmak.",
+      "children": [
+        {
+          "desc": "Her kullanıcı SPN'li bir hesap için servis ticket'ı isteyebilir, sonra onu offline kırabilir (RC4 için Hashcat -m 13100). T1558.003."
+        },
+        {
+          "title": "Kerberoast tespiti",
+          "desc": "Kısa sürede bir kullanıcıdan birçok SPN için RC4 şifrelemeli (0x17) 4769 event'leri. Kimsenin istememesi gereken honey SPN hesapları harika bir tuzaktır."
+        },
+        {
+          "desc": "'Do not require Kerberos pre-authentication' ayarlı hesaplar soran herkese kırılabilir veri döndürür. T1558.004."
+        },
+        {
+          "title": "AS-REP tespiti",
+          "desc": "Pre-authentication type 0 olan 4768 event'leri. Daha iyisi: ayarı bul ve tüm hesaplardan kaldır."
+        },
+        {
+          "title": "Savunma",
+          "desc": "Servisler için uzun rastgele parolalar (25+ karakter) veya gMSA hesapları, sadece AES şifreleme ve pre-auth istisnası olmaması."
+        }
+      ]
+    },
+    {
+      "title": "Credential Tekrar Kullanımı",
+      "sub": "hash'ler & ticket'lar",
+      "desc": "Çalınan credential materyalini açık parolayı bilmeden doğrudan kullanmak.",
+      "children": [
+        {
+          "desc": "lsass.exe oturum açmış kullanıcıların credential'larını tutar. Mimikatz, procdump veya comsvcs.dll MiniDump bunları çıkarır. Sysmon 10 / EDR LSASS erişimini yakalar."
+        },
+        {
+          "desc": "Parola yerine NT hash ile NTLM üzerinden kimlik doğrulamak (T1550.002). NTLM 4624 logon type 3 veya seclogo process'li type 9 olarak görünür."
+        },
+        {
+          "desc": "Çalınmış bir Kerberos ticket'ını bir session'a enjekte edip sahibi gibi davranmak (T1550.003)."
+        },
+        {
+          "desc": "Gerçek bir Kerberos TGT istemek için NT hash kullanmak; NTLM materyalini Kerberos erişimine çevirir."
+        },
+        {
+          "title": "Yerel admin tekrarı",
+          "desc": "Her makinede aynı local Administrator parolası, tek bir hash'in hepsini açmasını sağlar. Windows LAPS her makineye benzersiz, döndürülen bir parola verir."
+        },
+        {
+          "desc": "Sırları sanallaştırmayla izole eden Windows özelliği; LSASS dump'ını çok daha az işe yarar hale getirir."
+        }
+      ]
+    },
+    {
+      "title": "NTLM Relay & Poisoning",
+      "sub": "araya girme",
+      "desc": "Ağda kimlik doğrulamayı yakalayıp başka bir sunucuya iletmek.",
+      "children": [
+        {
+          "desc": "DNS başarısız olunca Windows yerel ağa broadcast ile sorar. Responder 'benim' diye yanıt verir ve kurbanın NetNTLM hash'ini alır (T1557.001)."
+        },
+        {
+          "desc": "Kırmak yerine ntlmrelayx yakalanan kimlik doğrulamayı başka bir sunucuya (SMB, LDAP, HTTP) iletir ve kurban olarak giriş yapar."
+        },
+        {
+          "desc": "PetitPotam veya PrinterBug gibi hileler bir sunucuyu, hatta bir DC'yi, saldırgana kimlik doğrulamaya zorlar ve relay edilecek yüksek değerli bir hesap verir."
+        },
+        {
+          "desc": "Zorunlu SMB signing, SMB'ye relay'i durdurur. LDAP signing ve channel binding, LDAP'a relay'i durdurur. İkisi de zorunlu olmalı."
+        },
+        {
+          "title": "Savunma",
+          "desc": "LLMNR ve NBT-NS'i GPO ile kapat, signing'i zorunlu kıl, NTLM kullanımını azalt ve bilinen coercion RPC çağrılarında alert ver."
+        }
+      ]
+    },
+    {
+      "title": "DCSync & NTDS",
+      "sub": "her hash'i çal",
+      "desc": "Birçok saldırının son hedefi: tüm domain'in parola hash'leri.",
+      "children": [
+        {
+          "desc": "DC gibi davranıp gerçek bir DC'den parola verisini replike etmesini istemek (Mimikatz lsadump::dcsync, secretsdump.py). Replication hakları gerekir. T1003.006."
+        },
+        {
+          "title": "DCSync tespiti",
+          "desc": "Bir DC'de, domain controller olmayan bir hesap veya IP'den replication GUID'leriyle (1131f6aa…, 1131f6ad…) 4662 event'leri."
+        },
+        {
+          "title": "NTDS.dit hırsızlığı",
+          "desc": "AD veritabanını bir DC'den kopyalamak, örn. Volume Shadow Copy veya ntdsutil IFM ile, ve hash'leri offline çıkarmak. T1003.003."
+        },
+        {
+          "title": "Haklar kimde",
+          "desc": "Replication hakları yalnızca DC'lere ve birkaç admin grubuna ait olmalı. BloodHound bu hakları tutan fazladan hesapları gösterir."
+        },
+        {
+          "title": "DCSync sonrası",
+          "desc": "Domain'i tamamen ele geçirilmiş say: KRBTGT dahil her parola sıfırlanmalı."
+        }
+      ]
+    },
+    {
+      "title": "Sahte Ticket'lar",
+      "sub": "golden & silver",
+      "desc": "Doğru anahtarla saldırganlar kendi Kerberos ticket'larını üretir ve uzun süre içeride kalır.",
+      "children": [
+        {
+          "desc": "KRBTGT hash'iyle sahtelenmiş bir TGT; saldırganın seçtiği her kullanıcı ve grup için, istediği kadar süre geçerli. T1558.001."
+        },
+        {
+          "desc": "Tek bir servis hesabının hash'iyle sahtelenmiş servis ticket'ı. Sadece o servise erişim verir ama DC'ye hiç dokunmaz, bu yüzden daha sessizdir. T1558.002."
+        },
+        {
+          "desc": "Daha meşru görünmek için sıfırdan sahtelemek yerine gerçek ticket'ları değiştiren yeni varyantlar."
+        },
+        {
+          "title": "Tespit ipuçları",
+          "desc": "Politikaya uymayan ticket ömürleri, eşleşen TGT'si olmayan TGS istekleri, AES standartken RC4 veya var olmayan hesaplar."
+        },
+        {
+          "title": "KRBTGT sıfırlama",
+          "desc": "Tüm golden ticket'ları geçersiz kılmak için KRBTGT parolasını arada replikasyona izin vererek iki kez sıfırla."
+        }
+      ]
+    },
+    {
+      "title": "AD CS İstismarı",
+      "sub": "sertifikalar",
+      "desc": "Active Directory Certificate Services giriş için kullanılabilecek sertifikalar verir. Yanlış yapılandırılmış template'ler büyük bir saldırı yüzeyidir.",
+      "children": [
+        {
+          "desc": "Zafiyetli sertifika template'lerini bulan ve kötüye kullanılabilir sertifikalar isteyen araçlar."
+        },
+        {
+          "desc": "Bir template isteyenin istediği subject name'i seçmesine ve client authentication'a izin verir; böylece normal bir kullanıcı Domain Admin olarak sertifika isteyebilir."
+        },
+        {
+          "desc": "AD CS web enrollment endpoint'ine NTLM relay, çoğu zaman bir DC'nin coercion'ıyla birleşerek DC'nin kendisi için sertifika almak."
+        },
+        {
+          "desc": "Bir sertifika, parola değişse bile süresi dolana veya iptal edilene kadar geçerli kalır."
+        },
+        {
+          "title": "Tespit",
+          "desc": "CA logları 4886/4887 (sertifika istendi/verildi), özellikle isteyenden farklı bir subject name ile. Template'leri düzenli denetle."
+        }
+      ]
+    },
+    {
+      "title": "Delegation & Savunma",
+      "sub": "güven istismarı & sıkılaştırma",
+      "desc": "Delegation bir servisin kullanıcı adına hareket etmesini sağlar ve kötüye kullanılabilir. Ayrıca AD saldırı yollarının çoğunu kesen kontroller.",
+      "children": [
+        {
+          "desc": "Bir sunucu kullanıcıların TGT'lerini tutar. Onu ele geçir ve bir DC'yi ona kimlik doğrulamaya zorla; DC'nin TGT'si artık sende."
+        },
+        {
+          "desc": "Constrained ve resource-based constrained delegation, yanlış yapılandırıldığında veya yazılabilir olduğunda saldırganların belirli servislere kullanıcı kılığında erişmesini sağlar."
+        },
+        {
+          "title": "Tier modeli",
+          "desc": "DC adminleri (Tier 0) normal sunuculara veya iş istasyonlarına asla giriş yapmaz, böylece credential'ları çalınmak üzere orada kalmaz."
+        },
+        {
+          "desc": "Üyeleri için NTLM, RC4, delegation ve credential önbelleğini engelleyen grup. Yetkili hesapları buna koy."
+        },
+        {
+          "desc": "Microsoft'un DC'lerdeki sensörü; bu saldırıların çoğunu (DCSync, golden ticket kullanımı, keşif) kutudan çıktığı gibi tespit eder."
+        },
+        {
+          "desc": "Domain'i puanlayan ve düzeltilecek riskli ayarları listeleyen ücretsiz AD güvenlik değerlendirme araçları."
+        }
+      ]
+    }
+  ],
+  "name": "Active Directory Saldırıları"
+}

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>__TITLE__</title>
+<meta name="description" content="__META__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,8 +65,8 @@
 
   .bubble { cursor: pointer; }
   .bubble circle { fill: var(--panel); stroke: var(--border); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
-  .bubble.root circle { fill: #1c1216; stroke: var(--accent); stroke-width: 2; }
-  .bubble.module.open circle { stroke: var(--accent); fill: #1a1418; }
+  .bubble.root circle { fill: __ROOT_FILL__; stroke: var(--accent); stroke-width: 2; }
+  .bubble.module.open circle { stroke: var(--accent); fill: __OPEN_FILL__; }
   .bubble.leaf circle { fill: #12151b; }
   .bubble.leaf.active circle { stroke: var(--accent); }
   .bubble.leaf { cursor: grab; touch-action: none; }
@@ -109,7 +110,7 @@
 <div class="wrap">
   <header>
     <div class="topbar">
-      <h1>__EMOJI__ __SLUG__ --map</h1>
+      <h1>__H1__</h1>
       __BACKLINK__
     </div>
     <p>__SUBTITLE__</p>

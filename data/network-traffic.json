@@ -1,0 +1,311 @@
+{
+  "id": "network-traffic",
+  "slug": "network-traffic",
+  "emoji": "🌐",
+  "accent": "#4cc9a0",
+  "accentDim": "#163a2e",
+  "rootFill": "#111c1f",
+  "openFill": "#131b20",
+  "h1": "🌐 net --traffic",
+  "title": "Network Traffic Analysis",
+  "meta": "An interactive bubble concept map of network traffic analysis for SOC analysts: protocols to know, packet capture, Wireshark, Zeek, Suricata, NetFlow, DNS and TLS analysis, C2 and exfiltration patterns, and network investigation workflow. Tap modules to expand concepts. A study note in a series of security concept maps.",
+  "subtitle": "Reading what moves on the wire: packets, flows and protocol logs, and the patterns that give attackers away. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. Zeek, JA3, beacon…",
+  "rootLabel": "Network",
+  "rootTitle": "The wire does not lie",
+  "rootDesc": "Every attack that uses the network leaves traces in traffic: a DNS lookup, a TLS handshake, a flow to an odd port, a large upload at night. Network traffic analysis (NTA) lets a SOC see what endpoints and logs miss, confirm what an alert claims, and scope an incident across many hosts at once.",
+  "modules": [
+    {
+      "id": "protocols",
+      "tag": "M1",
+      "title": "Protocol Basics",
+      "sub": "what to know",
+      "desc": "You cannot spot the abnormal without knowing what normal traffic looks like.",
+      "children": [
+        {
+          "title": "TCP/IP & ports",
+          "desc": "The three-way handshake (SYN, SYN-ACK, ACK), flags such as RST and FIN, and common ports: 22 SSH, 53 DNS, 80/443 web, 445 SMB, 3389 RDP."
+        },
+        {
+          "title": "DNS",
+          "desc": "Translates names to addresses over UDP/TCP 53. Almost every connection starts with a DNS query, which makes DNS logs a rich source."
+        },
+        {
+          "title": "HTTP & HTTPS",
+          "desc": "Methods, status codes, headers such as Host and User-Agent. HTTPS hides the content but not the destination, certificate or timing."
+        },
+        {
+          "title": "SMB & RDP",
+          "desc": "Windows file sharing and remote desktop. Common for lateral movement, and suspicious when crossing from user workstations to each other."
+        },
+        {
+          "title": "East-west vs north-south",
+          "desc": "North-south traffic crosses the perimeter to the internet; east-west moves between internal hosts. Lateral movement lives in east-west."
+        }
+      ]
+    },
+    {
+      "id": "capture",
+      "tag": "M2",
+      "title": "Capture & Visibility",
+      "sub": "where data comes from",
+      "desc": "What you can analyse depends on where and how traffic is collected.",
+      "children": [
+        {
+          "title": "Full packet capture",
+          "desc": "Records every byte (PCAP). Most detail, but heavy on storage, so it is usually kept for days, not months."
+        },
+        {
+          "title": "SPAN & TAP",
+          "desc": "A SPAN port mirrors switch traffic to a sensor; a network TAP copies it in hardware without dropping packets."
+        },
+        {
+          "title": "NetFlow & IPFIX",
+          "desc": "Flow records: who talked to whom, when, how many bytes and packets, with no content. Cheap to keep for a long time."
+        },
+        {
+          "title": "Proxy & firewall logs",
+          "desc": "Web proxy logs show URLs, users and categories; firewall logs show allowed and denied connections. Often the first network source in a SIEM."
+        },
+        {
+          "title": "Cloud flow logs",
+          "desc": "VPC Flow Logs and similar give flow data for cloud networks, where you cannot attach a physical sensor."
+        }
+      ]
+    },
+    {
+      "id": "wireshark",
+      "tag": "M3",
+      "title": "Wireshark",
+      "sub": "packet-level view",
+      "desc": "The standard tool for opening PCAP files and inspecting packets one by one.",
+      "children": [
+        {
+          "title": "Display filters",
+          "desc": "Filter after capture: ip.addr==10.0.0.5, dns, http.request, tcp.flags.syn==1 && tcp.flags.ack==0."
+        },
+        {
+          "title": "Follow stream",
+          "desc": "Rebuilds a whole TCP or HTTP conversation in order, so you can read the commands or data exchanged."
+        },
+        {
+          "title": "Statistics",
+          "desc": "Conversations, Endpoints and Protocol Hierarchy show the biggest talkers and unusual protocols at a glance."
+        },
+        {
+          "title": "Export objects",
+          "desc": "Extract files transferred over HTTP, SMB or other protocols from a capture, then hash and analyse them safely."
+        },
+        {
+          "title": "tcpdump & tshark",
+          "desc": "Command-line capture and analysis, useful on servers and for scripting: tcpdump -i eth0 -w out.pcap port 53."
+        }
+      ]
+    },
+    {
+      "id": "zeek",
+      "tag": "M4",
+      "title": "Zeek",
+      "sub": "protocol logs",
+      "desc": "Zeek turns raw traffic into structured logs per protocol, which are easy to search in a SIEM.",
+      "children": [
+        {
+          "title": "conn.log",
+          "desc": "One line per connection: endpoints, ports, duration, bytes and connection state. The base for most network hunting."
+        },
+        {
+          "title": "dns.log",
+          "desc": "Every query and answer, with type and response code. Finds rare domains, DGA patterns and tunnelling."
+        },
+        {
+          "title": "http.log & ssl.log",
+          "desc": "HTTP methods, hosts, URIs and user agents; TLS server names (SNI), versions and certificate details."
+        },
+        {
+          "title": "files.log & x509.log",
+          "desc": "Files seen on the wire with hashes and MIME types, and details of every certificate observed."
+        },
+        {
+          "title": "UID linking",
+          "desc": "Each connection has a unique ID, so you can join its DNS, HTTP, TLS and file records together."
+        }
+      ]
+    },
+    {
+      "id": "ids",
+      "tag": "M5",
+      "title": "IDS / IPS",
+      "sub": "signature detection",
+      "desc": "Engines that compare traffic with rules and raise alerts or block in real time.",
+      "children": [
+        {
+          "title": "Suricata",
+          "desc": "Open-source IDS/IPS that inspects traffic with rules and also writes protocol metadata (EVE JSON), similar to Zeek."
+        },
+        {
+          "title": "Snort",
+          "desc": "The classic open-source IDS. Its rule syntax is the base for many shared community and vendor rules."
+        },
+        {
+          "title": "Rule anatomy",
+          "desc": "Action, protocol, source and destination, then options: content matches, flow direction, msg and a unique sid."
+        },
+        {
+          "title": "Rulesets",
+          "desc": "ET Open (free) and ET Pro or vendor rules cover malware C2, exploits and policy violations. Tune them for your network."
+        },
+        {
+          "title": "IDS vs IPS",
+          "desc": "An IDS only alerts; an IPS sits inline and can drop traffic. A bad IPS rule can block business traffic, so changes need care."
+        }
+      ]
+    },
+    {
+      "id": "dns",
+      "tag": "M6",
+      "title": "DNS Analysis",
+      "sub": "high-value signals",
+      "desc": "Attackers need DNS for C2 and phishing, so DNS logs reveal a lot.",
+      "children": [
+        {
+          "title": "Newly registered domains",
+          "desc": "Domains only days old are much more likely to be malicious. Compare query logs with registration data."
+        },
+        {
+          "title": "DGA",
+          "desc": "Domain generation algorithms create many random-looking names (x7kq2v9p.com) so blocking one does not stop the malware. Watch for high NXDOMAIN rates."
+        },
+        {
+          "title": "DNS tunnelling",
+          "desc": "Hiding data in long subdomains or TXT records. Look for very long queries, many unique subdomains and high volume to one domain."
+        },
+        {
+          "title": "Fast flux",
+          "desc": "A domain whose IP addresses change very often, hiding the real servers behind many compromised hosts."
+        },
+        {
+          "title": "DoH & bypass",
+          "desc": "DNS over HTTPS or direct queries to outside resolvers bypass company DNS logging. Watch for port 53 traffic to anything but your resolvers."
+        }
+      ]
+    },
+    {
+      "id": "tls",
+      "tag": "M7",
+      "title": "Encrypted Traffic",
+      "sub": "TLS without decryption",
+      "desc": "Most traffic is encrypted, but metadata still says a lot.",
+      "children": [
+        {
+          "title": "SNI",
+          "desc": "The server name the client asks for in the TLS handshake, usually visible in plain text. Shows the destination of HTTPS traffic."
+        },
+        {
+          "title": "Certificates",
+          "desc": "Self-signed, very new or free certificates on odd domains, or mismatched names, can point to attacker infrastructure."
+        },
+        {
+          "title": "JA3 / JA4",
+          "desc": "Fingerprints of the TLS client hello. A malware family or tool such as a C2 implant often has a recognisable fingerprint."
+        },
+        {
+          "title": "TLS inspection",
+          "desc": "Some proxies decrypt traffic for inspection. Powerful, but needs legal, privacy and performance decisions, and exceptions for banking or health sites."
+        },
+        {
+          "title": "Size & timing",
+          "desc": "Packet sizes, connection lengths and intervals reveal patterns even when the content is hidden."
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "tag": "M8",
+      "title": "C2 & Exfiltration",
+      "sub": "attacker patterns",
+      "desc": "Typical traffic patterns of compromised hosts.",
+      "children": [
+        {
+          "title": "Beaconing",
+          "desc": "Regular check-ins to the same destination, e.g. every 60 seconds with small jitter. Long-running, low-volume, very consistent connections stand out."
+        },
+        {
+          "title": "Rare destinations",
+          "desc": "A domain or IP that only one host in the company ever contacts deserves a look."
+        },
+        {
+          "title": "Data exfiltration",
+          "desc": "Large uploads, especially at night or to cloud storage, file-sharing sites or new domains. Compare bytes out with bytes in."
+        },
+        {
+          "title": "Protocol misuse",
+          "desc": "Non-HTTP traffic on port 443, SSH on unusual ports, or ICMP packets with large payloads."
+        },
+        {
+          "title": "Living off trusted services",
+          "desc": "C2 through Slack, Telegram, GitHub or cloud storage blends into normal traffic; look at which process makes the connection."
+        }
+      ]
+    },
+    {
+      "id": "lateral",
+      "tag": "M9",
+      "title": "Internal Movement",
+      "sub": "east-west",
+      "desc": "Signs of an attacker spreading inside the network.",
+      "children": [
+        {
+          "title": "Internal scanning",
+          "desc": "One host touching many internal IPs or ports in a short time, often on 445, 3389 or 22."
+        },
+        {
+          "title": "Workstation to workstation",
+          "desc": "SMB, RDP or WinRM between user PCs is rare in most companies and a strong lateral movement signal."
+        },
+        {
+          "title": "Authentication traffic",
+          "desc": "Kerberos and NTLM spikes, or one account authenticating to many hosts, point to credential use."
+        },
+        {
+          "title": "New admin channels",
+          "desc": "PsExec, WMI or remote PowerShell from hosts that never used them before."
+        },
+        {
+          "title": "Segmentation",
+          "desc": "Good network segmentation makes lateral movement harder and anomalies easier to see."
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "tag": "M10",
+      "title": "Investigation Flow",
+      "sub": "putting it together",
+      "desc": "A practical way to work a network-related alert.",
+      "children": [
+        {
+          "title": "Start from the alert",
+          "desc": "Note the source and destination, time, ports and what triggered it. Is the source a server, a user PC or a VPN client?"
+        },
+        {
+          "title": "Pivot on indicators",
+          "desc": "Search the destination IP or domain across DNS, proxy, firewall and flow logs to see who else talked to it."
+        },
+        {
+          "title": "Build a timeline",
+          "desc": "Order DNS lookup, connection, download, process start and outbound traffic to see what really happened."
+        },
+        {
+          "title": "Correlate with endpoint",
+          "desc": "Use EDR to find which process made the connection. Network data says what, endpoint data says who."
+        },
+        {
+          "title": "Contain & document",
+          "desc": "Block the indicator, isolate hosts if needed, and record the evidence and decisions in the ticket."
+        }
+      ]
+    }
+  ],
+  "name": "Network Traffic Analysis",
+  "url": "https://claude.ai/artifact/EjWuciYoGVoT1GWuv6gYeM"
+}

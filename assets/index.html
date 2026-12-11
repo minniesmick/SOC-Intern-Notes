@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOC Intern Notes</title>
+<meta name="description" content="Interactive SOC study concept maps (%%N%% maps, %%C%% concepts) in English and Turkish, with search across every concept and a concept graph.">
+<script>(function(){var d=document.documentElement,m,l;try{m=localStorage.getItem("conceptmap:mode");l=localStorage.getItem("conceptmap:lang");}catch(e){}if(m!=="light"&&m!=="dark")m=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";if(l!=="tr"&&l!=="en")l=/^tr/i.test(navigator.language||"")?"tr":"en";d.setAttribute("data-mode",m);d.setAttribute("data-lang",l);d.lang=l;})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1116;--panel:#161a21;--panel-hover:#1b2029;--border:#262c37;--border-strong:#353c49;
+    --text:#e8eaed;--text-dim:#a0a7b3;--text-faint:#6b7280;--accent:#4fc77d;--ring:#7aa7ff;
+    color-scheme:dark;
+  }
+  :root[data-mode="light"]{
+    --bg:#f5f6f8;--panel:#ffffff;--panel-hover:#f8fafc;--border:#d8dde5;--border-strong:#b9c1cd;
+    --text:#0f172a;--text-dim:#475569;--text-faint:#64748b;--ring:#2563eb;color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+    transition:background-color .2s,color .2s}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,#4fc77d,#58a6ff);color:#0b0f14}
+  .brand-mark svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-family:'IBM Plex Mono',monospace;font-size:1.12rem;font-weight:600;margin:0;letter-spacing:-.01em}
+  .ctrls{display:flex;gap:8px;flex:none}
+  .btn{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    font:500 .8rem 'IBM Plex Mono',monospace;transition:border-color .15s,background-color .15s}
+  .btn:hover{border-color:var(--border-strong);background:var(--panel-hover)}
+  .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .lang span{color:var(--text-faint)} .lang span.on{color:var(--text)} .lang i{color:var(--text-faint);font-style:normal}
+  .sun{display:none} :root[data-mode="dark"] .sun{display:block} :root[data-mode="dark"] .moon{display:none}
+  .intro{margin:0 0 6px;color:var(--text-dim);font-size:.95rem;line-height:1.6;max-width:62ch}
+  .meta{margin:0 0 22px;color:var(--text-faint);font:.76rem 'IBM Plex Mono',monospace}
+  .cards{display:grid;gap:10px}
+  .card{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:13px 14px;min-height:64px;text-decoration:none;color:var(--text);
+    transition:border-color .15s,background-color .15s}
+  .card:hover{border-color:var(--c);background:var(--panel-hover)}
+  .tile{width:38px;height:38px;flex:none;border-radius:9px;display:grid;place-items:center;
+    font-size:1.2rem;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+    background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+  :root[data-mode="light"] .tile{background:color-mix(in srgb,var(--c) 14%,#fff)}
+  .card-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+  .card-title{font-weight:500;font-size:1rem;line-height:1.3}
+  .card-sub{font:.74rem 'IBM Plex Mono',monospace;color:var(--text-faint)}
+  .chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--text-faint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+  .card:hover .chev{stroke:var(--c)}
+  a:focus-visible,.btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .feature{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:16px;border-radius:14px;text-decoration:none;color:var(--text);
+    border:1px solid color-mix(in srgb,#58a6ff 40%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,#4fc77d 14%,var(--panel)),color-mix(in srgb,#58a6ff 14%,var(--panel)));transition:border-color .15s}
+  .feature:hover{border-color:#58a6ff}
+  .feature .fx{width:44px;height:44px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--border)}
+  .feature .fx svg{width:24px;height:24px;fill:none;stroke:#58a6ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .feature b{display:block;font-weight:600;font-size:1.02rem}
+  .feature small{display:block;color:var(--text-dim);font-size:.84rem;line-height:1.45;margin-top:2px}
+  .srch{position:relative;margin:0 0 22px}
+  .srch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:var(--text-faint);stroke-width:2;stroke-linecap:round}
+  .srch input{width:100%;font:16px 'IBM Plex Sans',system-ui,sans-serif;min-height:48px;padding:12px 14px 12px 40px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);transition:border-color .15s,box-shadow .15s}
+  .srch input::placeholder{color:var(--text-faint)}
+  .srch input:focus{outline:none;border-color:#58a6ff;box-shadow:0 0 0 3px color-mix(in srgb,#58a6ff 22%,transparent)}
+  .results{display:none;margin:-12px 0 24px;border:1px solid var(--border);border-radius:12px;background:var(--panel);overflow:hidden}
+  .results.on{display:block}
+  .results a{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;text-decoration:none;color:var(--text);border-top:1px solid var(--border);min-height:48px}
+  .results a:first-child{border-top:0}
+  .results a:hover,.results a:focus-visible{background:var(--panel-hover)}
+  .results .e{font-size:1.05rem;line-height:1.3;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+  .results b{font-weight:500;display:block;line-height:1.35}
+  .results small{display:block;color:var(--text-faint);font:.72rem 'IBM Plex Mono',monospace;margin-top:2px}
+  .results p{margin:3px 0 0;color:var(--text-dim);font-size:.84rem;line-height:1.45}
+  .results .none{padding:14px;color:var(--text-dim);font-size:.9rem}
+  .results mark{background:color-mix(in srgb,#e3b341 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+  .grp{margin:26px 0 10px;font:600 .72rem 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint)}
+  .grp:first-of-type{margin-top:0}
+  .pbar{display:none;height:4px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:6px;max-width:160px}
+  .pbar.on{display:block}
+  .pbar i{display:block;height:100%;background:var(--c)}
+  footer{margin-top:28px;text-align:center;color:var(--text-faint);font:.74rem 'IBM Plex Mono',monospace}
+  @media (min-width:700px){.wrap{max-width:860px}.cards{grid-template-columns:1fr 1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg></span>
+        <h1 data-en="concept maps" data-tr="kavram haritaları">concept maps</h1>
+      </div>
+      <div class="ctrls">
+        <button class="btn lang" type="button" id="langBtn"><span data-l="en">EN</span><i>/</i><span data-l="tr">TR</span></button>
+        <button class="btn mode" type="button" id="modeBtn">
+          <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="intro" data-en="Interactive study maps from the SOC internship. Open a map, tap a bubble to expand it, mark what you've learned and test yourself with the quiz." data-tr="SOC stajından etkileşimli çalışma haritaları. Bir harita aç, baloncuğa dokunarak genişlet, öğrendiklerini işaretle ve quiz ile kendini test et.">Interactive study maps from the SOC internship. Open a map, tap a bubble to expand it, mark what you've learned and test yourself with the quiz.</p>
+    <p class="meta" data-en="%%N%% maps · %%C%% concepts" data-tr="%%N%% harita · %%C%% kavram">%%N%% maps · %%C%% concepts</p>
+  </header>
+  <a class="feature" href="%%GRAPH%%" target="_top">
+    <span class="fx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="19" cy="15" r="2"/><path d="M7.3 7.1l3.4 8.6M16.6 5.4L7.5 6M13.9 16.6l3.4-1M19 7.5V13"/></svg></span>
+    <span><b data-en="Concept graph" data-tr="Kavram grafiği">Concept graph</b><small data-en="Every concept from all maps as one connected network. Filter by map, search, and see what links to what." data-tr="Tüm haritalardaki her kavram tek bir bağlantılı ağda. Haritaya göre filtrele, ara ve neyin neye bağlandığını gör.">Every concept from all maps as one connected network. Filter by map, search, and see what links to what.</small></span>
+    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+  <div class="srch" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" autocomplete="off" data-ph-en="Search all maps: e.g. Kerberoasting, DMARC, beacon…" data-ph-tr="Tüm haritalarda ara: örn. Kerberoasting, DMARC, beacon…" placeholder="Search all maps: e.g. Kerberoasting, DMARC, beacon…" aria-controls="results">
+  </div>
+  <div class="results" id="results" aria-live="polite"></div>
+  <nav class="cards cards-wrap" aria-label="Maps">
+%%CARDS%%
+  </nav>
+  <footer data-en="language, theme and progress are kept in this browser" data-tr="dil, tema ve ilerleme bu tarayıcıda tutulur">language, theme and progress are kept in this browser</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,lb=document.getElementById("langBtn"),mb=document.getElementById("modeBtn");
+  var L={en:{lang:"Türkçeye geç",light:"Switch to light mode",dark:"Switch to dark mode",title:"Concept Maps",nav:"Maps"},
+         tr:{lang:"Switch to English",light:"Açık moda geç",dark:"Koyu moda geç",title:"Kavram Haritaları",nav:"Haritalar"}};
+  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lang(){return root.getAttribute("data-lang")==="tr"?"tr":"en"}
+  function applyText(){
+    var l=lang(),s=L[l];
+    document.querySelectorAll("[data-en]").forEach(function(el){el.textContent=el.getAttribute("data-"+l)});
+    lb.querySelectorAll("span").forEach(function(sp){sp.classList.toggle("on",sp.getAttribute("data-l")===l)});
+    lb.setAttribute("aria-label",s.lang);lb.title=s.lang;root.lang=l;document.title=s.title;
+    document.querySelector(".cards-wrap").setAttribute("aria-label",s.nav);var q=document.getElementById("q");q.placeholder=q.getAttribute("data-ph-"+l);applyMode();if(window.__cmSearch)window.__cmSearch();
+  }
+  function applyMode(){
+    var s=L[lang()],dark=root.getAttribute("data-mode")!=="light",t=dark?s.light:s.dark;
+    mb.setAttribute("aria-label",t);mb.title=t;
+  }
+  lb.addEventListener("click",function(){var l=lang()==="tr"?"en":"tr";root.setAttribute("data-lang",l);save("conceptmap:lang",l);applyText()});
+  mb.addEventListener("click",function(){var m=root.getAttribute("data-mode")==="light"?"dark":"light";root.setAttribute("data-mode",m);save("conceptmap:mode",m);applyMode()});
+  applyText();
+})();
+</script>
+<script id="atlas" type="application/json">%%ATLAS%%</script>
+<script>
+(function(){
+  var root=document.documentElement,A=[];
+  try{A=JSON.parse(document.getElementById("atlas").textContent)}catch(e){}
+  /* progress per map (best effort: only if this browser shares storage with the map pages) */
+  document.querySelectorAll(".card[data-id]").forEach(function(c){
+    var n=0,tot=+c.getAttribute("data-total");
+    try{n=(JSON.parse(localStorage.getItem("conceptmap:learned:"+c.getAttribute("data-id"))||"[]")||[]).length}catch(e){}
+    if(n>0&&tot){var p=Math.min(100,Math.round(n*100/tot)),b=c.querySelector(".pbar");b.classList.add("on");b.firstChild.style.width=p+"%";
+      var sub=c.querySelector(".card-sub");["en","tr"].forEach(function(l){sub.setAttribute("data-"+l,sub.getAttribute("data-"+l)+" · "+p+"%"+(l==="tr"?" öğrenildi":" learned"))});
+      sub.textContent=sub.getAttribute("data-"+(root.getAttribute("data-lang")==="tr"?"tr":"en"))}
+  });
+  var idx=[];
+  A.forEach(function(m){m.m.forEach(function(md,i){md[2].forEach(function(c,j){
+    idx.push({u:m.u+"#k"+i+"-"+j,e:m.e,mt:m.t,mod:[md[0],md[1]],t:[c[0],c[1]],d:[c[2],c[3]],
+      k:norm(c[0]+" "+c[1]),kd:norm(c[2]+" "+c[3]+" "+md[0]+" "+md[1])})})})});
+  function norm(s){return (s||"").replace(/İ/g,"i").replace(/I/g,"i").toLowerCase().replace(/ı/g,"i").normalize("NFD").replace(/[̀-ͯ]/g,"")}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function hi(s,toks){var e=esc(s);toks.forEach(function(t){if(t.length<2)return;var n=norm(e),out="",p=0,i;while((i=n.indexOf(t,p))>=0){out+=e.slice(p,i)+"<mark>"+e.slice(i,i+t.length)+"</mark>";p=i+t.length}e=out+e.slice(p)});return e}
+  var q=document.getElementById("q"),R=document.getElementById("results"),cards=document.querySelector(".cards-wrap");
+  var W={en:{none:"No concept matches that. Try a shorter word.",more:"more results, type more to narrow down"},tr:{none:"Bununla eşleşen kavram yok. Daha kısa bir kelime dene.",more:"sonuç daha var, daraltmak için yazmaya devam et"}};
+  function run(){
+    var l=root.getAttribute("data-lang")==="tr"?1:0,v=norm(q.value.trim());
+    if(v.length<2){R.classList.remove("on");R.innerHTML="";return}
+    var toks=v.split(/\s+/).filter(Boolean),hits=[];
+    idx.forEach(function(x){var s=0;for(var i=0;i<toks.length;i++){var t=toks[i];if(x.k.indexOf(t)>=0)s+=x.k.indexOf(t)===0?5:3;else if(x.kd.indexOf(t)>=0)s+=1;else return}hits.push([s,x])});
+    hits.sort(function(a,b){return b[0]-a[0]});
+    var html=hits.slice(0,25).map(function(h){var x=h[1],d=x.d[l];return '<a href="'+esc(x.u)+'" target="_top"><span class="e" aria-hidden="true">'+esc(x.e)+'</span><span><b>'+hi(x.t[l],toks)+'</b><small>'+esc(x.mt[l]+" · "+x.mod[l])+'</small><p>'+hi(d,toks)+'</p></span></a>'}).join("");
+    if(!hits.length)html='<div class="none">'+esc(W[l?"tr":"en"].none)+'</div>';
+    else if(hits.length>25)html+='<div class="none">+'+(hits.length-25)+" "+esc(W[l?"tr":"en"].more)+'</div>';
+    R.innerHTML=html;R.classList.add("on");
+  }
+  window.__cmSearch=run;
+  q.addEventListener("input",run);
+  q.addEventListener("keydown",function(e){if(e.key==="Escape"){q.value="";run()}else if(e.key==="ArrowDown"){var a=R.querySelector("a");if(a){e.preventDefault();a.focus()}}});
+  R.addEventListener("keydown",function(e){var a=document.activeElement;if(e.key==="ArrowDown"&&a.nextElementSibling&&a.nextElementSibling.tagName==="A"){e.preventDefault();a.nextElementSibling.focus()}else if(e.key==="ArrowUp"){e.preventDefault();(a.previousElementSibling||q).focus()}});
+})();
+</script>
+</body>
+</html>

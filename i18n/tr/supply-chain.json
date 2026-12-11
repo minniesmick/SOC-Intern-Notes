@@ -1,0 +1,261 @@
+{
+  "title": "Yazılım Tedarik Zinciri",
+  "subtitle": "npm, PyPI ve benzerleri: paketler nedir, her uygulama neden yüzlercesine bağlıdır, saldırganlar bunu nasıl kötüye kullanır ve bir SOC nasıl takip eder. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. typosquatting, lockfile, SBOM…",
+  "rootLabel": "Tedarik Zinciri",
+  "rootTitle": "Kodunun çoğu başkalarının kodu",
+  "rootDesc": "Modern bir uygulama yüzlerce açık kaynak paket çeker ve her biri daha fazlasını çeker. Her paket, maintainer hesabı, registry ve build adımı zincirin bir halkası. Herhangi bir halka ele geçirilirse saldırganın kodu uygulamanın yetkileriyle geliştirici laptop'larında, CI sunucularında ve production'da çalışır. Paketlerin bilinmesi, sabitlenmesi, taranması ve izlenmesi bu yüzden gerekli.",
+  "modules": [
+    {
+      "title": "Paketler & Registry'ler",
+      "sub": "npm nedir",
+      "desc": "Paket, public bir registry'ye yayınlanmış yeniden kullanılabilir bir kod demetidir. Package manager onu ve ihtiyaç duyduğu her şeyi indirir.",
+      "children": [
+        {
+          "desc": "Node.js package manager'ı ve dünyanın en büyük paket registry'si olan npm registry (registry.npmjs.org). Projeler ihtiyaçlarını package.json'da listeler; npm install onları node_modules'a çeker."
+        },
+        {
+          "desc": "Python'un registry'si ve yükleyicisi. Gereksinimler requirements.txt veya pyproject.toml'da durur. npm ile aynı riskler: herkes paket yayınlayabilir."
+        },
+        {
+          "title": "Diğer ekosistemler",
+          "desc": "Maven Central (Java), NuGet (.NET), crates.io (Rust), RubyGems, Go modules, Docker Hub image'ları. Farklı araçlar, aynı güven sorunu."
+        },
+        {
+          "title": "Neden ihtiyacımız var",
+          "desc": "Kimse kendi HTTP client'ını, kriptosunu veya tarih parser'ını yazmaz. Paketler zaman kazandırır ve çoğu zaman ev yapımı koddan daha iyi test edilmiştir; onlardan kaçınmak gerçekçi değil. Onları yönetmek gerçekçi."
+        },
+        {
+          "title": "Açık yayınlama",
+          "desc": "Public registry'ler herkesin hesap açıp yayın yapmasına izin verir. Bir paket yayına girmeden önce güvenlik incelemesi yoktur; zararlı paketler her gün çıkar ve ihbarlardan sonra kaldırılır."
+        }
+      ]
+    },
+    {
+      "title": "Bağımlılık Ağacı",
+      "sub": "doğrudan vs geçişli",
+      "desc": "Sen bir avuç paket seçersin; geri kalanını onlar getirir. Saldırı yüzeyinin çoğu hiç seçmediğin kod.",
+      "children": [
+        {
+          "title": "Doğrudan bağımlılık",
+          "desc": "package.json veya requirements.txt'e kendin yazdığın paket."
+        },
+        {
+          "title": "Geçişli bağımlılık",
+          "desc": "Bir bağımlılığın bağımlılığı. 20 doğrudan bağımlılığı olan bir projenin rahatlıkla yüzlerce geçişli bağımlılığı olabilir. Ağacı görmek için npm ls --all veya pipdeptree çalıştır."
+        },
+        {
+          "desc": "MAJOR.MINOR.PATCH. npm'de ^1.4.2, 1.4.2'den yukarı her 1.x.x'i, ~1.4.2 ise 1.4.x'i kabul eder. Aralıklar, temiz bir kurulumun yeni ve muhtemelen zararlı bir sürümü otomatik çekebileceği anlamına gelir."
+        },
+        {
+          "desc": "devDependencies (test, build araçları) production'a hiç gitmez ama secret ve token'ların yaşadığı geliştirici makinelerinde ve CI'da yine de çalışır."
+        },
+        {
+          "title": "Terk edilmiş paketler",
+          "desc": "Tek bir yorgun maintainer'ı olan yaygın kullanılan bir paket risktir: güvenlik düzeltmesi yok ve proje bir yabancıya devredilebilir. 2018'deki event-stream olayı tam böyle başladı."
+        }
+      ]
+    },
+    {
+      "title": "Lockfile & Sabitleme",
+      "sub": "tekrarlanabilir kurulum",
+      "desc": "Lockfile ağaçtaki her paketin tam sürümünü ve checksum'ını kaydeder; böylece her kurulum aynı kodu alır.",
+      "children": [
+        {
+          "desc": "npm'in lockfile'ı: paket başına tam sürümler artı bir integrity hash (SHA-512). Commit'le. yarn.lock ve pnpm-lock.yaml aynı işi yapar."
+        },
+        {
+          "desc": "Tam olarak lockfile'ın söylediğini kurar, package.json ile lockfile uyuşmazsa başarısız olur. CI'da npm install yerine bunu kullan."
+        },
+        {
+          "desc": "İndirilen tarball kayıtlı hash'e uymazsa kurulum başarısız olur. Kurcalanmış bir indirmeye karşı korur, kilitlediğin zararlı bir sürüme karşı değil."
+        },
+        {
+          "desc": "requirements.txt'teki hash'lerle pip install --require-hashes (pip-tools bunları üretebilir) Python'a aynı korumayı sağlar."
+        },
+        {
+          "title": "Güncelleme bekleme süresi",
+          "desc": "Yepyeni bir sürümü almadan önce birkaç gün beklemek. Zararlı sürümlerin çoğu saatler içinde yakalanıp kaldırıldığı için kısa bir gecikme pek çok saldırıyı engeller."
+        }
+      ]
+    },
+    {
+      "title": "Paket Saldırıları",
+      "sub": "nasıl girerler",
+      "desc": "Saldırganlar ya sahte bir paket yayınlayıp birinin kurmasını bekler ya da zaten güvenilen gerçek bir paketi ele geçirir.",
+      "children": [
+        {
+          "desc": "Popüler bir paketten bir harf hatası uzaklıktaki adla paket yayınlamak (örn. requests yerine reqeusts). Yanlış yazılmış bir kurulum komutu saldırganın kodunu çalıştırır."
+        },
+        {
+          "desc": "Bir şirket dahili bir paket adı kullanır; saldırgan aynı adı public registry'de daha yüksek bir sürümle yayınlar ve yanlış yapılandırılmış bir build public olanı çeker. Alex Birsan 2021'de büyük şirketlere karşı gösterdi."
+        },
+        {
+          "title": "Hesap ele geçirme",
+          "desc": "Phishing veya çalınmış token'lar saldırganın gerçek bir paketin zararlı sürümünü yayınlamasını sağlar. Eylül 2025'te phishing'e kanan bir maintainer yüzünden haftada milyarlarca indirilen chalk, debug ve diğer paketlerin zararlı sürümleri çıktı."
+        },
+        {
+          "title": "Kötü niyetli maintainer",
+          "desc": "Biri zamanla güven kazanır, sonra bir backdoor ekler. 2024 xz-utils backdoor'u (CVE-2024-3094) yıllarca katkının ardından bir sıkıştırma kütüphanesine bu şekilde yerleştirildi."
+        },
+        {
+          "desc": "Meşru bir maintainer bilerek zararlı veya bozucu davranış ekler; örneğin 2022'de Rus veya Belarus IP adresli makineleri hedefleyen node-ipc."
+        },
+        {
+          "title": "Kendini yayan worm'lar",
+          "desc": "Shai-Hulud (Eylül 2025) enfekte geliştirici makinelerinden npm token'larını çaldı ve onlarla o geliştiricinin diğer paketlerinin enfekte sürümlerini yayınlayıp otomatik yayıldı."
+        }
+      ]
+    },
+    {
+      "title": "Payload'lar Ne Yapar",
+      "sub": "kurulumdan sonra",
+      "desc": "Zararlı paketler genelde uygulamanın kendisini değil, secret'ları ve erişimi hedefler.",
+      "children": [
+        {
+          "title": "Kurulum script'leri",
+          "desc": "npm preinstall/postinstall script'lerini otomatik çalıştırır; Python'da setup.py kurulumda kod çalıştırır. Malware çoğu zaman burada, kimse paketi kullanmadan tetiklenir. npm install --ignore-scripts bunları kapatır."
+        },
+        {
+          "title": "Credential hırsızlığı",
+          "desc": "Ortam değişkenlerini, .npmrc, .aws/credentials, SSH anahtarlarını, tarayıcı verisini ve CI secret'larını okur, sonra HTTPS veya DNS üzerinden dışarı gönderir."
+        },
+        {
+          "title": "Kripto hırsızlığı",
+          "desc": "Bazı payload'lar Eylül 2025 chalk/debug olayında olduğu gibi kripto cüzdan adreslerini değiştirmek için tarayıcı API'lerine kanca atar."
+        },
+        {
+          "desc": "Saldırgana geliştirici makinesine veya build sunucusuna uzaktan erişim veren ikinci aşama bir implant indirir."
+        },
+        {
+          "desc": "Bir build sunucusu deploy anahtarları ve cloud credential'ları tutar. Onu ele geçiren saldırgan production'a kod gönderebilir veya cloud hesabına ulaşabilir."
+        }
+      ]
+    },
+    {
+      "sub": "ne çalıştırdığını bil",
+      "desc": "Software Bill of Materials, yazılımın içindekiler listesidir: her bileşen, sürüm ve tedarikçi.",
+      "children": [
+        {
+          "title": "Neden önemli",
+          "desc": "Yeni kritik bir CVE düştüğünde (Aralık 2021'deki Log4Shell'i düşün) ilk soru 'bunu nerede kullanıyoruz?' olur. SBOM'larla bu bir arama; onlarsız günlerce tahmin."
+        },
+        {
+          "desc": "OWASP'ın SBOM standardı; JSON veya XML, güvenlik odaklı. Tarayıcılar tarafından yaygın destekleniyor."
+        },
+        {
+          "desc": "Linux Foundation'ın SBOM standardı (ISO/IEC 5962); lisans bilgisinde güçlü."
+        },
+        {
+          "title": "Oluşturmak",
+          "desc": "Syft, cdxgen veya npm sbom gibi araçlar kaynak koddan veya bir container image'dan SBOM üretir. Her sürümle birlikte sakla."
+        },
+        {
+          "title": "Düzenlemeler",
+          "desc": "ABD Executive Order 14028 (2021) devlete satılan yazılımlar için SBOM'u zorladı; AB Cyber Resilience Act üreticilerin bileşenlerini takip etmesini şart koşuyor."
+        }
+      ]
+    },
+    {
+      "title": "Tarama (SCA)",
+      "sub": "bilinen zafiyetler",
+      "desc": "Software Composition Analysis bağımlılık listeni zafiyet veritabanlarıyla karşılaştırır.",
+      "children": [
+        {
+          "desc": "Ağacındaki zafiyeti bilinen paketleri listeleyip düzeltilmiş sürümleri öneren yerleşik veya resmi tarayıcılar."
+        },
+        {
+          "desc": "Bir bağımlılığın güncellemesi veya güvenlik düzeltmesi olduğunda pull request açan botlar. Tut, ama neyi merge ettiklerini incele."
+        },
+        {
+          "title": "Ticari SCA",
+          "desc": "Snyk, Mend, Sonatype, Socket ve diğerleri erişilebilirlik analizi, lisans kontrolleri ve (sadece zafiyetli değil) zararlı paket tespiti ekler."
+        },
+        {
+          "title": "CVE vs malware",
+          "desc": "CVE meşru koddaki dürüst bir bug'dır. Zararlı paket kasıtlıdır. Klasik SCA ilkini yakalar; ikincisi için davranış tabanlı araçlar veya özenle derlenmiş feed'ler gerekir."
+        },
+        {
+          "desc": "Açık zafiyet veritabanları: OSV.dev (Google) ve GitHub Advisory Database. Çoğu tarayıcı veriyi bunlardan çeker."
+        }
+      ]
+    },
+    {
+      "title": "Provenance & İmzalama",
+      "sub": "bunu kim build etti?",
+      "desc": "Bir paketin, çalınmış token'lı biri tarafından değil, iddia edilen kaynaktan iddia edilen pipeline ile build edildiğini kanıtlamak.",
+      "children": [
+        {
+          "desc": "Desteklenen bir CI'dan (örn. GitHub Actions) yayınlanan paketler, paketi kaynak repo'suna ve build'ine bağlayan imzalı bir beyan taşıyabilir. npmjs.com'da gösterilir."
+        },
+        {
+          "desc": "PyPI ve npm, CI'ın uzun ömürlü API token'ları yerine kısa ömürlü OIDC token'larıyla yayın yapmasına izin verir; çalınacak statik token kalmaz."
+        },
+        {
+          "desc": "Paketler ve container image'ları için kullanılan ücretsiz imzalama altyapısı (cosign, Fulcio, Rekor transparency log)."
+        },
+        {
+          "desc": "Supply-chain Levels for Software Artifacts: bir build sürecinin kurcalamaya ne kadar dayanıklı olduğunu seviyelerle anlatan bir çerçeve."
+        },
+        {
+          "title": "Maintainer'lar için 2FA",
+          "desc": "npm ve PyPI artık yayıncılar için iki faktörlü kimlik doğrulamayı zorunlu kılıyor veya teşvik ediyor. Phishing'e dayanıklı 2FA (passkey'ler, güvenlik anahtarları) hesap ele geçirmelerin çoğunu durdurur."
+        }
+      ]
+    },
+    {
+      "title": "Kurumsal Kontroller",
+      "sub": "bir banka nasıl yapar",
+      "desc": "Düzenlemeye tabi şirketler geliştiricilerin doğrudan internetten paket çekmesine nadiren izin verir.",
+      "children": [
+        {
+          "title": "Dahili proxy registry",
+          "desc": "Artifactory, Nexus veya benzeri geliştiricilerle npm/PyPI arasında durur. Build'ler sadece onlar üzerinden çeker; paketler merkezi olarak cache'lenir, taranır ve engellenir."
+        },
+        {
+          "title": "İzin / engel listeleri",
+          "desc": "Sadece onaylı paketler ve sürümler kullanılabilir. Yeni bir paket talep ve inceleme gerektirir."
+        },
+        {
+          "desc": "Şirket scope'u altında (@bank/…) yayınlanıp dahili registry'ye eşlenen dahili npm paketleri. Dependency confusion'ı bozar."
+        },
+        {
+          "title": "Secret'lar CI dışında",
+          "desc": "Kısa ömürlü credential'lar, en az yetkili token'lar ve secret taraması; böylece zararlı bir paket çalmaya değer pek bir şey bulamaz."
+        },
+        {
+          "title": "Tedarikçi riski",
+          "desc": "Ticari yazılım da bir tedarik zinciridir: SolarWinds Orion (2020) kendi build sistemi üzerinden binlerce müşteriye backdoor'lu bir güncelleme gönderdi."
+        }
+      ]
+    },
+    {
+      "title": "SOC Bakışı",
+      "sub": "tespit & müdahale",
+      "desc": "Paket takibi neden SOC'un da işi: bir ele geçirme duyurulduğunda 'etkilendik mi?' sorusunu saatler içinde yanıtlaman gerekir.",
+      "children": [
+        {
+          "title": "Maruziyet kontrolü",
+          "desc": "Advisory'deki zararlı paket adlarını ve sürümlerini al; SBOM'larda, lockfile'larda ve proxy registry'nin indirme loglarında ara."
+        },
+        {
+          "title": "EDR telemetrisi",
+          "desc": "npm install sırasında node.exe veya python.exe'nin shell, curl, PowerShell başlatması ya da olağandışı ağ bağlantıları açması güçlü bir sinyal. EDR'da ara (örn. Falcon Event Search)."
+        },
+        {
+          "title": "Ağ IOC'leri",
+          "desc": "Threat intel raporlarındaki exfiltration domain'leri ve webhook URL'leri. Geliştirici subnet'lerinden ve CI runner'larından gelen proxy ve DNS loglarında ara."
+        },
+        {
+          "title": "Müdahale adımları",
+          "desc": "Sürümü kaldır, temiz bir lockfile'dan yeniden build et ve etkilenen makinelerde bulunan her secret'ı yenile: npm token'ları, cloud anahtarları, SSH anahtarları, CI secret'ları."
+        },
+        {
+          "title": "Threat intel kaynakları",
+          "desc": "GitHub, OSV, Socket, Snyk, StepSecurity ve vendor bloglarının advisory'lerini takip et. Tedarik zinciri olayları hızlı ilerler ve genelde ilk orada raporlanır."
+        }
+      ]
+    }
+  ],
+  "name": "Yazılım Tedarik Zinciri"
+}

@@ -1,0 +1,264 @@
+{
+  "title": "MITRE ATT&CK & Olay Müdahalesi",
+  "subtitle": "Saldırgan davranışı için ortak dil ve bir alert olaya dönüştüğünde SOC'un izlediği playbook. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. T1059, containment, NIST…",
+  "rootTitle": "Davranışa ad koy, sonra olayı yönet",
+  "rootDesc": "MITRE ATT&CK, gerçek saldırganların nasıl çalıştığını taktikler (amaçlar) ve teknikler (yöntemler) olarak düzenleyen açık bir bilgi tabanıdır. Incident response ise bir saldırı doğrulandığında ekibin izlediği yapılandırılmış süreçtir: hazırlan, tespit et, sınırla, temizle, kurtar, ders çıkar. SOC gördüğünü anlatmak için ATT&CK'i, sırada ne yapacağına karar vermek için IR'ı kullanır.",
+  "modules": [
+    {
+      "title": "ATT&CK Yapısı",
+      "sub": "nasıl kurulu",
+      "desc": "ATT&CK'i MITRE yönetir ve gerçek saldırıların açık raporlarından derlenir. Enterprise, Mobile ve ICS için ayrı matrisler var.",
+      "children": [
+        {
+          "desc": "Saldırganın o adımdaki amacı, yani 'neden'. Enterprise'da Reconnaissance'tan Impact'e 14 taktik var. ID'ler TA0006 (Credential Access) gibi görünür."
+        },
+        {
+          "desc": "Amaca nasıl ulaşıldığı, yani 'nasıl'. ID formatı T1003 (OS Credential Dumping). Bir teknik birden çok taktiğe hizmet edebilir."
+        },
+        {
+          "desc": "Daha spesifik bir varyant, örn. T1003.001 LSASS Memory. Detection'lar genelde bu seviyede yazılır."
+        },
+        {
+          "desc": "Belirli bir grubun veya malware'in bir tekniği tam olarak nasıl kullandığı, örn. 'APT29 DLL'ini çalıştırmak için rundll32 kullandı'. Her teknik sayfasında kaynaklarıyla listelenir."
+        },
+        {
+          "desc": "Her teknik onu hangi telemetrinin gösterebileceğini listeler (process creation, komut satırı, ağ trafiği…), böylece hangi loglara ihtiyacın olduğunu bilirsin."
+        },
+        {
+          "desc": "Her teknik ayrıca M1026 (Privileged Account Management) gibi ID'li önleyici kontrolleri listeler."
+        }
+      ]
+    },
+    {
+      "title": "14 Taktik",
+      "sub": "saldırı yaşam döngüsü",
+      "desc": "Soldan sağa okununca Enterprise taktikleri bir saldırıyı kabaca baştan sona izler, ama gerçek saldırılar adımlar arasında atlar.",
+      "children": [
+        {
+          "desc": "Hedefe dokunmadan önce: bilgi topla, domain satın al, altyapı kur, araç yap veya edin."
+        },
+        {
+          "desc": "İlk dayanağı elde etmek: phishing (T1566), internete açık uygulamaları exploit etmek (T1190), geçerli hesaplar (T1078), tedarik zinciri saldırısı (T1195)."
+        },
+        {
+          "desc": "Kod çalıştırmak (PowerShell T1059.001, scheduled task'lar) ve erişimin reboot ve parola değişikliklerinden sağ çıkmasını sağlamak."
+        },
+        {
+          "desc": "Daha yüksek yetki almak ve tespitten kaçmak: araçları devre dışı bırakmak, obfuscation, meşru binary kılığına girmek. Defense Evasion en çok tekniği olan taktik."
+        },
+        {
+          "desc": "Parolaları ve ticket'ları çalmak, sonra ortamı haritalamak: kullanıcılar, gruplar, paylaşımlar, domain trust'ları."
+        },
+        {
+          "desc": "Çalınan credential'larla diğer host'lara geçmek: RDP, SMB/admin paylaşımları, WinRM, PsExec tarzı uzak servisler."
+        },
+        {
+          "desc": "Veri toplamak, command-and-control ile konuşmak, veriyi dışarı çıkarmak ve ransomware şifrelemesi (T1486) gibi son hasar."
+        }
+      ]
+    },
+    {
+      "title": "ATT&CK'i Kullanmak",
+      "sub": "SOC'ta",
+      "desc": "ATT&CK en çok ortak bir dil ve kapsamı ölçme yolu olarak işe yarar.",
+      "children": [
+        {
+          "title": "Alert eşleme",
+          "desc": "Çoğu EDR ve SIEM alert'i bir teknik ID'si taşır. Saldırganın hangi aşamada olduğunu ve genelde sırada ne geldiğini anında söyler."
+        },
+        {
+          "desc": "Matrisi renklendirmek için ücretsiz web aracı: örn. tespit ettiğin teknikler yeşil, boşluklar kırmızı. Katmanlar JSON olarak kaydedilir."
+        },
+        {
+          "title": "Kapsam boşlukları",
+          "desc": "Kör noktaları görmek için detection kurallarını tekniklere eşle, sonra sektörünü hedefleyen grupların gerçekten kullandığı tekniklere öncelik ver."
+        },
+        {
+          "title": "Gruplar & yazılımlar",
+          "desc": "ATT&CK tehdit gruplarını (G-ID) ve malware'leri (S-ID) kullandıkları tekniklerle profiller. Threat-informed defense için faydalı."
+        },
+        {
+          "title": "%100 peşinde koşma",
+          "desc": "Tam kapsam ne mümkün ne de faydalı. Bazı teknikler normal admin davranışıdır; yüksek değerli, yüksek olasılıklı olanlara odaklan."
+        }
+      ]
+    },
+    {
+      "title": "İlgili Modeller",
+      "sub": "kill chain ve diğerleri",
+      "desc": "ATT&CK'in yanında duyacağın diğer framework'ler.",
+      "children": [
+        {
+          "desc": "Lockheed Martin'in 7 aşaması: recon, weaponisation, delivery, exploitation, installation, C2, actions on objectives. ATT&CK'ten daha basit ve doğrusal."
+        },
+        {
+          "desc": "David Bianco'nun modeli: hash veya IP engellemek saldırganı pek rahatsız etmez; araçlarını ve TTP'lerini (davranışlarını) tespit etmek en çok onları zorlar."
+        },
+        {
+          "desc": "Her olayı dört noktayla anlatır: adversary, capability, infrastructure, victim. Threat intelligence analizinde kullanılır."
+        },
+        {
+          "desc": "Savunma tekniklerinden oluşan, ATT&CK saldırı teknikleriyle eşlenmiş eşlikçi bir bilgi tabanı."
+        },
+        {
+          "desc": "Tactics, Techniques and Procedures: saldırganın davranışı. IP ve hash gibi IOC'lerden çok daha yavaş değişir."
+        }
+      ]
+    },
+    {
+      "title": "IR Framework'leri",
+      "sub": "yaşam döngüsü",
+      "desc": "Incident response, baskı altında hiçbir adım atlanmasın diye standart bir yaşam döngüsünü izler.",
+      "children": [
+        {
+          "desc": "Klasik NIST rehberi: Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity. Revizyon 3 (2025) onu NIST Cybersecurity Framework 2.0 ile hizalar."
+        },
+        {
+          "desc": "Altı adım: Preparation, Identification, Containment, Eradication, Recovery, Lessons learned. Aynı fikir, farklı bölünmüş."
+        },
+        {
+          "title": "Event ve incident",
+          "desc": "Event gözlemlenebilen her şeydir (bir login). Incident ise politikayı ihlal eden veya kurumu tehdit eden bir event'tir. Her alert bir incident değildir."
+        },
+        {
+          "title": "Önem seviyeleri",
+          "desc": "Incident'lar etki ve kapsama göre bir severity alır (örn. SEV1–SEV4). Kimin çağrılacağına ve ne kadar hızlı hareket edileceğine bu karar verir."
+        },
+        {
+          "title": "Roller",
+          "desc": "Incident commander (karar verir), analistler ve müdahaleciler (inceler ve uygular), iletişim, hukuk ve iş sahipleri. Net roller kaosu önler."
+        }
+      ]
+    },
+    {
+      "title": "Hazırlık",
+      "sub": "olmadan önce",
+      "desc": "Olaydan önce yapılan iş, müdahalenin ne kadar iyi gideceğini belirler.",
+      "children": [
+        {
+          "title": "IR planı",
+          "desc": "Kapsamı, rolleri, severity tanımlarını, escalation yollarını ve yönetim, hukuk ve regülatörlerin ne zaman dahil edileceğini belirten onaylı doküman."
+        },
+        {
+          "desc": "Yaygın durumlar için adım adım rehberler: phishing, endpoint'te malware, ele geçirilmiş hesap, ransomware, veri sızıntısı."
+        },
+        {
+          "title": "Logging & araçlar",
+          "desc": "Loglar merkezde ve yeterince uzun tutuluyor, tüm host'larda EDR var, forensic araçları hazır, bant dışı bir iletişim kanalı kurulu."
+        },
+        {
+          "desc": "Plandaki boşlukları gerçek bir olay bulmadan önce bulmak için kurgusal bir olayı ekipçe adım adım yürümek."
+        },
+        {
+          "title": "İletişim listeleri",
+          "desc": "Varlık sahipleri, IT, tedarikçiler, dış IR anlaşması ve regülatörler. Türkiye'de bir bankada raporlama yükümlülüklerini BDDK kuralları ve ulusal CERT (USOM) belirler."
+        }
+      ]
+    },
+    {
+      "title": "Tespit & Analiz",
+      "sub": "gerçek mi? ne kadar büyük?",
+      "desc": "Olayı doğrula, ne olduğunu anla ve tam kapsamını bul.",
+      "children": [
+        {
+          "desc": "Alert'i doğrula, false positive'leri ele, severity ata. Hız önemli ama aceleyle sonuca atlamamak da."
+        },
+        {
+          "desc": "Hangi host'lar, hesaplar ve veriler işin içinde? Aynı IOC'leri ve davranışları tüm ortamda ara."
+        },
+        {
+          "desc": "İlgili her event'i ilk erişimden bugüne zamana göre sırala. Timeline sonraki her kararı ve final raporunu yönlendirir."
+        },
+        {
+          "desc": "İlk ele geçirilen sistem veya hesap. Onu bulmak kapatılması gereken giriş noktasını ortaya çıkarır."
+        },
+        {
+          "title": "Dokümantasyon",
+          "desc": "Her eylemi zaman, kişi ve gerekçesiyle vaka ticket'ına kaydet. Devirler, denetimler ve olası hukuki süreçler için gerekli."
+        }
+      ]
+    },
+    {
+      "title": "Sınırlama",
+      "sub": "yayılmayı durdur",
+      "desc": "Kanıtı koruyarak ve saldırganı fazla erken uyarmadan hasarı hızla sınırla.",
+      "children": [
+        {
+          "title": "Kısa vadeli",
+          "desc": "Hızlı eylemler: EDR ile host'ları ağdan izole et, hesapları kapat, IP ve domain'leri engelle, session ve token'ları iptal et."
+        },
+        {
+          "title": "Uzun vadeli",
+          "desc": "Temiz bir yeniden kurulum hazırlanırken işin sürmesini sağlayan geçici çözümler: ağ segmentasyonu, ek izleme."
+        },
+        {
+          "title": "Önce kanıt",
+          "desc": "Reboot veya silme öncesi belleği ve kritik logları al. Birçok saldırgan aracı yalnızca bellekte yaşar."
+        },
+        {
+          "title": "Zamanlama",
+          "desc": "Çok erken sınırlarsan dikkatli bir saldırgan henüz bulmadığın başka bir erişime geçebilir. Çok geç sınırlarsan hasar büyür. Kararı incident commander verir."
+        },
+        {
+          "title": "Credential sıfırlama",
+          "desc": "Domain admin ele geçirildiyse parola sıfırlamak yetmez: sahte Kerberos ticket'larını geçersiz kılmak için KRBTGT hesabı iki kez sıfırlanmalı."
+        }
+      ]
+    },
+    {
+      "title": "Temizleme & Kurtarma",
+      "sub": "temizle ve geri getir",
+      "desc": "Saldırganın her izini kaldır, sonra sistemleri güvenle geri getir.",
+      "children": [
+        {
+          "title": "Persistence'ı kaldır",
+          "desc": "Kapsam çalışmasında bulunan malware'i, backdoor hesapları, scheduled task'ları, servisleri ve web shell'leri sil."
+        },
+        {
+          "title": "Yeniden kur mu, temizle mi",
+          "desc": "Ciddi ele geçirmelerde bilinen temiz image'lardan yeniden kurmak, bir host'u temizlemeye çalışmaktan daha güvenli."
+        },
+        {
+          "title": "Girişi kapat",
+          "desc": "Exploit edilen zafiyeti yamala, yanlış yapılandırmayı düzelt, giriş yolu bir parola idiyse MFA zorunlu kıl."
+        },
+        {
+          "title": "Geri yükle & izle",
+          "desc": "Temiz, test edilmiş yedeklerden geri yükle ve geri gelme belirtilerine karşı geri yüklenen sistemleri yakından izle."
+        },
+        {
+          "title": "Ransomware'e özel",
+          "desc": "Yedeklere dokunulmadığını kontrol et, türünü belirle (ID Ransomware, vendor raporları) ve şifrelemeden önce veri çalınıp çalınmadığına bak (double extortion)."
+        }
+      ]
+    },
+    {
+      "title": "Olay Sonrası",
+      "sub": "öğren ve raporla",
+      "desc": "Olay sadece kapanmış bir ticket'la değil, iyileştirmelerle biter.",
+      "children": [
+        {
+          "desc": "Birkaç gün içinde suçlamasız inceleme: ne oldu, ne iyi gitti, ne başarısız oldu, ne değişiyor. Aksiyonlara sahip ve tarih atanır."
+        },
+        {
+          "title": "Yeni detection'lar",
+          "desc": "Her olay, kaçırılan veya geç yakalanan teknikler için kurallar üretmeli."
+        },
+        {
+          "title": "Olay raporu",
+          "desc": "Yönetici özeti, timeline, kök neden, etki, alınan aksiyonlar, öneriler. Hem yönetimin hem mühendislerin kullanabileceği şekilde yazılır."
+        },
+        {
+          "title": "Regülasyon bildirimi",
+          "desc": "Bankaların ve kişisel veri işleyen şirketlerin süreli yasal bildirim yükümlülükleri var, örn. Türkiye'de KVKK veri ihlali bildirimleri veya AB'de GDPR'ın 72 saati."
+        },
+        {
+          "title": "Metrikler",
+          "desc": "MTTD (ortalama tespit süresi), MTTR (ortalama müdahale/kurtarma süresi), dwell time. SOC'un gelişip gelişmediğini göstermek için zamanla takip edilir."
+        }
+      ]
+    }
+  ],
+  "name": "MITRE ATT&CK & Olay Müdahalesi"
+}

@@ -1,0 +1,311 @@
+{
+  "id": "threat-intel",
+  "slug": "threat-intel",
+  "emoji": "🛰️",
+  "accent": "#ff6b6b",
+  "accentDim": "#4a1f1f",
+  "rootFill": "#1c161c",
+  "openFill": "#19181e",
+  "h1": "🛰️ threat --intel",
+  "title": "Threat Intelligence",
+  "meta": "An interactive bubble concept map of cyber threat intelligence for SOC work: the intelligence lifecycle, IOC types, TTPs, STIX and TAXII, TLP, MISP and OpenCTI, feeds, enrichment and threat hunting. Tap modules to expand concepts and read short explanations. A study note in a series of security concept maps.",
+  "subtitle": "Turning raw indicators and reports into context a SOC can act on: what to collect, how to share it, how to use it. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. STIX, MISP, TLP…",
+  "rootLabel": "Threat Intel",
+  "rootTitle": "Know who is coming and how",
+  "rootDesc": "Threat intelligence is evidence-based knowledge about attackers: who they are, what they target, which tools and techniques they use, and which indicators they leave behind. A SOC uses it to prioritise alerts, enrich investigations, hunt for threats that slipped past detection, and decide which defences matter most.",
+  "modules": [
+    {
+      "id": "basics",
+      "tag": "M1",
+      "title": "TI Basics",
+      "sub": "what & why",
+      "desc": "Intelligence is information that has been analysed and put in context so that someone can make a decision with it.",
+      "children": [
+        {
+          "title": "Data → intelligence",
+          "desc": "Data is a raw IP or hash. Information adds facts (this IP hosted phishing). Intelligence adds analysis and relevance: this group targets Turkish banks and uses this IP range this month."
+        },
+        {
+          "title": "Strategic",
+          "desc": "High-level trends for management: which threat groups target the sector, likely motives, business risk. Usually reports, not indicators."
+        },
+        {
+          "title": "Operational",
+          "desc": "Details of specific campaigns or attacks: who, when, how and against whom. Helps incident response and planning."
+        },
+        {
+          "title": "Tactical & technical",
+          "desc": "TTPs and indicators that analysts and tools use directly: detection rules, IOC lists, YARA and Sigma rules."
+        },
+        {
+          "title": "Who consumes it",
+          "desc": "SOC analysts, incident responders, threat hunters, vulnerability management, and executives each need a different level and format."
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "tag": "M2",
+      "title": "Intelligence Lifecycle",
+      "sub": "the process",
+      "desc": "A repeating cycle that keeps intelligence focused on real questions instead of collecting everything.",
+      "children": [
+        {
+          "title": "Direction",
+          "desc": "Define priority intelligence requirements (PIRs): the questions stakeholders need answered, e.g. 'which ransomware groups target banks in our region?'."
+        },
+        {
+          "title": "Collection",
+          "desc": "Gather data from feeds, reports, ISACs, internal incidents, honeypots and open sources that can answer the PIRs."
+        },
+        {
+          "title": "Processing",
+          "desc": "Normalise, de-duplicate, translate and structure the data, for example into STIX objects, so it can be analysed."
+        },
+        {
+          "title": "Analysis",
+          "desc": "Connect the pieces, judge reliability, find patterns and write conclusions with a stated confidence level."
+        },
+        {
+          "title": "Dissemination & feedback",
+          "desc": "Deliver results in the right format to each audience, then ask whether it helped. Feedback sets the next round's direction."
+        }
+      ]
+    },
+    {
+      "id": "iocs",
+      "tag": "M3",
+      "title": "IOC Types",
+      "sub": "indicators of compromise",
+      "desc": "Observable artefacts that suggest malicious activity. Cheap to share, but many change quickly.",
+      "children": [
+        {
+          "title": "File hashes",
+          "desc": "MD5, SHA1 and SHA256 of malware files. Exact matches with no false positives, but changing one byte creates a new hash."
+        },
+        {
+          "title": "IP addresses",
+          "desc": "C2 servers, scanners or phishing hosts. Useful for short periods; attackers rotate them and many IPs are shared by legitimate services."
+        },
+        {
+          "title": "Domains & URLs",
+          "desc": "Phishing sites, C2 domains, payload download links. More stable than IPs but cheap to register. Always share them defanged."
+        },
+        {
+          "title": "Email artefacts",
+          "desc": "Sender addresses, subjects, reply-to addresses, attachment names and sending IPs from phishing campaigns."
+        },
+        {
+          "title": "Host artefacts",
+          "desc": "File paths, registry keys, mutex names, service or scheduled task names, and named pipes created by malware."
+        }
+      ]
+    },
+    {
+      "id": "ttps",
+      "tag": "M4",
+      "title": "TTPs & Context",
+      "sub": "beyond indicators",
+      "desc": "Behaviour and context last longer than indicators and lead to stronger detections.",
+      "children": [
+        {
+          "title": "TTP vs IOC",
+          "desc": "An IOC is one artefact; a TTP is how the attacker works. Detecting TTPs forces attackers to change their methods, not just their infrastructure."
+        },
+        {
+          "title": "ATT&CK mapping",
+          "desc": "Tag reports and indicators with ATT&CK technique IDs so they can be compared, searched and linked to detection coverage."
+        },
+        {
+          "title": "Threat actor profiles",
+          "desc": "What is known about a group: aliases, motivation (financial, espionage), targeted sectors and regions, tools and favourite techniques."
+        },
+        {
+          "title": "Campaigns",
+          "desc": "A set of activity with shared goals, infrastructure or timing, often grouped before the actor behind it is known."
+        },
+        {
+          "title": "Confidence & reliability",
+          "desc": "Every source and claim gets a rating. The Admiralty code grades source reliability (A–F) and information credibility (1–6)."
+        }
+      ]
+    },
+    {
+      "id": "standards",
+      "tag": "M5",
+      "title": "Sharing Standards",
+      "sub": "STIX, TAXII, TLP",
+      "desc": "Common formats let tools and organisations exchange intelligence automatically.",
+      "children": [
+        {
+          "title": "STIX 2.1",
+          "desc": "Structured Threat Information Expression: a JSON format for describing indicators, malware, threat actors, campaigns and their relationships."
+        },
+        {
+          "title": "STIX objects",
+          "desc": "Domain objects (indicator, malware, threat-actor, attack-pattern…), relationship objects that link them, and observables for raw artefacts."
+        },
+        {
+          "title": "TAXII",
+          "desc": "Trusted Automated Exchange of Intelligence Information: the HTTPS API used to publish and pull STIX data in collections."
+        },
+        {
+          "title": "TLP 2.0",
+          "desc": "Traffic Light Protocol labels how widely information may be shared: TLP:RED (named people only), AMBER, AMBER+STRICT, GREEN and CLEAR."
+        },
+        {
+          "title": "Rule formats",
+          "desc": "Detections are shared too: YARA for files, Sigma for logs, Suricata/Snort for network traffic."
+        }
+      ]
+    },
+    {
+      "id": "platforms",
+      "tag": "M6",
+      "title": "TI Platforms",
+      "sub": "where intel lives",
+      "desc": "A threat intelligence platform (TIP) collects, stores, scores and distributes intelligence.",
+      "children": [
+        {
+          "title": "MISP",
+          "desc": "Free, open-source platform for storing and sharing events and attributes (IOCs) with communities. Widely used by CERTs and banks; feeds IOCs to SIEMs."
+        },
+        {
+          "title": "OpenCTI",
+          "desc": "Open-source platform built around STIX 2.1 and a knowledge graph of actors, campaigns, malware and indicators, with many connectors."
+        },
+        {
+          "title": "Commercial TIPs",
+          "desc": "Products such as Recorded Future, Anomali, ThreatConnect or vendor portals (e.g. CrowdStrike Falcon Intelligence) add curated data and analysts."
+        },
+        {
+          "title": "Feed aggregation",
+          "desc": "A TIP de-duplicates indicators from many feeds, normalises formats and keeps the source of each one."
+        },
+        {
+          "title": "Indicator decay",
+          "desc": "IOCs lose value over time. Platforms age and expire them, so old IPs do not keep blocking legitimate traffic."
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "tag": "M7",
+      "title": "Sources",
+      "sub": "where intel comes from",
+      "desc": "Good intelligence mixes external sources with what your own incidents teach you.",
+      "children": [
+        {
+          "title": "abuse.ch feeds",
+          "desc": "Free community projects: URLhaus (malware URLs), MalwareBazaar (samples), ThreatFox (IOCs) and Feodo Tracker (botnet C2)."
+        },
+        {
+          "title": "Vendor reports",
+          "desc": "Security companies publish detailed reports on groups and malware. Read them for TTPs, not only for the IOC list at the end."
+        },
+        {
+          "title": "ISACs & CERTs",
+          "desc": "Sector sharing groups such as FS-ISAC for finance, and national CERTs like USOM in Turkey or CISA in the US, share alerts and indicators."
+        },
+        {
+          "title": "Internal intelligence",
+          "desc": "Your own incidents, phishing reports and detections are often the most relevant source, because they show who actually targets you."
+        },
+        {
+          "title": "Dark web & leaks",
+          "desc": "Monitoring forums, ransomware leak sites and paste sites for leaked credentials or mentions of the company, usually through a provider."
+        }
+      ]
+    },
+    {
+      "id": "enrich",
+      "tag": "M8",
+      "title": "Enrichment",
+      "sub": "TI in triage",
+      "desc": "Adding context to an alert's indicators in seconds, so the analyst can decide faster.",
+      "children": [
+        {
+          "title": "VirusTotal",
+          "desc": "Reputation of files, URLs, domains and IPs from many engines, plus relations such as which files contacted a domain."
+        },
+        {
+          "title": "AbuseIPDB & GreyNoise",
+          "desc": "AbuseIPDB shows reports of abusive IPs. GreyNoise tells whether an IP is just a mass internet scanner, which helps drop noisy alerts."
+        },
+        {
+          "title": "WHOIS & passive DNS",
+          "desc": "Registration dates and owners, plus the history of which IPs a domain resolved to. Reveals related infrastructure."
+        },
+        {
+          "title": "Shodan & Censys",
+          "desc": "Search engines for internet-facing services. Show what runs on an IP and help find more servers with the same fingerprint."
+        },
+        {
+          "title": "Automated enrichment",
+          "desc": "SIEM and SOAR integrations look up every indicator automatically and attach the results to the alert or case."
+        }
+      ]
+    },
+    {
+      "id": "hunting",
+      "tag": "M9",
+      "title": "Threat Hunting",
+      "sub": "look before it alerts",
+      "desc": "Proactively searching for attackers who are already inside but have not triggered an alert.",
+      "children": [
+        {
+          "title": "Hypothesis-driven",
+          "desc": "Start from a statement such as 'an actor targeting banks uses scheduled tasks for persistence' and search the data to prove or disprove it."
+        },
+        {
+          "title": "IOC sweeps",
+          "desc": "Search all logs and endpoints for indicators from a new report. Quick, and often the first thing management asks after a big news story."
+        },
+        {
+          "title": "Retro-hunting",
+          "desc": "Search historical data for indicators that were unknown at the time. Needs long enough log retention."
+        },
+        {
+          "title": "TTP hunting",
+          "desc": "Look for behaviour rather than artefacts, e.g. rare parent-child processes or LSASS access by unusual tools."
+        },
+        {
+          "title": "Hunt outputs",
+          "desc": "Every hunt should end with findings, new detection rules, or documented gaps in visibility, even when nothing malicious is found."
+        }
+      ]
+    },
+    {
+      "id": "pitfalls",
+      "tag": "M10",
+      "title": "Pitfalls & Value",
+      "sub": "use it well",
+      "desc": "More feeds do not mean better security. Intelligence is only useful if it changes decisions.",
+      "children": [
+        {
+          "title": "Noisy indicators",
+          "desc": "Shared hosting, CDN and cloud IPs appear in feeds but also serve legitimate sites. Blocking them blindly breaks business traffic."
+        },
+        {
+          "title": "Feed overload",
+          "desc": "Millions of low-quality indicators flood the SIEM with false positives. Prefer fewer, relevant, well-scored sources."
+        },
+        {
+          "title": "Missing context",
+          "desc": "An IOC without why, when and confidence is hard to act on. Keep source, date, related actor and TLP with each one."
+        },
+        {
+          "title": "Measuring value",
+          "desc": "Track how many alerts, hunts and blocks came from intelligence and whether they found real threats."
+        },
+        {
+          "title": "Feedback loop",
+          "desc": "Analysts should report back which intel was useful or noisy, so the TI team can tune sources and requirements."
+        }
+      ]
+    }
+  ],
+  "name": "Threat Intelligence",
+  "url": "https://claude.ai/artifact/EVKypspMDMSrgwspEBozeM"
+}

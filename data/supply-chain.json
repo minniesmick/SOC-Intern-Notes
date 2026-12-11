@@ -1,0 +1,315 @@
+{
+  "id": "supply-chain",
+  "slug": "supply-chain",
+  "emoji": "🔗",
+  "accent": "#f0883e",
+  "accentDim": "#4a2a12",
+  "rootFill": "#1d1610",
+  "openFill": "#1b1712",
+  "h1": "🔗 supply-chain --deps",
+  "title": "Software Supply Chain",
+  "meta": "An interactive bubble concept map of software supply chain security. Tap modules such as package managers, dependencies, lockfiles, package attacks, SBOM, scanning and SOC detection to expand their concepts and read short explanations. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "npm, PyPI and friends: what packages are, why every app depends on hundreds of them, how attackers abuse that, and how a SOC keeps track. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. typosquatting, lockfile, SBOM…",
+  "rootLabel": "Supply Chain",
+  "rootTitle": "Your code is mostly other people's code",
+  "rootDesc": "A modern app pulls in hundreds of open-source packages, and each of those pulls in more. Every package, maintainer account, registry and build step is a link in the chain. If any link is compromised, the attacker's code runs with your app's permissions, on developer laptops, CI servers and production. That is why packages must be known, pinned, scanned and watched.",
+  "modules": [
+    {
+      "id": "basics",
+      "tag": "M1",
+      "title": "Packages & Registries",
+      "sub": "what npm is",
+      "desc": "A package is a reusable bundle of code published to a public registry. A package manager downloads it plus everything it needs.",
+      "children": [
+        {
+          "title": "npm",
+          "desc": "Node.js package manager and the npm registry (registry.npmjs.org), the largest package registry in the world. Projects list what they need in package.json; npm install fetches it into node_modules."
+        },
+        {
+          "title": "PyPI & pip",
+          "desc": "Python's registry and installer. Requirements live in requirements.txt or pyproject.toml. Same risks as npm: anyone can publish a package."
+        },
+        {
+          "title": "Other ecosystems",
+          "desc": "Maven Central (Java), NuGet (.NET), crates.io (Rust), RubyGems, Go modules, Docker Hub images. Different tools, same trust problem."
+        },
+        {
+          "title": "Why we need them",
+          "desc": "Nobody writes their own HTTP client, crypto or date parser. Packages save time and are often better tested than home-made code, so avoiding them is not realistic. Managing them is."
+        },
+        {
+          "title": "Open publishing",
+          "desc": "Public registries let anyone create an account and publish. There is no security review before a package goes live, so malicious packages appear daily and are removed after reports."
+        }
+      ]
+    },
+    {
+      "id": "deps",
+      "tag": "M2",
+      "title": "Dependency Tree",
+      "sub": "direct vs transitive",
+      "desc": "You choose a handful of packages; they bring in the rest. Most of your attack surface is code you never picked.",
+      "children": [
+        {
+          "title": "Direct dependency",
+          "desc": "A package you listed yourself in package.json or requirements.txt."
+        },
+        {
+          "title": "Transitive dependency",
+          "desc": "A dependency of a dependency. A project with 20 direct dependencies can easily have hundreds of transitive ones. Run npm ls --all or pipdeptree to see the tree."
+        },
+        {
+          "title": "Semantic versioning",
+          "desc": "MAJOR.MINOR.PATCH. In npm, ^1.4.2 accepts any 1.x.x from 1.4.2 up and ~1.4.2 accepts 1.4.x. Ranges mean a fresh install can pull a new, possibly malicious, release automatically."
+        },
+        {
+          "title": "Dev vs prod deps",
+          "desc": "devDependencies (test, build tools) never ship to production but still run on developer machines and CI, where secrets and tokens live."
+        },
+        {
+          "title": "Abandoned packages",
+          "desc": "A widely used package with one tired maintainer is a risk: no security fixes, and the project may be handed to a stranger. The 2018 event-stream incident started exactly like that."
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "tag": "M3",
+      "title": "Lockfiles & Pinning",
+      "sub": "reproducible installs",
+      "desc": "A lockfile records the exact version and checksum of every package in the tree, so every install gets the same code.",
+      "children": [
+        {
+          "title": "package-lock.json",
+          "desc": "npm's lockfile: exact versions plus an integrity hash (SHA-512) per package. Commit it. yarn.lock and pnpm-lock.yaml do the same job."
+        },
+        {
+          "title": "npm ci",
+          "desc": "Installs exactly what the lockfile says and fails if package.json and the lockfile disagree. Use it in CI instead of npm install."
+        },
+        {
+          "title": "Integrity hash",
+          "desc": "If the downloaded tarball does not match the recorded hash, installation fails. Protects against a tampered download, not against a malicious version you locked in."
+        },
+        {
+          "title": "pip hash pinning",
+          "desc": "pip install --require-hashes with hashes in requirements.txt (pip-tools can generate them) gives Python the same protection."
+        },
+        {
+          "title": "Update cooldown",
+          "desc": "Waiting a few days before adopting a brand-new release. Many malicious versions are caught and removed within hours, so a short delay blocks a lot of attacks."
+        }
+      ]
+    },
+    {
+      "id": "attacks",
+      "tag": "M4",
+      "title": "Package Attacks",
+      "sub": "how they get in",
+      "desc": "Attackers either publish a fake package and wait for someone to install it, or take over a real one that is already trusted.",
+      "children": [
+        {
+          "title": "Typosquatting",
+          "desc": "Publishing a package with a name one typo away from a popular one (e.g. reqeusts for requests). A mistyped install command runs the attacker's code."
+        },
+        {
+          "title": "Dependency confusion",
+          "desc": "A company uses an internal package name; the attacker publishes the same name with a higher version on the public registry, and a misconfigured build fetches the public one. Shown by Alex Birsan in 2021 against large companies."
+        },
+        {
+          "title": "Account takeover",
+          "desc": "Phishing or stolen tokens let the attacker publish a malicious version of a real package. In September 2025 a phished maintainer led to malicious releases of chalk, debug and other packages with billions of weekly downloads."
+        },
+        {
+          "title": "Malicious maintainer",
+          "desc": "Someone earns trust over time and then adds a backdoor. The 2024 xz-utils backdoor (CVE-2024-3094) was planted in a compression library this way after years of contributions."
+        },
+        {
+          "title": "Protestware",
+          "desc": "A legitimate maintainer deliberately adds harmful or disruptive behaviour, e.g. node-ipc in 2022 targeting machines with Russian or Belarusian IP addresses."
+        },
+        {
+          "title": "Self-spreading worms",
+          "desc": "Shai-Hulud (September 2025) stole npm tokens from infected developer machines and used them to publish infected versions of that developer's other packages, spreading automatically."
+        }
+      ]
+    },
+    {
+      "id": "payload",
+      "tag": "M5",
+      "title": "What Payloads Do",
+      "sub": "after install",
+      "desc": "Malicious packages usually aim for secrets and access, not for the app itself.",
+      "children": [
+        {
+          "title": "Install scripts",
+          "desc": "npm runs preinstall/postinstall scripts automatically; Python setup.py runs code on install. Malware often fires here, before anyone uses the package. npm install --ignore-scripts disables them."
+        },
+        {
+          "title": "Credential theft",
+          "desc": "Reads environment variables, .npmrc, .aws/credentials, SSH keys, browser data and CI secrets, then sends them out over HTTPS or DNS."
+        },
+        {
+          "title": "Crypto theft",
+          "desc": "Some payloads hook browser APIs to swap cryptocurrency wallet addresses, as in the September 2025 chalk/debug compromise."
+        },
+        {
+          "title": "Backdoor / RAT",
+          "desc": "Downloads a second-stage implant that gives the attacker remote access to the developer machine or build server."
+        },
+        {
+          "title": "CI/CD pivot",
+          "desc": "A build server holds deploy keys and cloud credentials. Compromise it and the attacker can ship code to production or reach the cloud account."
+        }
+      ]
+    },
+    {
+      "id": "sbom",
+      "tag": "M6",
+      "title": "SBOM",
+      "sub": "know what you run",
+      "desc": "A Software Bill of Materials is an ingredient list for software: every component, version and supplier.",
+      "children": [
+        {
+          "title": "Why it matters",
+          "desc": "When a new critical CVE drops (think Log4Shell in December 2021), the first question is 'where do we use this?'. With SBOMs it is a search; without them it is days of guessing."
+        },
+        {
+          "title": "CycloneDX",
+          "desc": "OWASP SBOM standard, JSON or XML, security focused. Widely supported by scanners."
+        },
+        {
+          "title": "SPDX",
+          "desc": "Linux Foundation SBOM standard (ISO/IEC 5962), strong on licence information."
+        },
+        {
+          "title": "Generating one",
+          "desc": "Tools like Syft, cdxgen or npm sbom produce an SBOM from source code or a container image. Store it with each release."
+        },
+        {
+          "title": "Regulation",
+          "desc": "US Executive Order 14028 (2021) pushed SBOMs for software sold to government, and the EU Cyber Resilience Act requires manufacturers to track their components."
+        }
+      ]
+    },
+    {
+      "id": "sca",
+      "tag": "M7",
+      "title": "Scanning (SCA)",
+      "sub": "known vulnerabilities",
+      "desc": "Software Composition Analysis compares your dependency list against vulnerability databases.",
+      "children": [
+        {
+          "title": "npm audit / pip-audit",
+          "desc": "Built-in or official scanners that list known-vulnerable packages in your tree and suggest fixed versions."
+        },
+        {
+          "title": "Dependabot & Renovate",
+          "desc": "Bots that open pull requests when a dependency has an update or a security fix. Keep them, but review what they merge."
+        },
+        {
+          "title": "Commercial SCA",
+          "desc": "Snyk, Mend, Sonatype, Socket and others add reachability analysis, licence checks and detection of malicious (not just vulnerable) packages."
+        },
+        {
+          "title": "CVE vs malware",
+          "desc": "A CVE is an honest bug in legit code. A malicious package is intentional. Classic SCA catches the first; you need behaviour-based tools or curated feeds for the second."
+        },
+        {
+          "title": "OSV & GHSA",
+          "desc": "Open vulnerability databases: OSV.dev (Google) and the GitHub Advisory Database. Most scanners pull from them."
+        }
+      ]
+    },
+    {
+      "id": "integrity",
+      "tag": "M8",
+      "title": "Provenance & Signing",
+      "sub": "who built this?",
+      "desc": "Proving that a package was built from the claimed source by the claimed pipeline, and not by someone with a stolen token.",
+      "children": [
+        {
+          "title": "npm provenance",
+          "desc": "Packages published from a supported CI (e.g. GitHub Actions) can carry a signed statement linking the package to its source repo and build. Shown on npmjs.com."
+        },
+        {
+          "title": "Trusted publishing",
+          "desc": "PyPI and npm let CI publish with short-lived OIDC tokens instead of long-lived API tokens, so there is no static token to steal."
+        },
+        {
+          "title": "Sigstore",
+          "desc": "Free signing infrastructure (cosign, Fulcio, Rekor transparency log) used for packages and container images."
+        },
+        {
+          "title": "SLSA",
+          "desc": "Supply-chain Levels for Software Artifacts: a framework of levels describing how tamper-resistant a build process is."
+        },
+        {
+          "title": "2FA for maintainers",
+          "desc": "npm and PyPI now require or push two-factor authentication for publishers. Phishing-resistant 2FA (passkeys, security keys) stops most account takeovers."
+        }
+      ]
+    },
+    {
+      "id": "corp",
+      "tag": "M9",
+      "title": "Corporate Controls",
+      "sub": "how a bank does it",
+      "desc": "Regulated companies rarely let developers pull straight from the internet.",
+      "children": [
+        {
+          "title": "Internal proxy registry",
+          "desc": "Artifactory, Nexus or similar sit between developers and npm/PyPI. Builds only pull through them, so packages can be cached, scanned and blocked centrally."
+        },
+        {
+          "title": "Allow / block lists",
+          "desc": "Only approved packages and versions are available. A new package needs a request and a review."
+        },
+        {
+          "title": "Scoped packages",
+          "desc": "Internal npm packages published under a company scope (@bank/…) mapped to the internal registry. This defeats dependency confusion."
+        },
+        {
+          "title": "Secrets out of CI",
+          "desc": "Short-lived credentials, least-privilege tokens and secret scanning, so a malicious package finds little worth stealing."
+        },
+        {
+          "title": "Vendor risk",
+          "desc": "Commercial software is also a supply chain: SolarWinds Orion (2020) shipped a backdoored update to thousands of customers through its own build system."
+        }
+      ]
+    },
+    {
+      "id": "soc",
+      "tag": "M10",
+      "title": "SOC View",
+      "sub": "detect & respond",
+      "desc": "Why tracking packages is a SOC job too: when a compromise is announced, you need to answer 'are we affected?' within hours.",
+      "children": [
+        {
+          "title": "Exposure check",
+          "desc": "Take the malicious package names and versions from the advisory, search SBOMs, lockfiles and the proxy registry's download logs for them."
+        },
+        {
+          "title": "EDR telemetry",
+          "desc": "node.exe or python.exe spawning shells, curl, PowerShell or unusual network connections during npm install is a strong signal. Hunt for it in EDR (e.g. Falcon Event Search)."
+        },
+        {
+          "title": "Network IOCs",
+          "desc": "Exfiltration domains and webhook URLs from threat intel reports. Look for them in proxy and DNS logs from developer subnets and CI runners."
+        },
+        {
+          "title": "Response steps",
+          "desc": "Remove the version, rebuild from a clean lockfile, and rotate every secret that was present on the affected machines: npm tokens, cloud keys, SSH keys, CI secrets."
+        },
+        {
+          "title": "Threat intel feeds",
+          "desc": "Follow advisories from GitHub, OSV, Socket, Snyk, StepSecurity and vendor blogs. Supply-chain incidents move fast and are usually reported there first."
+        }
+      ]
+    }
+  ],
+  "name": "Software Supply Chain",
+  "url": "https://claude.ai/artifact/HPLkecFfkN9tUq8V7vnB3o"
+}

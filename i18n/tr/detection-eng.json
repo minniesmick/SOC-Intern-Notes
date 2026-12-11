@@ -1,0 +1,268 @@
+{
+  "title": "Detection Engineering",
+  "subtitle": "Saldırgan davranışını doğru şeyde tetiklenen kurallara dönüştürmek: Sigma, YARA, ağ imzaları, test ve ince ayar. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. Sigma, YARA, false positive…",
+  "rootTitle": "Alert'ler bulunmaz, yazılır",
+  "rootDesc": "SOC kuyruğundaki her alert, biri bir kural yazdığı için var. Detection engineering bu kuralları yazılım gibi tasarlama, test etme, ayarlama ve bakımını yapma disiplinidir: threat intel ve ATT&CK'e dayanır, Sigma ve YARA gibi taşınabilir formatlarda yazılır, sürüm kontrolünde tutulur ve analistleri boğmadan gerçek saldırıları ne kadar iyi yakaladığıyla ölçülür.",
+  "modules": [
+    {
+      "title": "Detection Türleri",
+      "sub": "kural neye bakar",
+      "desc": "Kurallar ne kadar kırılgan oldukları ve ne kadar gürültü yaptıkları açısından farklıdır.",
+      "children": [
+        {
+          "desc": "Hash, IP, domain veya string'de birebir eşleşme. Kesin ve kolay ama saldırganlar bunları ucuza değiştirir (Pyramid of Pain'in en altı)."
+        },
+        {
+          "title": "Davranışsal",
+          "desc": "Saldırganın ne yaptığıyla eşleşir: örn. Office'in bir script yorumlayıcısı başlatması veya DC olmayan bir makinenin replication istemesi. Kaçması daha zor."
+        },
+        {
+          "title": "Eşik / toplama",
+          "desc": "Zaman içinde event sayar: 5 dakikada 20 başarısız logon, bir saatte 50 host'a dokunan tek kullanıcı."
+        },
+        {
+          "title": "Anomali / baseline",
+          "desc": "Bu kullanıcı, host veya zaman için normal olanla karşılaştırır: ilk kez görülen process, nadir parent-child çifti, yeni bir ülkeden giriş."
+        },
+        {
+          "title": "Korelasyon",
+          "desc": "Birkaç zayıf sinyali tek güçlü bir alert'e bağlar, örn. şüpheli bir girişin 30 dakika içinde yeni bir inbox kuralıyla devam etmesi."
+        }
+      ]
+    },
+    {
+      "title": "Kural Yaşam Döngüsü",
+      "sub": "fikirden canlıya",
+      "desc": "Tekrarlanabilir bir süreç kuralların tek seferlik, test edilmemiş sorgular olmasını engeller.",
+      "children": [
+        {
+          "title": "1 · İhtiyaç",
+          "desc": "Bir tehditten başla: bir intel raporu, bir olay, bir red team bulgusu veya bir ATT&CK kapsam boşluğu. Neyi neden yakalamak istediğini yaz."
+        },
+        {
+          "title": "2 · Araştırma",
+          "desc": "Tekniği lab'da tekrarla, hangi log ve alanları ürettiğini ve hangi meşru aktivitenin ona benzediğini gör."
+        },
+        {
+          "title": "3 · Yazım",
+          "desc": "Kuralı, tercihen Sigma'da, açıklama, ATT&CK etiketleri, severity ve bilinen false positive'lerle taslak olarak yaz."
+        },
+        {
+          "title": "4 · Test",
+          "desc": "Saldırıyı tekrar çalıştır ve kuralın tetiklendiğini doğrula; hacmi ve false positive'leri tahmin etmek için geçmiş veride çalıştır."
+        },
+        {
+          "title": "5 · Yayın & triage rehberi",
+          "desc": "Kısa bir runbook ile yayınla: ne anlama geliyor, nasıl incelenir, ne zaman escalate edilir."
+        },
+        {
+          "title": "6 · Bakım",
+          "desc": "Alert'leri ve geri bildirimi düzenli gözden geçir; ayarla, log kaynağı değişikliklerine göre güncelle veya artık değer katmayan kuralları emekliye ayır."
+        }
+      ]
+    },
+    {
+      "sub": "loglar için kurallar",
+      "desc": "SIEM detection kuralları için açık, vendor'dan bağımsız bir YAML formatı. Bir kez yaz, birçok sorgu diline dönüştür.",
+      "children": [
+        {
+          "desc": "Kuralın hangi veriye ihtiyaç duyduğunu söyler, örn. category: process_creation, product: windows. Dönüştürücü bunu SIEM'indeki index veya tabloya eşler."
+        },
+        {
+          "desc": "Alan koşullarının isimli seçimleri (Image|endswith: '\\powershell.exe', CommandLine|contains: ' -enc '), 'selection and not filter' gibi bir condition'da birleştirilir."
+        },
+        {
+          "desc": "|contains, |startswith, |endswith, |re, |all, |base64offset ve diğerleri değerlerin nasıl eşleşeceğini değiştirir."
+        },
+        {
+          "desc": "title, id (UUID), status, level, tags (attack.t1059.001), falsepositives, references, author. Kuralları aranabilir ve incelenebilir yapar."
+        },
+        {
+          "desc": "Kuralları Splunk SPL, Elastic, Microsoft Sentinel KQL, CrowdStrike ve diğerlerine dönüştürür: sigma convert -t splunk rule.yml."
+        },
+        {
+          "desc": "Binlerce topluluk kuralı içeren açık GitHub repo'su. Öğrenmek ve kendi kural setine başlamak için harika bir yer."
+        }
+      ]
+    },
+    {
+      "sub": "dosyalar için kurallar",
+      "desc": "Dosyalar ve bellek için örüntü eşleme kuralları; VirusTotal'da Victor Alvarez tarafından oluşturuldu. Malware ailelerini tanımlamanın standardı.",
+      "children": [
+        {
+          "title": "Kural yapısı",
+          "desc": "rule Name { meta: … strings: … condition: … }. Bağlam için meta, örüntüler için strings, mantık için condition."
+        },
+        {
+          "desc": "Metin ($s1 = \"cmd.exe /c\" nocase wide), joker karakterli hex ($h = { 4D 5A ?? 90 }) veya regex. ascii, wide, nocase, xor gibi modifier'lar."
+        },
+        {
+          "desc": "örn. uint16(0) == 0x5A4D and 3 of ($s*) and filesize < 2MB."
+        },
+        {
+          "desc": "pe, elf, math, hash ve diğerleri sadece byte'ları değil import'ları, section'ları, entropy'yi veya dosya hash'lerini kontrol etmeni sağlar."
+        },
+        {
+          "title": "Nerede çalışır",
+          "desc": "Komut satırı taramaları, EDR ve sandbox motorları, VirusTotal Livehunt/Retrohunt ve Volatility'nin yarascan'i gibi bellek tarayıcıları."
+        },
+        {
+          "title": "İyi YARA alışkanlıkları",
+          "desc": "Yazarın değiştirmesi olası olmayan şeylerde eşleş (benzersiz string'ler, kod örüntüleri), genel string'lerden kaçın ve temiz dosya setine karşı test et."
+        }
+      ]
+    },
+    {
+      "title": "Ağ Kuralları",
+      "sub": "Snort & Suricata",
+      "desc": "Bir IDS/IPS'te ağ trafiğini inceleyen imzalar.",
+      "children": [
+        {
+          "title": "Kural anatomisi",
+          "desc": "action protocol src_ip src_port direction dst_ip dst_port (options), örn. alert http any any -> any any (msg:…; content:…; sid:…;)."
+        },
+        {
+          "desc": "Açık kaynak IDS/IPS ve ağ izleyici; çok iş parçacıklı, HTTP, TLS, DNS ve daha fazlası için protokol farkındalıklı anahtar kelimelerle."
+        },
+        {
+          "desc": "Orijinal açık kaynak IDS (şimdi Cisco Talos). Snort 3 kuralları Suricata'nınkilere yakın ama aynı değil."
+        },
+        {
+          "title": "Kural setleri",
+          "desc": "Emerging Threats Open (ücretsiz) ve ticari feed'ler binlerce hazır kural sağlar."
+        },
+        {
+          "desc": "Trafik şifreli olsa bile malware ailelerini veya araçları tanımlayan TLS client parmak izleri."
+        },
+        {
+          "desc": "Bir imza motoru değil, bir ağ logger'ı: birçok davranış kuralının üzerine kurulduğu zengin conn, dns, http, ssl logları."
+        }
+      ]
+    },
+    {
+      "title": "SIEM Sorgu Dilleri",
+      "sub": "kurallar nerede çalışır",
+      "desc": "Sigma bunlara dönüşür ama yine de onları okuyup debug edebilmen gerekir.",
+      "children": [
+        {
+          "desc": "Önce ara, sonra pipe: index=win EventCode=4625 | stats count by user, src | where count > 20."
+        },
+        {
+          "desc": "Microsoft Sentinel ve Defender için Kusto Query Language: SecurityEvent | where EventID == 4625 | summarize count() by Account."
+        },
+        {
+          "desc": "CrowdStrike Falcon'un sorgu dili, o da pipe tabanlı: #event_simpleName=ProcessRollup2 | groupBy(FileName)."
+        },
+        {
+          "desc": "Elastic'in Event Query Language'i sequence'ları destekler ('process A, sonra 1 dakika içinde A'dan ağ bağlantısı')."
+        },
+        {
+          "title": "Alan normalizasyonu",
+          "desc": "Farklı kaynaklar alanlara farklı adlar verir. Ortak modeller (Elastic ECS, Splunk CIM, OCSF) tek bir kuralın birçok kaynağı kapsamasını sağlar."
+        }
+      ]
+    },
+    {
+      "title": "Test",
+      "sub": "tetikleniyor mu?",
+      "desc": "Test edilmemiş bir kural bir tahmindir. Hem tetiklendiğini hem de sessiz kaldığını test et.",
+      "children": [
+        {
+          "desc": "ATT&CK tekniği başına küçük script'li testler. Birini çalıştır, kuralının beklenen alanlarla tetiklendiğini kontrol et."
+        },
+        {
+          "title": "Replay veri setleri",
+          "desc": "Kaydedilmiş saldırı logları (örn. Mordor/Security Datasets, EVTX-ATTACK-SAMPLES) saldırı çalıştırmadan kuralları test etmeni sağlar."
+        },
+        {
+          "desc": "Red ve blue birlikte çalışır: red bir tekniği çalıştırır, blue neyin görüldüğünü kontrol eder ve boşlukları anında kapatır."
+        },
+        {
+          "title": "Unit testler",
+          "desc": "Detection-as-code pipeline'larında her kuralın CI'ın otomatik kontrol ettiği örnek true-positive ve true-negative event'leri vardır."
+        },
+        {
+          "desc": "Ticari BAS araçları güvenli saldırı senaryolarını sürekli çalıştırır ve SOC'un hangilerini tespit ettiğini raporlar."
+        }
+      ]
+    },
+    {
+      "title": "İnce Ayar",
+      "sub": "gürültüyle mücadele",
+      "desc": "Çok fazla false positive alert yorgunluğuna yol açar ve gerçek alert'ler kaçırılır.",
+      "children": [
+        {
+          "desc": "TP: gerçek saldırı, alert tetiklendi. FP: zararsız aktivitede alert tetiklendi. FN: saldırı oldu, alert yok (tehlikeli olan). TN: zararsızda sessiz."
+        },
+        {
+          "desc": "Precision: alert'lerin kaçı gerçekti. Recall: gerçek saldırıların kaçı yakalandı. Bir kuralı daraltmak genelde birinden verip diğerini almak demektir."
+        },
+        {
+          "title": "Dar istisnalar",
+          "desc": "Tam zararsız durumu hariç tut (bu script yolu + bu parent + bu servis hesabı), asla bütün bir process adını veya kullanıcı grubunu değil."
+        },
+        {
+          "title": "İncelenen allowlist'ler",
+          "desc": "İstisnaları sahibi ve gerekçesiyle belgelenmiş bir listede tut ve gözden geçir; eski istisnalar yaygın bir kör noktadır."
+        },
+        {
+          "title": "Severity & risk puanı",
+          "desc": "Düşük güvenli sinyaller her biri ayrı alert üretmek yerine bir kullanıcıya veya host'a risk puanı ekleyebilir (risk-based alerting)."
+        }
+      ]
+    },
+    {
+      "sub": "yazılım gibi kurallar",
+      "desc": "Kuralları Git'te incelemeler ve otomatik pipeline'larla yönetmek.",
+      "children": [
+        {
+          "title": "Sürüm kontrolü",
+          "desc": "Her kural Git'te bir dosyadır. Geçmiş kimin neyi neden değiştirdiğini gösterir ve kötü değişiklikler geri alınabilir."
+        },
+        {
+          "title": "Akran incelemesi",
+          "desc": "Pull request'ler bir kural canlıya çıkmadan önce başka bir mühendisin mantığı, false positive riskini ve dokümantasyonu kontrol etmesini sağlar."
+        },
+        {
+          "desc": "Pipeline'lar syntax'ı doğrular, testleri çalıştırır, Sigma'yı SIEM'in diline dönüştürür ve otomatik deploy eder."
+        },
+        {
+          "title": "Kural metadata'sı",
+          "desc": "Sahip, ATT&CK eşlemesi, veri kaynağı, severity, son inceleme tarihi. Kural setini ölçekte denetlemeni sağlar."
+        },
+        {
+          "title": "Portfolyon",
+          "desc": "Lab'da test edilmiş örneklerle kendi Sigma/YARA kurallarının bulunduğu açık bir GitHub repo'su SOC ve detection rolleri için güçlü bir sinyaldir."
+        }
+      ]
+    },
+    {
+      "title": "Metrikler & Kapsam",
+      "sub": "işe yarıyor mu?",
+      "desc": "Sadece tek tek alert'leri değil, kural setini ölçmek.",
+      "children": [
+        {
+          "title": "ATT&CK kapsamı",
+          "desc": "Kuralları ATT&CK Navigator'da tekniklere eşle. Sadece 'kuralı var' değil, test edildi ve test edilmedi olarak işaretle."
+        },
+        {
+          "title": "Alert kalitesi",
+          "desc": "Kural başına TP oranı, alert hacmi ve analistlerin alert başına harcadığı süre. TP oranı sıfıra yakın kurallar ayar veya kaldırma ister."
+        },
+        {
+          "title": "Veri kaynağı sağlığı",
+          "desc": "Logları gelmeyi bırakmışsa bir kural işe yaramaz. Ingestion hacimlerini izle ve bir kaynak sustuğunda alert ver."
+        },
+        {
+          "desc": "Mean time to detect: zararlı eylemden ne kadar sonra alert tetiklendi. Gerçek zamanlı kurallar ile saatlik zamanlanmış aramalar arasında büyük fark var."
+        },
+        {
+          "title": "Tehdit odaklı öncelikler",
+          "desc": "Çabayı eşit dağıtmak yerine sektörünü (örn. finans) hedefleyen grupların kullandığı tekniklere öncelik ver."
+        }
+      ]
+    }
+  ],
+  "name": "Detection Engineering"
+}

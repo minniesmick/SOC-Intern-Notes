@@ -1,0 +1,323 @@
+{
+  "id": "ad-attacks",
+  "slug": "ad-attacks",
+  "emoji": "🏰",
+  "accent": "#7c8cff",
+  "accentDim": "#23284d",
+  "rootFill": "#13141f",
+  "openFill": "#15161e",
+  "h1": "🏰 ad --attacks",
+  "title": "Active Directory Attacks",
+  "meta": "An interactive bubble concept map of Active Directory attacks and how to detect them. Tap modules such as AD basics, Kerberos, enumeration, Kerberoasting, AS-REP roasting, pass-the-hash, NTLM relay, DCSync, golden tickets, ADCS and delegation to expand concepts and read short explanations. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "How attackers go from one domain user to Domain Admin, and which logs give each step away. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. DCSync, 4769, relay…",
+  "rootLabel": "AD Attacks",
+  "rootTitle": "Own the directory, own the company",
+  "rootDesc": "Active Directory controls who can log in where across a Windows company. Attackers rarely need zero-days here: weak passwords, old protocols and too many permissions are enough. Each attack below has a typical log footprint, so knowing the attack tells a SOC analyst exactly what to look for.",
+  "modules": [
+    {
+      "id": "basics",
+      "tag": "M1",
+      "title": "AD Basics",
+      "sub": "what you attack",
+      "desc": "The building blocks that the attacks rely on.",
+      "children": [
+        {
+          "title": "Domain controller",
+          "desc": "Server running AD DS. Holds the NTDS.dit database with every account's password hash. Owning a DC means owning the domain."
+        },
+        {
+          "title": "Users, groups, OUs",
+          "desc": "Accounts are grouped into security groups (permissions) and organisational units (management and GPO targeting)."
+        },
+        {
+          "title": "Privileged groups",
+          "desc": "Domain Admins, Enterprise Admins, Administrators, Account Operators, Backup Operators and others. Membership must be small and watched."
+        },
+        {
+          "title": "GPOs",
+          "desc": "Group Policy Objects push settings and scripts to computers. Write access to a GPO linked to many hosts is a powerful attack path."
+        },
+        {
+          "title": "ACLs",
+          "desc": "Every AD object has permissions. Rights like GenericAll, WriteDACL or ForceChangePassword on another account are what BloodHound turns into attack paths."
+        },
+        {
+          "title": "Service accounts",
+          "desc": "Accounts that run services, often with old, never-changed passwords and too many rights. A favourite target."
+        }
+      ]
+    },
+    {
+      "id": "kerberos",
+      "tag": "M2",
+      "title": "Kerberos 101",
+      "sub": "the ticket system",
+      "desc": "The default domain authentication protocol. Many AD attacks abuse its tickets.",
+      "children": [
+        {
+          "title": "KDC",
+          "desc": "Key Distribution Center, running on every DC. Issues all tickets."
+        },
+        {
+          "title": "TGT",
+          "desc": "Ticket Granting Ticket: proof that you logged in, encrypted with the KRBTGT account's key. Used to ask for service tickets."
+        },
+        {
+          "title": "Service ticket (TGS)",
+          "desc": "Ticket for one specific service, encrypted with that service account's password hash. This is why it can be cracked offline."
+        },
+        {
+          "title": "SPN",
+          "desc": "Service Principal Name, e.g. MSSQLSvc/db01.lab.local:1433. Links a service to the account that runs it."
+        },
+        {
+          "title": "PAC",
+          "desc": "Privilege Attribute Certificate inside tickets, listing the user's group memberships. Forged tickets fake it."
+        }
+      ]
+    },
+    {
+      "id": "enum",
+      "tag": "M3",
+      "title": "Enumeration",
+      "sub": "mapping the domain",
+      "desc": "Any domain user can read most of AD by default. Attackers start by reading it.",
+      "children": [
+        {
+          "title": "LDAP queries",
+          "desc": "Users, groups, computers, SPNs and ACLs can all be listed over LDAP with built-in tools or PowerView-style scripts."
+        },
+        {
+          "title": "BloodHound / SharpHound",
+          "desc": "SharpHound collects relationships; BloodHound shows the shortest path to Domain Admins. Defenders should run it first."
+        },
+        {
+          "title": "net commands",
+          "desc": "net user /domain, net group \"Domain Admins\" /domain: simple, built-in, and very common in real intrusions."
+        },
+        {
+          "title": "Detection",
+          "desc": "Large LDAP query volumes from a workstation, SharpHound file names, or many SAMR/session enumeration calls. Microsoft Defender for Identity flags reconnaissance."
+        },
+        {
+          "title": "Password spraying",
+          "desc": "Trying one common password across all users found during enumeration. Shows as 4625/4771 failures spread across many accounts."
+        }
+      ]
+    },
+    {
+      "id": "roast",
+      "tag": "M4",
+      "title": "Roasting",
+      "sub": "crack tickets offline",
+      "desc": "Getting password-derived material from the DC and cracking it without touching the account again.",
+      "children": [
+        {
+          "title": "Kerberoasting",
+          "desc": "Any user can request a service ticket for an account with an SPN, then crack it offline (Hashcat -m 13100 for RC4). T1558.003."
+        },
+        {
+          "title": "Kerberoast detection",
+          "desc": "4769 events with RC4 encryption (0x17) for many SPNs from one user in a short time. Honey SPN accounts that nobody should request are a great trap."
+        },
+        {
+          "title": "AS-REP roasting",
+          "desc": "Accounts with 'Do not require Kerberos pre-authentication' return crackable data to anyone who asks. T1558.004."
+        },
+        {
+          "title": "AS-REP detection",
+          "desc": "4768 events with pre-authentication type 0. Better: find and remove the setting from all accounts."
+        },
+        {
+          "title": "Defence",
+          "desc": "Long random passwords (25+ characters) or gMSA accounts for services, AES-only encryption, and no pre-auth exceptions."
+        }
+      ]
+    },
+    {
+      "id": "pth",
+      "tag": "M5",
+      "title": "Credential Reuse",
+      "sub": "hashes & tickets",
+      "desc": "Using stolen credential material directly, without knowing the clear-text password.",
+      "children": [
+        {
+          "title": "LSASS dumping",
+          "desc": "lsass.exe holds credentials of logged-on users. Mimikatz, procdump or comsvcs.dll MiniDump extract them. Sysmon 10 / EDR catch access to LSASS."
+        },
+        {
+          "title": "Pass-the-Hash",
+          "desc": "Authenticating over NTLM with the NT hash instead of the password (T1550.002). Shows as NTLM 4624 logon type 3, or type 9 with seclogo process."
+        },
+        {
+          "title": "Pass-the-Ticket",
+          "desc": "Injecting a stolen Kerberos ticket into a session to act as its owner (T1550.003)."
+        },
+        {
+          "title": "Overpass-the-Hash",
+          "desc": "Using an NT hash to request a real Kerberos TGT, turning NTLM material into Kerberos access."
+        },
+        {
+          "title": "Local admin reuse",
+          "desc": "The same local Administrator password on every machine lets one hash unlock them all. Windows LAPS gives each machine a unique, rotated password."
+        },
+        {
+          "title": "Credential Guard",
+          "desc": "Windows feature that isolates secrets with virtualisation, making LSASS dumping far less useful."
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "tag": "M6",
+      "title": "NTLM Relay & Poisoning",
+      "sub": "man-in-the-middle",
+      "desc": "Catching authentication on the network and forwarding it to another server.",
+      "children": [
+        {
+          "title": "LLMNR/NBT-NS poisoning",
+          "desc": "When DNS fails, Windows asks the local network by broadcast. Responder answers 'it's me' and receives the victim's NetNTLM hash (T1557.001)."
+        },
+        {
+          "title": "NTLM relay",
+          "desc": "Instead of cracking, ntlmrelayx forwards the captured authentication to another server (SMB, LDAP, HTTP) and logs in as the victim."
+        },
+        {
+          "title": "Coercion",
+          "desc": "Tricks like PetitPotam or PrinterBug force a server, even a DC, to authenticate to the attacker, giving a high-value account to relay."
+        },
+        {
+          "title": "SMB signing",
+          "desc": "Required SMB signing stops relay to SMB. LDAP signing and channel binding stop relay to LDAP. Both should be enforced."
+        },
+        {
+          "title": "Defence",
+          "desc": "Disable LLMNR and NBT-NS by GPO, enforce signing, reduce NTLM use, and alert on known coercion RPC calls."
+        }
+      ]
+    },
+    {
+      "id": "dcsync",
+      "tag": "M7",
+      "title": "DCSync & NTDS",
+      "sub": "steal every hash",
+      "desc": "The end goal of many intrusions: the password hashes of the whole domain.",
+      "children": [
+        {
+          "title": "DCSync",
+          "desc": "Pretending to be a DC and asking a real DC to replicate password data (Mimikatz lsadump::dcsync, secretsdump.py). Needs replication rights. T1003.006."
+        },
+        {
+          "title": "DCSync detection",
+          "desc": "4662 events on a DC with the replication GUIDs (1131f6aa…, 1131f6ad…) from an account or IP that is not a domain controller."
+        },
+        {
+          "title": "NTDS.dit theft",
+          "desc": "Copying the AD database from a DC, e.g. via Volume Shadow Copy or ntdsutil IFM, and extracting hashes offline. T1003.003."
+        },
+        {
+          "title": "Who has the rights",
+          "desc": "Replication rights should belong only to DCs and a few admin groups. BloodHound shows any extra accounts holding them."
+        },
+        {
+          "title": "After DCSync",
+          "desc": "Treat the domain as fully compromised: every password, including KRBTGT, must be reset."
+        }
+      ]
+    },
+    {
+      "id": "tickets",
+      "tag": "M8",
+      "title": "Forged Tickets",
+      "sub": "golden & silver",
+      "desc": "With the right key, attackers create their own Kerberos tickets and stay in for a long time.",
+      "children": [
+        {
+          "title": "Golden ticket",
+          "desc": "A TGT forged with the KRBTGT hash, valid for any user and group the attacker chooses, for as long as they like. T1558.001."
+        },
+        {
+          "title": "Silver ticket",
+          "desc": "A service ticket forged with one service account's hash. Gives access to that service only, but never touches the DC, so it is quieter. T1558.002."
+        },
+        {
+          "title": "Diamond / sapphire",
+          "desc": "Newer variants that modify real tickets instead of forging from scratch, to look more legitimate."
+        },
+        {
+          "title": "Detection hints",
+          "desc": "Ticket lifetimes that don't match policy, TGS requests without a matching TGT, RC4 where AES is standard, or accounts that don't exist."
+        },
+        {
+          "title": "KRBTGT reset",
+          "desc": "Reset the KRBTGT password twice (allowing replication in between) to invalidate all golden tickets."
+        }
+      ]
+    },
+    {
+      "id": "adcs",
+      "tag": "M9",
+      "title": "AD CS Abuse",
+      "sub": "certificates",
+      "desc": "Active Directory Certificate Services issues certificates that can be used to log in. Misconfigured templates are a big attack surface.",
+      "children": [
+        {
+          "title": "Certipy / Certify",
+          "desc": "Tools that find vulnerable certificate templates and request abusive certificates."
+        },
+        {
+          "title": "ESC1",
+          "desc": "A template lets the requester choose any subject name and allows client authentication, so a normal user can request a cert as Domain Admin."
+        },
+        {
+          "title": "ESC8",
+          "desc": "NTLM relay to the AD CS web enrollment endpoint, often combined with coercion of a DC, to get a certificate for the DC itself."
+        },
+        {
+          "title": "Persistence",
+          "desc": "A certificate stays valid even after the password changes, until it expires or is revoked."
+        },
+        {
+          "title": "Detection",
+          "desc": "CA logs 4886/4887 (certificate requested/issued), especially with a subject name different from the requester. Audit templates regularly."
+        }
+      ]
+    },
+    {
+      "id": "deleg",
+      "tag": "M10",
+      "title": "Delegation & Defence",
+      "sub": "trust abuse & hardening",
+      "desc": "Delegation lets a service act on a user's behalf, and can be abused. Plus the controls that cut most AD attack paths.",
+      "children": [
+        {
+          "title": "Unconstrained delegation",
+          "desc": "A server keeps users' TGTs. Compromise it and coerce a DC to authenticate to it, and you have the DC's TGT."
+        },
+        {
+          "title": "Constrained & RBCD",
+          "desc": "Constrained and resource-based constrained delegation, when misconfigured or writable, let attackers impersonate users to specific services."
+        },
+        {
+          "title": "Tiering model",
+          "desc": "Admins of DCs (Tier 0) never log into normal servers or workstations, so their credentials are never left there to steal."
+        },
+        {
+          "title": "Protected Users",
+          "desc": "Group that blocks NTLM, RC4, delegation and credential caching for its members. Put privileged accounts in it."
+        },
+        {
+          "title": "Defender for Identity",
+          "desc": "Microsoft's sensor on DCs that detects many of these attacks (DCSync, golden ticket use, reconnaissance) out of the box."
+        },
+        {
+          "title": "PingCastle & Purple Knight",
+          "desc": "Free AD security assessment tools that score the domain and list risky settings to fix."
+        }
+      ]
+    }
+  ],
+  "name": "Active Directory Attacks",
+  "url": "https://claude.ai/artifact/NEed25zT4VzHkDNJ2wWrqo"
+}

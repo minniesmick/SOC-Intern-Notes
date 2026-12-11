@@ -1,0 +1,232 @@
+{
+  "title": "MITRE ATT&CK Kavram Haritası",
+  "subtitle": "Saldırganların yaptıkları için ortak dil ve her technique'in çevresinde bağlanan nesneler. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: ör. tactic, mitigation, APT29…",
+  "rootLabel": "MITRE ATT&CK",
+  "rootTitle": "MITRE ATT&CK",
+  "rootDesc": "Kâr amacı gütmeyen MITRE'nin sürdürdüğü, gerçek saldırılarda gözlenen saldırgan tactic ve technique'lerinin ücretsiz bilgi tabanı. Savunuculara, vendor'lara ve tehdit raporlarına tek bir sözlük verir: 'saldırgan bir script çalıştırdı' yerine herkes T1059.001 yazar. Saldırı zincirinin kendisi için Endpoint Security haritasına bak.",
+  "modules": [
+    {
+      "title": "Çerçeve",
+      "sub": "Ne ve neden",
+      "desc": "ATT&CK, Adversarial Tactics, Techniques, and Common Knowledge'ın kısaltmasıdır. Bir matristir: sütunlar tactic'ler, hücreler onlara ulaşmak için kullanılan technique'lerdir.",
+      "children": [
+        {
+          "title": "Gözleme dayalı",
+          "desc": "Her technique teoriden değil olay raporlarındaki gerçek örneklerle belgelenir. Onu güvenilir kılan budur."
+        },
+        {
+          "title": "Matrisler",
+          "desc": "Enterprise (Windows, Linux, macOS, cloud, ağ, container'lar), Mobile ve endüstriyel sistemler için ICS. SOC işinin neredeyse tamamı Enterprise'dır."
+        },
+        {
+          "title": "Ortak dil",
+          "desc": "Bir EDR detection'ı, bir tehdit raporu ve bir SIEM kuralı aynı technique ID'sine işaret edebilir; böylece ilişkilendirilebilirler."
+        },
+        {
+          "title": "Kapsama haritalama",
+          "desc": "Boşlukları görmek için kurallarının hangi technique'leri tespit ettiğini işaretle. ATT&CK Navigator matrisi renklendirmek için ücretsiz araçtır."
+        },
+        {
+          "title": "Threat-informed defense",
+          "desc": "Sektörünü hedefleyen grupların hangi technique'leri kullandığına bak, sonra önce onları tespit edip etmediğini kontrol et."
+        },
+        {
+          "title": "Kontrol listesi değil",
+          "desc": "Her technique'i tespit etmek ne mümkündür ne de hedeftir; bazıları normal admin davranışıdır. Tehdit ve etkiye göre önceliklendir."
+        }
+      ]
+    },
+    {
+      "title": "Tactic ve Technique",
+      "sub": "Neden ve nasıl",
+      "desc": "Tactic saldırganın o adımdaki hedefidir, yani neden. Technique ona ulaşmak için kullanılan yöntemdir, yani nasıl. Tek bir technique birkaç tactic'e hizmet edebilir.",
+      "children": [
+        {
+          "title": "Tactic",
+          "desc": "Persistence (TA0003) gibi bir sütun: 'reboot'tan sağ çıkmak istiyorum.' Enterprise'da 14 tactic vardır."
+        },
+        {
+          "title": "Technique",
+          "desc": "Scheduled Task/Job (T1053) gibi bir hücre: persistence sağlamanın bir yolu."
+        },
+        {
+          "title": "Sub-technique",
+          "desc": "Noktayla yazılan daha belirli bir varyant: Windows'ta T1053.005 Scheduled Task; Command and Scripting Interpreter altında T1059.001 PowerShell."
+        },
+        {
+          "title": "Procedure",
+          "desc": "Belirli bir grubun ya da aracın kullandığı tam uygulama, yani somut komut satırı. Her technique sayfasında örnek olarak gösterilir."
+        },
+        {
+          "title": "Tek technique, çok tactic",
+          "desc": "Valid Accounts (T1078) Initial Access, Persistence, Privilege Escalation ve Defense Evasion altında görünür, çünkü çalınmış kimlik bilgileri bu dört hedefin hepsine hizmet eder."
+        },
+        {
+          "title": "ID önekleri",
+          "desc": "TA tactic, T technique, M mitigation, G group, S software, DS data source, C campaign."
+        }
+      ]
+    },
+    {
+      "title": "Tactic'ler 1–7",
+      "sub": "İçeri girmek ve yerleşmek",
+      "desc": "Enterprise matrisinin ilk yarısı, bir saldırının genellikle ilerlediği sırayla. Gerçek saldırılar adımları atlar ve tekrarlar.",
+      "children": [
+        {
+          "title": "Reconnaissance",
+          "desc": "TA0043: hedef hakkında bilgi topla: çalışanlar, açıkta servisler, teknolojiler."
+        },
+        {
+          "title": "Resource Development",
+          "desc": "TA0042: domain satın al, sunucu kirala, malware yap ya da edin, hesap çal."
+        },
+        {
+          "title": "Initial Access",
+          "desc": "TA0001: ilk tutunma: phishing, internete açık bir uygulamayı istismar etmek, geçerli kimlik bilgileri."
+        },
+        {
+          "title": "Execution",
+          "desc": "TA0002: saldırgan kodunu çalıştır: PowerShell, script'ler, bir kullanıcının dosya açması."
+        },
+        {
+          "title": "Persistence",
+          "desc": "TA0003: reboot'lardan ve parola değişikliklerinden sağ çık: scheduled task'lar, Run anahtarları, yeni servisler ya da hesaplar."
+        },
+        {
+          "title": "Privilege Escalation",
+          "desc": "TA0004: daha yüksek haklar elde et: yerel exploit'ler, yanlış yapılandırmalar, UAC bypass."
+        },
+        {
+          "title": "Defense Evasion",
+          "desc": "TA0005: tespitten kaç: güvenlik araçlarını kapat, güvenilir process'lere enjekte et, logları temizle."
+        }
+      ]
+    },
+    {
+      "title": "Tactic'ler 8–14",
+      "sub": "Yayılmak ve harekete geçmek",
+      "desc": "İkinci yarı: ağda genişlemek ve hedefe ulaşmak.",
+      "children": [
+        {
+          "title": "Credential Access",
+          "desc": "TA0006: parolaları ve hash'leri çal: LSASS dumping, keylogging, brute force."
+        },
+        {
+          "title": "Discovery",
+          "desc": "TA0007: ortamı öğren: kullanıcıları, domain admin'leri, share'leri, diğer host'ları listele."
+        },
+        {
+          "title": "Lateral Movement",
+          "desc": "TA0008: diğer sistemlere geç: RDP, çalınmış hash'lerle SMB, uzak servisler."
+        },
+        {
+          "title": "Collection",
+          "desc": "TA0009: ilgilenilen veriyi topla: dosyalar, e-posta, ekran görüntüleri, pano."
+        },
+        {
+          "title": "Command and Control",
+          "desc": "TA0011: saldırgan altyapısıyla konuş: HTTPS beacon'ları, DNS tunneling."
+        },
+        {
+          "title": "Exfiltration",
+          "desc": "TA0010: veriyi dışarı çıkar: C2 kanalı üzerinden, cloud depolamaya."
+        },
+        {
+          "title": "Impact",
+          "desc": "TA0040: son hasar: fidye için şifreleme, veri imhası, servis kesintisi."
+        }
+      ]
+    },
+    {
+      "title": "Bağlı Nesneler",
+      "sub": "Her technique'in çevresi",
+      "desc": "Her technique sayfası başka nesne türlerine bağlanır. Bu bağlantıları izlemek savunucunun bir technique hakkındaki sorularını yanıtlar.",
+      "children": [
+        {
+          "title": "Detection",
+          "desc": "Technique'i telemetry'de nasıl fark edeceğin: neyi izleyeceğin ve hangi davranışın şüpheli olduğu. Yeni ATT&CK sürümleri bunu detection strategy'ler ve analytic'ler olarak düzenler."
+        },
+        {
+          "title": "Mitigation",
+          "desc": "Technique'i önleyen ya da etkisini azaltan kontroller, M ID'leriyle: M1032 Multi-factor Authentication, M1026 Privileged Account Management, M1038 Execution Prevention."
+        },
+        {
+          "title": "Data Sources",
+          "desc": "Technique'i görebilmek için hangi loglara ihtiyacın olduğu, data component'lere bölünmüş: Process (process creation), Command (command execution), Network Traffic (flow). Data source yoksa detection da yok."
+        },
+        {
+          "title": "Software / Malware",
+          "desc": "S ID'li adlandırılmış araçlar ve malware. 'Malware' saldırganın yaptığıdır (Emotet); 'tool' kötüye kullanılan meşru yazılımdır (Mimikatz S0002, PsExec, Cobalt Strike S0154)."
+        },
+        {
+          "title": "Groups",
+          "desc": "G ID'li izlenen tehdit aktörleri; her biri kullandığı bilinen technique'leri ve yazılımları listeler."
+        },
+        {
+          "title": "Campaigns",
+          "desc": "Ortak hedefleri olan, bir dönem boyunca süren saldırı kümesi, C ID'leriyle; örneğin SolarWinds compromise."
+        }
+      ]
+    },
+    {
+      "title": "APT",
+      "sub": "Advanced persistent threat",
+      "desc": "Belirli kurumları hedefleyen ve uzun süre içeride kalan, kaynağı bol, genellikle bir devletle bağlantılı grup. Sözcük malware'i değil saldırganı tanımlar.",
+      "children": [
+        {
+          "title": "Advanced",
+          "desc": "Gerektiğinde özel araçlar ve zero-day'ler; ama birçok APT işe yarıyorsa phishing ve açık araçları rahatça kullanır."
+        },
+        {
+          "title": "Persistent",
+          "desc": "Hızlı kazanç yerine uzun vadeli bir hedef; içeride kalma süresi aylar olabilir ve çıkarıldıktan sonra geri dönerler."
+        },
+        {
+          "title": "Motivasyon",
+          "desc": "Casusluk, sabotaj ya da bazı devletler için gelir. Finansal güdülü suç grupları da çoğu zaman aynı şekilde izlenir (FIN grupları)."
+        },
+        {
+          "title": "İsimler vendor'a göre değişir",
+          "desc": "Aynı grubun birçok adı vardır: APT29, Cozy Bear (CrowdStrike) ve Midnight Blizzard'dır (Microsoft). ATT&CK takma adları her grup sayfasında listeler."
+        },
+        {
+          "title": "SOC neden önemser",
+          "desc": "Sektörünü ve bölgeni hangi grupların hedeflediğini bilmek, hangi technique'leri önceliklendireceğini ve hangi IOC'leri avlayacağını söyler."
+        }
+      ]
+    },
+    {
+      "title": "APT Örnekleri",
+      "sub": "Gruplar ve saldırılar",
+      "desc": "İyi belgelenmiş gruplar ve her birinin bilinen bir operasyonu. Atıf devletlerden ve vendor'lardan gelir; nadiren kesindir.",
+      "children": [
+        {
+          "title": "APT28 · G0007",
+          "desc": "Fancy Bear, Rusya'nın GRU'suna atfedilir. ABD Demokratik Ulusal Komitesi ihlali (2016), Alman Federal Meclisi (2015)."
+        },
+        {
+          "title": "APT29 · G0016",
+          "desc": "Cozy Bear / Midnight Blizzard, Rusya'nın SVR'sine atfedilir. Zehirlenmiş bir yazılım güncellemesinin yaklaşık 18.000 müşteriye ulaştığı SolarWinds tedarik zinciri saldırısı (2020)."
+        },
+        {
+          "title": "Lazarus Group · G0032",
+          "desc": "Kuzey Kore'ye atfedilir, finansal güdülü. Sony Pictures (2014), 81 milyon dolarlık Bangladeş Bankası SWIFT hırsızlığı (2016), WannaCry (2017) ve yaklaşık 1,5 milyar dolarlık Bybit kripto hırsızlığı (2025)."
+        },
+        {
+          "title": "Sandworm · G0034",
+          "desc": "Rusya'nın GRU'suna atfedilir. Ukrayna elektrik şebekesi kesintileri (2015, 2016) ve ransomware kılığına girmiş yıkıcı malware NotPetya (2017)."
+        },
+        {
+          "title": "APT41 · G0096",
+          "desc": "Çin'e atfedilir. Devlet casusluğu ile kişisel finansal suçun alışılmadık karışımı; tedarik zinciri saldırıları ve oyun sektörü sızmaları dahil."
+        },
+        {
+          "title": "Carbanak · G0008",
+          "desc": "2013 civarından itibaren bankaların iç ağlarını ele geçirip parayı ATM'ler ve transferler üzerinden taşıyan finansal güdülü grup. Her banka SOC'u için önemli."
+        }
+      ]
+    }
+  ],
+  "name": "MITRE ATT&CK"
+}

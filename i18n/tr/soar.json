@@ -1,0 +1,285 @@
+{
+  "title": "SOAR ve Playbook'lar",
+  "subtitle": "Tekrar eden SOC işini playbook'lara çevirmek: sıkıcı kısımları otomatikleştir, kararlarda insanı tut. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. playbook, onay, MTTR…",
+  "rootLabel": "SOAR",
+  "rootTitle": "Tekrar edeni otomatikleştir",
+  "rootDesc": "SOAR (security orchestration, automation and response) SOC'un araçlarını birbirine bağlar ve playbook'ları çalıştırır: alarmları zenginleştiren, vaka açan, onay isteyen ve müdahale eylemleri yapan adım adım iş akışları. İyi yapılırsa triage süresini ve analist yorgunluğunu azaltır; kötü yapılırsa hataları makine hızında otomatikleştirir.",
+  "modules": [
+    {
+      "title": "SOAR Temelleri",
+      "sub": "nedir",
+      "desc": "SOAR'ın üç parçası ve SOC'ların neden onu benimsediği.",
+      "children": [
+        {
+          "title": "Orkestrasyon",
+          "desc": "Farklı araçları (SIEM, EDR, e-posta, firewall, ticket sistemi) API'ler üzerinden birlikte çalışacak şekilde bağlamak."
+        },
+        {
+          "title": "Otomasyon",
+          "desc": "Adımları insansız çalıştırmak: bir IP sorgulamak, bir e-postayı çekmek, etiket eklemek, bildirim göndermek."
+        },
+        {
+          "title": "Müdahale",
+          "desc": "Tehditlere karşı eylem almak: host izole etmek, domain engellemek, hesap devre dışı bırakmak, şifre sıfırlamak."
+        },
+        {
+          "title": "SOC'lar neden ihtiyaç duyar",
+          "desc": "Alarm hacmi ekiplerden hızlı büyür. Otomasyon tekrar eden işi kaldırır; analistler zamanlarını muhakemeye ayırır."
+        },
+        {
+          "title": "SOAR vs SIEM",
+          "desc": "SIEM veriyi toplayıp ilişkilendirerek alarm üretir; SOAR bu alarmları alır ve çalışır. Birçok platform artık ikisini birleştiriyor."
+        }
+      ]
+    },
+    {
+      "title": "Playbook Tasarımı",
+      "sub": "iş akışı",
+      "desc": "Playbook, bir alarm veya olay türüne karşı belgelenmiş, tekrarlanabilir bir müdahaledir.",
+      "children": [
+        {
+          "title": "Runbook vs playbook",
+          "desc": "Runbook genelde insan için bir kontrol listesidir; playbook ise SOAR motorunun çalıştırdığı otomatik veya yarı otomatik sürümüdür."
+        },
+        {
+          "title": "Girdiler ve çıktılar",
+          "desc": "Playbook'un ne aldığını (alarm alanları, göstergeler) ve ne üretmesi gerektiğini (karar, vaka, eylemler) tanımla."
+        },
+        {
+          "title": "Dallanmalar",
+          "desc": "Sonuçlara göre kararlar: hash bilinen zararlıysa kontrol altına al; bilinmiyorsa sandbox'a gönder; temizse kapat."
+        },
+        {
+          "title": "Hata yönetimi",
+          "desc": "API'ler çöker, rate limit'lere takılınır. Her adımın bir timeout'u, yeniden denemeleri ve 'analiste ata' gibi bir yedeği olmalı."
+        },
+        {
+          "title": "Küçük başla",
+          "desc": "Önce zenginleştirmeyi, sonra bildirimleri otomatikleştir; müdahale eylemlerine ancak mantığa güvenildiğinde geç."
+        }
+      ]
+    },
+    {
+      "title": "Tetikleyiciler ve Girdiler",
+      "sub": "ne başlatır",
+      "desc": "Playbook'lar olaylardan, zamanlamalardan veya insanlardan başlar.",
+      "children": [
+        {
+          "title": "SIEM alarmları",
+          "desc": "En yaygın tetikleyici: bir korelasyon kuralı tetiklenir ve alarmı alanlarıyla SOAR platformuna gönderir."
+        },
+        {
+          "title": "Webhook'lar",
+          "desc": "Araçlar olayları HTTP üzerinden iter; örn. bir EDR tespiti veya kullanıcının bildirdiği bir phishing e-postası."
+        },
+        {
+          "title": "Posta kutusu yoklama",
+          "desc": "Paylaşımlı bir phishing bildirim posta kutusunu okuyup her yeni mesaj için bir playbook başlatmak."
+        },
+        {
+          "title": "Zamanlamalar",
+          "desc": "Zamanlı işler: günlük IOC taramaları, haftalık hesap gözden geçirmeleri, eski engellemeleri süresi dolunca kaldırma."
+        },
+        {
+          "title": "Elle çalıştırma",
+          "desc": "Analist bir vakadan playbook başlatır; örn. 'bu host'tan triage paketi topla'."
+        }
+      ]
+    },
+    {
+      "title": "Zenginleştirme",
+      "sub": "en güvenli kazanç",
+      "desc": "Otomatik bağlam toplama en yaygın ve en düşük riskli otomasyondur.",
+      "children": [
+        {
+          "title": "Gösterge sorguları",
+          "desc": "Alarmdaki her IP, domain, URL ve hash için VirusTotal, AbuseIPDB, iç TIP ve allow-list'leri sorgula."
+        },
+        {
+          "title": "Varlık bağlamı",
+          "desc": "Host'u CMDB'de ara: sahibi, departmanı, kritikliği, işletim sistemi, internete açık olup olmadığı."
+        },
+        {
+          "title": "Kullanıcı bağlamı",
+          "desc": "Dizin verisi: rol, yönetici, VIP veya ayrıcalıklı statü, son şifre değişiklikleri, MFA durumu."
+        },
+        {
+          "title": "İlişkili alarmlar",
+          "desc": "Son günlerde aynı host, kullanıcı veya gösterge için başka alarm var mı diye SIEM'de ara."
+        },
+        {
+          "title": "Puanlama",
+          "desc": "Sonuçları analistin hızlı karar vermesine yardım eden bir risk puanına veya önerilen karara birleştir."
+        }
+      ]
+    },
+    {
+      "title": "Vaka Yönetimi",
+      "sub": "işi takip etmek",
+      "desc": "Her incelemenin kanıtların, kararların ve eylemlerin kaydına ihtiyacı vardır.",
+      "children": [
+        {
+          "title": "Vakalar ve görevler",
+          "desc": "Bir vaka tek bir olay için alarmları, observable'ları, görevleri ve notları bir sahip ve durumla gruplar."
+        },
+        {
+          "title": "Observable'lar",
+          "desc": "Bir vakaya eklenen, zenginleştirilebilen ve vakalar arasında yeniden kullanılabilen göstergeler (IP, hash, kullanıcı)."
+        },
+        {
+          "title": "SLA sayaçları",
+          "desc": "Severity başına onaylama ve çözme süresini takip et; süre dolunca eskale et."
+        },
+        {
+          "title": "Denetim izi",
+          "desc": "Her otomatik ve manuel eylem zaman ve yapan kişiyle loglanır; bu düzenleyiciler ve olay sonrası inceleme için önemlidir."
+        },
+        {
+          "title": "Ticket entegrasyonu",
+          "desc": "ServiceNow, Jira veya bankanın ITSM'iyle senkronize et; IT ekipleri laptop yeniden kurma gibi görevleri alsın."
+        }
+      ]
+    },
+    {
+      "title": "Entegrasyonlar",
+      "sub": "connector'lar",
+      "desc": "SOAR ancak konuşabildiği araçlar kadar faydalıdır.",
+      "children": [
+        {
+          "title": "API'ler ve uygulamalar",
+          "desc": "Her araç, API'sini saran bir uygulama veya connector ile bağlanır: SIEM, EDR, e-posta, firewall, IAM, TIP."
+        },
+        {
+          "title": "Servis hesapları",
+          "desc": "Entegrasyonlar API anahtarları veya servis hesapları kullanır. Onlara en az yetkiyi ver, sırları bir vault'ta sakla ve döndür."
+        },
+        {
+          "title": "EDR eylemleri",
+          "desc": "Host izole etmek, süreç sonlandırmak, dosya toplamak veya script çalıştırmak; örn. CrowdStrike Falcon API'si üzerinden."
+        },
+        {
+          "title": "E-posta eylemleri",
+          "desc": "Bir phishing e-postasını tüm posta kutularında arayıp çekmek, göndereni engellemek veya bildireni bilgilendirmek."
+        },
+        {
+          "title": "Kimlik eylemleri",
+          "desc": "Hesabı devre dışı bırakmak, oturumları iptal etmek, şifre sıfırlamayı veya MFA'yı yeniden kaydetmeyi zorlamak."
+        }
+      ]
+    },
+    {
+      "title": "Yaygın Playbook'lar",
+      "sub": "SOC'lar neyi otomatikleştirir",
+      "desc": "Çoğu ekibin ilk kurduğu playbook'lar.",
+      "children": [
+        {
+          "title": "Phishing triage",
+          "desc": "Bildirilen e-postayı ayrıştır, URL ve ekleri çıkar, itibarı kontrol et, dosyaları sandbox'ta çalıştır, diğer alıcıları ara ve çek ya da kapat."
+        },
+        {
+          "title": "Malware alarmı",
+          "desc": "Hash'i zenginleştir, EDR'da süreç ağacını kontrol et, güven yüksekse host'u izole et ve bir vaka aç."
+        },
+        {
+          "title": "Şüpheli giriş",
+          "desc": "Impossible travel, yeni cihaz ve VPN verisini kontrol et; kullanıcıdan onay iste; reddederse oturumları iptal et."
+        },
+        {
+          "title": "IOC engelleme",
+          "desc": "Bir rapordan doğrulanmış göstergeleri al ve son kullanma tarihiyle firewall, proxy, EDR ve e-posta filtrelerine gönder."
+        },
+        {
+          "title": "Zafiyet alarmları",
+          "desc": "Yeni kritik bir CVE'yi varlık envanteriyle eşleştir ve etkilenen sistemlerin sahiplerine ticket aç."
+        }
+      ]
+    },
+    {
+      "title": "Döngüde İnsan",
+      "sub": "kontrolü elde tut",
+      "desc": "Özellikle bir bankada her adım kendi kendine çalışmamalı.",
+      "children": [
+        {
+          "title": "Onay adımları",
+          "desc": "Playbook durur ve bir sunucuyu izole etmek veya bir yöneticinin hesabını kapatmak gibi eylemler için analist ya da yöneticiden onay ister."
+        },
+        {
+          "title": "Etki alanı",
+          "desc": "Bir eylemin neyi bozabileceğini değerlendir. Bir CDN IP'sini engellemek veya bir ödeme sunucusunu izole etmek işi durdurabilir."
+        },
+        {
+          "title": "Allow-list'ler",
+          "desc": "Kritik varlıkları, VIP hesapları ve güvenilir domainleri otomatik eylemlerden koru."
+        },
+        {
+          "title": "Geri alınabilirlik",
+          "desc": "Kolay geri alınabilen eylemleri tercih et ve her birinin nasıl geri alınacağını kaydet."
+        },
+        {
+          "title": "Değişiklik yönetimi",
+          "desc": "Playbook'lara kod gibi davran: gözden geçir, lab'da test et, sürümle ve değişiklikleri belgele."
+        }
+      ]
+    },
+    {
+      "title": "Metrikler",
+      "sub": "değeri kanıtlamak",
+      "desc": "Otomasyonun gerçekten işe yarayıp yaramadığını ölç.",
+      "children": [
+        {
+          "title": "MTTD ve MTTR",
+          "desc": "Ortalama tespit süresi ve ortalama müdahale süresi. Otomasyon ikisini de düşürmeli."
+        },
+        {
+          "title": "Kazanılan zaman",
+          "desc": "Çalıştırma başına kazanılan dakika çarpı aylık çalıştırma sayısı, yönetime değeri göstermenin basit bir yoludur."
+        },
+        {
+          "title": "Otomatik kapanma oranı",
+          "desc": "Otomasyonun kapattığı alarmların oranı. Gerçek pozitiflerin yanlışlıkla kapanmaması için kalite kontrolleriyle izle."
+        },
+        {
+          "title": "Hata oranı",
+          "desc": "Playbook'ların ne sıklıkla başarısız olduğu veya insana döndüğü; yüksek oranlar bozuk entegrasyonlara işaret eder."
+        },
+        {
+          "title": "Analist geri bildirimi",
+          "desc": "Analistlere hangi adımların hâlâ zaman kaybettirdiğini sor; sırada neyi otomatikleştireceklerini onlar bilir."
+        }
+      ]
+    },
+    {
+      "title": "Araçlar",
+      "sub": "platformlar",
+      "desc": "Ticari ve açık kaynak seçenekler.",
+      "children": [
+        {
+          "title": "Cortex XSOAR",
+          "desc": "Palo Alto Networks'ün geniş bir entegrasyon ve playbook marketplace'ine sahip SOAR platformu."
+        },
+        {
+          "title": "Splunk SOAR",
+          "desc": "Eski adı Phantom; Splunk SIEM ile sıkı bağlı, playbook'lar görsel olarak veya Python ile kurulur."
+        },
+        {
+          "title": "Falcon Fusion",
+          "desc": "CrowdStrike'ın Falcon platformuna gömülü, tespit ve olaylarla tetiklenen iş akışı otomasyonu."
+        },
+        {
+          "title": "Shuffle",
+          "desc": "Görsel iş akışı editörlü açık kaynak SOAR; öğrenmek ve ev lab'ları için iyi."
+        },
+        {
+          "title": "TheHive ve Cortex",
+          "desc": "Zenginleştirme ve eylemler için Cortex analyzer ve responder'larıyla açık kaynak vaka yönetimi (TheHive)."
+        },
+        {
+          "title": "Microsoft Sentinel",
+          "desc": "Azure'da SOAR tarzı müdahale için Logic Apps playbook'ları ve otomasyon kuralları kullanır."
+        }
+      ]
+    }
+  ],
+  "name": "SOAR & Playbook'lar"
+}

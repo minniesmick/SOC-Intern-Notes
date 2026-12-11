@@ -1,0 +1,271 @@
+{
+  "title": "Windows Logları & Sysmon",
+  "subtitle": "Bir SOC analistinin ezbere bilmesi gereken event ID'leri, her birinin sana ne söylediği ve Sysmon'un üstüne ne kattığı. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. 4624, logon type 10, Sysmon 1…",
+  "rootLabel": "Windows Logları",
+  "rootTitle": "Windows neyi kayda geçer",
+  "rootDesc": "Windows güvenlikle ilgili aktiviteyi event log'lara yazar: logon'lar, process başlatmalar, hesap değişiklikleri, servis kurulumları. Varsayılan ayarlarda birçok faydalı event kapalıdır, bu yüzden boşlukları doldurmak için audit policy ve Sysmon açılır. Kritik event ID'lerini bilmek, bir saldırıyı SIEM'deki loglardan doğrudan okumanı sağlar.",
+  "modules": [
+    {
+      "title": "Log Temelleri",
+      "sub": "event'ler nerede durur",
+      "desc": "Event log'lar C:\\Windows\\System32\\winevt\\Logs altında .evtx dosyaları olarak tutulur ve Event Viewer veya PowerShell ile görüntülenir.",
+      "children": [
+        {
+          "desc": "SOC işinin ana logu: logon'lar, yetki kullanımı, hesap ve politika değişiklikleri. Yalnızca sistem yazar ve okumak admin hakkı ister."
+        },
+        {
+          "desc": "System: servisler, sürücüler, kapanmalar (örn. 7045 servis kuruldu). Application: uygulama hataları ve mesajları, bazen antivirüs event'leri."
+        },
+        {
+          "desc": "Microsoft-Windows-PowerShell/Operational, Sysmon/Operational, TaskScheduler/Operational, Windows Defender/Operational gibi özellik bazlı loglar."
+        },
+        {
+          "desc": "Advanced Audit Policy (GPO veya auditpol.exe ile) hangi Security event'lerinin üretileceğine karar verir. 4688 gibi birçok önemlisi varsayılan olarak kapalı."
+        },
+        {
+          "desc": "Logları sorgulamanın PowerShell yolu, örn. Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}. Tek host'ta pratik; ölçekte SIEM kullan."
+        }
+      ]
+    },
+    {
+      "title": "Logon Event'leri",
+      "sub": "kim girdi",
+      "desc": "Her SOC'ta en çok aranan event'ler. Kimin, nereden ve nasıl kimlik doğruladığını gösterir.",
+      "children": [
+        {
+          "title": "4624 Başarılı logon",
+          "desc": "Okunacak alanlar: TargetUserName, LogonType, IpAddress, WorkstationName, LogonId ve AuthenticationPackageName (NTLM veya Kerberos)."
+        },
+        {
+          "title": "4625 Başarısız logon",
+          "desc": "Status ve SubStatus kodları nedenini açıklar: 0xC000006A yanlış parola, 0xC0000064 böyle bir kullanıcı yok, 0xC0000234 hesap kilitli. Çok sayıda 4625 = brute force veya spraying."
+        },
+        {
+          "desc": "Bir session'ın ne kadar sürdüğünü bilmek için LogonId'yi 4624 ile eşleştir."
+        },
+        {
+          "title": "4648 Açık credential",
+          "desc": "Bir process mevcut kullanıcıdan farklı credential'larla oturum açtı, örn. runas veya kullanıcı adı ve parola geçiren araçlar. Lateral movement'ta yaygın."
+        },
+        {
+          "title": "4672 Özel yetkiler",
+          "desc": "Hesabın admin seviyesi yetkileri varsa 4624'ün hemen ardından yazılır. Admin logon'larını yakalamanın hızlı yolu."
+        },
+        {
+          "title": "4740 Hesap kilitlendi",
+          "desc": "Domain controller'da yazılır. Birçok kullanıcıda ani kilitlenme dalgası, fazla ileri gitmiş bir password spraying'e işaret eder."
+        }
+      ]
+    },
+    {
+      "title": "Logon Türleri",
+      "sub": "nasıl girdiler",
+      "desc": "4624/4625'teki LogonType alanı yöntemi söyler; bu çoğu zaman kullanıcı adından daha önemlidir.",
+      "children": [
+        {
+          "desc": "Biri fiziksel konsolda (veya VNC gibi bazı uzak araçlarla) credential girdi."
+        },
+        {
+          "desc": "Ağ üzerinden erişim: SMB paylaşımları, birçok uzak yönetim aracı. En yaygın tür ve PsExec tarzı lateral movement'ın kullandığı tür."
+        },
+        {
+          "desc": "4 = Batch (scheduled task'lar), 5 = Service (bir hesap altında başlayan servis)."
+        },
+        {
+          "desc": "Kullanıcı kilitli bir iş istasyonunun kilidini açtı."
+        },
+        {
+          "desc": "runas /netonly veya benzeri: yerel kimlik aynı kalır, ağ erişimi başka credential'larla yapılır. Pass-the-hash araçlarında da görülür."
+        },
+        {
+          "desc": "RDP logon'u. Alışılmadık kaynaklardan veya kullanıcıların hiç RDP yapmadığı sunuculara Type 10 klasik bir av konusudur."
+        },
+        {
+          "desc": "CachedInteractive: DC'ye ulaşılamadığında önbellekteki domain credential'larıyla logon; ağ dışındaki laptoplarda tipik."
+        }
+      ]
+    },
+    {
+      "title": "Kerberos & NTLM",
+      "sub": "domain controller logları",
+      "desc": "Domain controller'larda yazılan kimlik doğrulama event'leri. Birkaç AD saldırısını ortaya çıkarır.",
+      "children": [
+        {
+          "title": "4768 TGT istendi",
+          "desc": "Bir kullanıcı DC'den Ticket Granting Ticket istedi (Kerberos logon'unun başlangıcı). Burada pre-auth type 0, AS-REP roasting'e işaret eder."
+        },
+        {
+          "title": "4769 Servis ticket'ı",
+          "desc": "Bir servis ticket'ı istendi. Kısa sürede farklı servisler için encryption type 0x17 (RC4) olan çok sayıda 4769, Kerberoasting'e işaret eder."
+        },
+        {
+          "title": "4771 Pre-auth başarısız",
+          "desc": "Başarısız logon'un Kerberos versiyonu, genelde yanlış parola. Kerberos'a karşı spraying'i fark etmek için faydalı."
+        },
+        {
+          "title": "4776 NTLM doğrulama",
+          "desc": "DC, NTLM credential'larını doğruladı. Hata kodları 4625'tekiler gibi çalışır. Kerberos beklenen yerde NTLM bakmaya değer."
+        },
+        {
+          "title": "Ticket şifreleme türleri",
+          "desc": "0x12 / 0x11 = AES, 0x17 = RC4. Modern ortamlar AES kullanır; özellikle kullanıcı iş istasyonlarından gelen RC4 istekleri göze batar."
+        }
+      ]
+    },
+    {
+      "title": "Process & Persistence",
+      "sub": "ne çalıştı",
+      "desc": "Programların başladığını ve sonra tekrar çalışmak üzere kurulan şeyleri gösteren event'ler.",
+      "children": [
+        {
+          "title": "4688 Process oluşturuldu",
+          "desc": "Parent process adıyla yeni process. GPO ile 'Include command line in process creation events'i aç, yoksa sadece exe adını alırsın."
+        },
+        {
+          "title": "7045 Servis kuruldu",
+          "desc": "System logu: yeni bir servis oluşturuldu. PsExec ve birçok saldırı aracı servis kurar, bu yüzden rastgele isimler veya Temp'teki yollar kırmızı bayraktır."
+        },
+        {
+          "title": "4697 Servis kuruldu",
+          "desc": "'Audit Security System Extension' açıkken servis kurulumunun Security log versiyonu."
+        },
+        {
+          "title": "4698 Scheduled task",
+          "desc": "Bir scheduled task oluşturuldu; event komutu içeren XML'ini taşır. 4702 = task güncellendi. Yaygın persistence (T1053.005)."
+        },
+        {
+          "title": "4657 Registry değeri değişti",
+          "desc": "Sadece auditing (SACL) ayarlı key'ler için. Run ve RunOnce key'leri olağan persistence hedefleri; Sysmon 13 bunu daha kolay kapsar."
+        }
+      ]
+    },
+    {
+      "title": "Hesap Değişiklikleri",
+      "sub": "kimlikle oynama",
+      "desc": "Saldırganlar hesap oluşturur ve kendilerini yetkili gruplara ekler. Bu event'ler bunu yakalar.",
+      "children": [
+        {
+          "title": "4720 Kullanıcı oluşturuldu",
+          "desc": "Yeni bir hesap. Normal provisioning süreci dışında veya gece oluşturulduysa açıklanması gerekir."
+        },
+        {
+          "desc": "Hesap etkinleştirildi / devre dışı bırakıldı / silindi. Eski, uykudaki bir hesabı yeniden açmak bilinen bir saldırgan hilesi."
+        },
+        {
+          "title": "4724 / 4723 Parola sıfırlama",
+          "desc": "4724: bir admin birinin parolasını sıfırladı. 4723: kullanıcı kendi parolasını değiştirdi. Admin hesaplarının alışılmadık kişilerce sıfırlanması şüphelidir."
+        },
+        {
+          "desc": "Global / local / universal security group'a üye eklendi. Domain Admins, Enterprise Admins veya local Administrators'a eklemeler alert vermeli."
+        },
+        {
+          "desc": "4738: kullanıcı hesabı değişti. 5136: directory objesi değişti (DS auditing gerekir); AD saldırılarında kullanılan yeni SPN veya ACL düzenlemeleri gibi değişiklikleri yakalar."
+        }
+      ]
+    },
+    {
+      "title": "PowerShell Logging",
+      "sub": "saldırganın favorisi",
+      "desc": "PowerShell'i adminler de saldırganlar da kullanır, bu yüzden logları en değerliler arasında.",
+      "children": [
+        {
+          "desc": "Decode edildikten sonra gerçekten çalışan kodu kaydeder. -EncodedCommand payload'ı bile burada okunur halde görünür. Script Block Logging'i GPO ile aç."
+        },
+        {
+          "desc": "Komutlara geçen parametreler dahil pipeline çalışma detaylarını kaydeder."
+        },
+        {
+          "desc": "Windows PowerShell logu: HostApplication ile motor başlangıcı; logging'den kaçmak için version 2'nin başlatıldığını görmek için faydalı."
+        },
+        {
+          "desc": "PowerShell session'larının tüm girdi ve çıktısını diskte veya bir paylaşımda metin dosyalarına yazar. Forensic için harika."
+        },
+        {
+          "title": "Kırmızı bayraklar",
+          "desc": "-enc, -nop, -w hidden, IEX, DownloadString, FromBase64String, Invoke-Mimikatz, AMSI bypass string'leri."
+        }
+      ]
+    },
+    {
+      "title": "Sysmon Temel Event'leri",
+      "sub": "daha zengin telemetri",
+      "desc": "Sysmon (Sysinternals), Microsoft-Windows-Sysmon/Operational'a detaylı event'ler yazan ücretsiz bir sürücü ve servistir.",
+      "children": [
+        {
+          "desc": "Tam komut satırı, hash'ler, parent process ve onun komut satırı, kullanıcı ve integrity level ile process başlangıcı. Av için 4688'den daha iyi."
+        },
+        {
+          "desc": "TCP/UDP bağlantıları, onları yapan process ile birlikte. 'O IP ile hangi program konuştu?' sorusunu yanıtlar."
+        },
+        {
+          "desc": "Bir process'in yüklediği DLL. Gürültülü olduğu için config'ler filtreler ama DLL side-loading'i ve alışılmadık modülleri yakalar."
+        },
+        {
+          "desc": "8: CreateRemoteThread (başka bir process'e kod enjeksiyonu). 10: ProcessAccess, örn. credential dump etmek için lsass.exe'yi açan bir araç."
+        },
+        {
+          "desc": "Dosya oluşturuldu veya üzerine yazıldı. Temp, AppData veya startup klasörlerine bırakılan executable ve script'leri izle."
+        },
+        {
+          "desc": "Registry değeri yazıldı (12 = key oluştur/sil, 14 = yeniden adlandır). Run key'lerini ve diğer persistence konumlarını izlemenin kolay yolu."
+        },
+        {
+          "desc": "Process bazında DNS sorguları. Şüpheli bir domain'i hangi programın çözdüğünü gösterir; ağ logları tek başına bunu söyleyemez."
+        }
+      ]
+    },
+    {
+      "title": "Sysmon Kurulumu",
+      "sub": "config önemli",
+      "desc": "Sysmon yalnızca XML config'inin izin verdiğini loglar, yani değerini config belirler.",
+      "children": [
+        {
+          "title": "Kurulum",
+          "desc": "sysmon64.exe -accepteula -i config.xml kurar; sysmon64.exe -c config.xml config'i günceller. Ölçekte GPO veya yazılım dağıtımıyla yay."
+        },
+        {
+          "title": "Topluluk config'leri",
+          "desc": "SwiftOnSecurity sysmon-config (dengeli bir başlangıç) ve Olaf Hartong'un sysmon-modular'ı (ATT&CK'e eşlenmiş modüller) yaygın temellerdir."
+        },
+        {
+          "desc": "Kurallar Image, CommandLine, ParentImage veya TargetFilename gibi alanlara göre filtreler. Çok geniş = devasa hacim ve SIEM maliyeti; çok dar = kör noktalar."
+        },
+        {
+          "desc": "16: config değişti. 4: Sysmon servis durumu değişti. Sysmon'u kör etmeye çalışan bir saldırgan önce burada görünür."
+        },
+        {
+          "desc": "Falcon gibi EDR'lar benzer veri toplar. Sysmon yine de EDR olmayan yerlerde, lab'larda ve ham event'leri kendi kontrolündeki bir SIEM'e göndermek için önemli."
+        }
+      ]
+    },
+    {
+      "title": "Log Kurcalama",
+      "sub": "izleri örtmek",
+      "desc": "Saldırganlar logları silmeye veya durdurmaya çalışır (ATT&CK T1070.001, T1562.002). Bu eylemlerin bir kısmı da loglanır.",
+      "children": [
+        {
+          "title": "1102 Security logu temizlendi",
+          "desc": "Biri Security logunu temizlediğinde yazılır. Bir sunucuda neredeyse hiç meşru değildir; her zaman alert vermeli."
+        },
+        {
+          "title": "104 Log temizlendi",
+          "desc": "Başka bir log (System, Application…) temizlendiğinde yazılan System log event'i, örn. wevtutil cl ile."
+        },
+        {
+          "title": "4719 Audit policy değişti",
+          "desc": "Biri neyin audit edileceğini değiştirdi. Auditing'i kapatmak sessizce kör olmanın bir yolu."
+        },
+        {
+          "title": "Event Log servisi durdu",
+          "desc": "EventLog servisini durdurmak veya çökertmek (System 7036, 1100 'event logging service has shut down'). Planlı bir kapanma değilse incele."
+        },
+        {
+          "title": "Merkezi toplama",
+          "desc": "Asıl koruma: logları neredeyse gerçek zamanlı SIEM'e gönder, böylece yerel silme kanıtı yok etmez."
+        }
+      ]
+    }
+  ],
+  "name": "Windows Logları & Sysmon"
+}

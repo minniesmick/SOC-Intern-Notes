@@ -1,0 +1,230 @@
+{
+  "title": "Falcon Kavram Haritası",
+  "subtitle": "Ortada Falcon, dışa doğru modüller, sonra özellikler. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. process tree, IOA…",
+  "rootLabel": "Falcon",
+  "rootTitle": "CrowdStrike Falcon",
+  "rootDesc": "Tek, hafif bir agent (sensor) üzerinde çalışan cloud-native bir güvenlik platformu. Analiz ve korelasyon endpoint'te değil, CrowdStrike'ın cloud'unda (Threat Graph) yapılır.",
+  "modules": [
+    {
+      "desc": "Platformun çekirdeği. Endpoint'lerdeki process, dosya, ağ ve registry event'lerini sürekli izler; davranış tabanlı (IOA) tehdit tespiti yapar.",
+      "children": [
+        {
+          "desc": "Alert listesi. Bir severity derecesi (critical/high/medium/low) ve MITRE ATT&CK tactic/technique eşlemesiyle gelir."
+        },
+        {
+          "desc": "Bir detection'ı hangi parent-child process zincirinin tetiklediğini görsel olarak gösterir."
+        },
+        {
+          "desc": "Bir host'ta zaman içinde olan her event'in kronolojik kaydı."
+        },
+        {
+          "desc": "IOA = davranışsal sinyal. IOC = statik iz (hash, IP, dosya adı). Falcon öncelikle IOA'lara dayanır."
+        },
+        {
+          "desc": "Otomatik risk puanlaması: önce hangi alert'e bakılacağı."
+        }
+      ]
+    },
+    {
+      "desc": "Yeni nesil antivirüs. Bilinen ve bilinmeyen malware'i imza yerine machine learning ve davranış kurallarıyla engeller.",
+      "children": [
+        {
+          "title": "ML tabanlı statik analiz",
+          "desc": "Bir dosyanın zararlı olup olmadığını daha çalışmadan bir ML modeliyle tahmin eder."
+        },
+        {
+          "title": "Davranışsal engelleme",
+          "desc": "Çalışan bir process zararlı bir davranış deseni gösterdiği anda durdurulur."
+        },
+        {
+          "title": "Karantina",
+          "desc": "Şüpheli veya zararlı dosya sistemi etkilemeden izole edilip temizlenir."
+        }
+      ]
+    },
+    {
+      "desc": "CrowdStrike'ın insan analistlerle çalışan, 7/24 proaktif threat hunting servisi; otomasyonun kaçırdığı ince sinyalleri yakalar.",
+      "children": [
+        {
+          "title": "Proaktif avlanma",
+          "desc": "Bir alert beklemeden ortamda saklanan tehditleri aktif olarak arar."
+        },
+        {
+          "desc": "Şüpheli bir bulguyu doğrudan senin SOC ekibine raporlar."
+        }
+      ]
+    },
+    {
+      "desc": "İzleme ve müdahaleyi SLA garantileriyle CrowdStrike senin adına yürütür.",
+      "children": [
+        {
+          "title": "SLA destekli müdahale",
+          "desc": "Tespitten remediation'a kadar garanti edilmiş bir süre taahhüdü."
+        }
+      ]
+    },
+    {
+      "desc": "Ayrı bir tarama agent'ına gerek kalmadan, aynı Falcon sensor'üyle bir sistemdeki bilinen zafiyetleri (CVE) tespit eder.",
+      "children": [
+        {
+          "title": "İstismar edilebilirliğe göre önceliklendirme",
+          "desc": "Zafiyetleri gerçekte istismar edilme olasılıklarına göre sıralar."
+        }
+      ]
+    },
+    {
+      "desc": "AD ve identity tabanlı saldırıları tespit eder; LDAP trafiği ve credential kullanım desenleri üzerinden anormal kimlik doğrulama davranışını yakalar.",
+      "children": [
+        {
+          "title": "Lateral movement tespiti",
+          "desc": "Çalınmış bir credential'ın farklı makinelerde kullanılması desenini yakalar."
+        },
+        {
+          "title": "AD entegrasyonu",
+          "desc": "Domain Controller'lardaki kimlik doğrulama trafiğini gerçek zamanlı izler."
+        }
+      ]
+    },
+    {
+      "desc": "Tespit edilen bir dosya, hash veya IP'yi CrowdStrike'ın küresel tehdit istihbaratıyla zenginleştirir.",
+      "children": [
+        {
+          "title": "Hash / IOC zenginleştirme",
+          "desc": "Lokal bir detection'ı küresel bağlama oturtur: bu IOC daha önce nerede, kim tarafından görüldü."
+        }
+      ]
+    },
+    {
+      "desc": "Üçüncü parti log kaynaklarını (firewall, Exchange, IronPort vb.) ingest edip korelasyon kurallarıyla analiz eden bir SIEM katmanı.",
+      "children": [
+        {
+          "title": "3. parti veri ekleme",
+          "desc": "Falcon dışındaki sistemlerin logları da buraya aktarılabilir."
+        },
+        {
+          "desc": "Bir detection tetiklendikten sonra otomatik bir aksiyon (playbook) çalıştırır."
+        }
+      ]
+    },
+    {
+      "title": "Falcon'da MITRE",
+      "sub": "Tespit çerçevesi",
+      "desc": "Falcon her detection'ı, saldırının neresinde durduğuna göre MITRE ATT&CK'i omurga alarak etiketler. Kategori adlarını CrowdStrike dokümanlarındaki 'MITRE-Based Falcon Detections Framework' sayfasından doğrula.",
+      "children": [
+        {
+          "title": "Tactic & technique etiketi",
+          "desc": "Her detection bir ATT&CK tactic ve technique gösterir, çoğu zaman ID'siyle birlikte (örneğin OS Credential Dumping ile Credential Access, T1003). Etiket, davranışın neden zararlı sayıldığını açıklar."
+        },
+        {
+          "title": "Objective katmanı",
+          "desc": "CrowdStrike, tactic'lerin üstünde detection'ları saldırganın daha geniş hedefine göre gruplar: erişim kazanmak, erişimi korumak ya da hedefi gerçekleştirmek gibi. Böylece analist saldırının ne kadar ilerlediğini görür."
+        },
+        {
+          "title": "ATT&CK dışı kategoriler",
+          "desc": "Bir davranıştan değil bir yöntemden gelen detection'lar (dosya üzerinde machine learning, bilinen malware, intel ya da özel IOC eşleşmeleri) bir ATT&CK tactic'i yerine CrowdStrike'ın kendi tactic adları altında görünür."
+        },
+        {
+          "title": "Eşleme neden işe yarar",
+          "desc": "Analist aşamayı hemen anlar: Execution bir şeyin çalıştığı demektir; Credential Access ya da Lateral Movement saldırının zaten yayıldığı demektir ve aciliyet artar."
+        },
+        {
+          "title": "Dışarıya bağlantı",
+          "desc": "Technique ID'si detection'ı ATT&CK sayfasına bağlar: aynı hedefe ulaşmanın başka yolları, mitigation'lar ve bunu kullandığı bilinen gruplar."
+        },
+        {
+          "title": "Kapsama",
+          "desc": "Detection'lar eşlendiği için tespit kapsaması ATT&CK matrisinin üzerine konup hangi technique'lerin kapsandığı ve hangilerinin kapsanmadığı görülebilir."
+        }
+      ]
+    },
+    {
+      "title": "Detection Anatomisi",
+      "sub": "Bir detection neler içerir",
+      "desc": "Analistin bir Falcon detection'ında okuduğu alanlar ve her birinin neyi yanıtladığı. Çoğu hem detection özetinde hem de onu tetikleyen process düğümünde görünür.",
+      "children": [
+        {
+          "desc": "Hostname, OS, sensor (agent) ID, son görülen IP, site ya da OU ve host grupları: hangi makine ve ne tür bir makine."
+        },
+        {
+          "title": "Kullanıcı",
+          "desc": "Process'in hangi hesapla çalıştığı ve logon oturumu. Olayda bir kişinin mi, bir service account'un mu yoksa SYSTEM'in mi olduğunu söyler."
+        },
+        {
+          "title": "Process & komut satırı",
+          "desc": "Dosya adı, tam yol ve argümanlarıyla birlikte tam komut satırı. Genellikle en çok şey anlatan alandır: encoded PowerShell ya da bir indirme URL'si niyeti gösterir."
+        },
+        {
+          "title": "Hash'ler",
+          "desc": "Dosyanın SHA-256 ve MD5 değerleri; itibar sorgulamaları için ve aynı dosyanın başka host'larda çalışıp çalışmadığını aramak için kullanılır."
+        },
+        {
+          "title": "Ağ & DNS",
+          "desc": "Process'in kurduğu bağlantılar ve çözdüğü domain'ler: aday C2 sunucuları ve indirme kaynakları."
+        },
+        {
+          "title": "Karar & aksiyon",
+          "desc": "Severity, tactic ve technique, davranışın açıklaması ve Falcon'un zaten ne yaptığı: engelledi, process'i öldürdü, dosyayı karantinaya aldı ya da sadece tespit etti."
+        }
+      ]
+    },
+    {
+      "title": "Process Tree Okumak",
+      "sub": "Parent → child",
+      "desc": "En eski atadan tetikleyen process'in başlattıklarına kadar detection'a götüren process zinciri. Tek bir event'in veremeyeceği bağlamı verir.",
+      "children": [
+        {
+          "desc": "Her process başka bir process tarafından başlatılır. explorer.exe → winword.exe bir kullanıcının belge açmasıdır; winword.exe → powershell.exe bir belgenin kod çalıştırmasıdır."
+        },
+        {
+          "title": "Tetikleyen process",
+          "desc": "Detection mantığıyla eşleşen düğüm vurgulanır. Nasıl başladığını görmek için yukarı, sonra ne yaptığını görmek için aşağı oku."
+        },
+        {
+          "title": "Şüpheli soy ağaçları",
+          "desc": "Office ya da tarayıcının bir shell başlatması, bir service host'un temp klasöründen script çalıştırması, argümansız rundll32, yanlış yolda duran sistem dosyası adlı bir process."
+        },
+        {
+          "title": "Düğüm başına ayrıntı",
+          "desc": "Her düğüm kendi komut satırını, kullanıcısını, hash'lerini, ağ ve dosya etkinliğini taşır; bütün hikâye ağaçtan okunabilir."
+        },
+        {
+          "title": "Kapsam",
+          "desc": "Kardeş ve çocuk düğümler saldırının daha ileri gidip gitmediğini gösterir: bırakılmış bir dosya, scheduled task ya da dışarıya bir bağlantı."
+        }
+      ]
+    },
+    {
+      "title": "Analist İş Akışı",
+      "sub": "Triage sırası",
+      "desc": "Bir detection'ı ilk bakıştan kapatmaya kadar ele almanın makul bir sırası.",
+      "children": [
+        {
+          "title": "1. Özeti oku",
+          "desc": "Severity, tactic ve technique ve Falcon'un zaten aldığı aksiyon. Engellenmiş bir çalıştırma, sadece tespit edilmiş bir credential dump'tan daha az acildir."
+        },
+        {
+          "title": "2. Bağlam",
+          "desc": "Hangi host ve kullanıcı: sunucu mu iş istasyonu mu, admin mi normal kullanıcı mı, kritik varlık mı test makinesi mi."
+        },
+        {
+          "title": "3. Process tree & komut satırı",
+          "desc": "Ne olduğunu yeniden kur ve mantıklı olup olmadığına bak: bir IT script'i mi, bir kurulum mu, yoksa bir saldırı mı."
+        },
+        {
+          "title": "4. Zenginleştir",
+          "desc": "Hash'leri, domain'leri ve IP'leri threat intel ve itibar servislerinde sorgula."
+        },
+        {
+          "title": "5. Kapsam",
+          "desc": "Aynı hash'i, komut satırını ya da domain'i başka host'larda ara. Tek host mu, çok mu?"
+        },
+        {
+          "title": "6. Karar ver ve uygula",
+          "desc": "True positive: kontrol altına al (host'u ağdan izole et, process'i öldür, karantinaya al) ve escalate et. False positive: net bir gerekçeyle kapat ve tekrar etmemesi için tuning öner."
+        }
+      ]
+    }
+  ],
+  "name": "CrowdStrike Falcon"
+}

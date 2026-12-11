@@ -1,0 +1,323 @@
+{
+  "id": "phishing",
+  "slug": "phishing",
+  "emoji": "🎣",
+  "accent": "#f778ba",
+  "accentDim": "#4a1c35",
+  "rootFill": "#1d1118",
+  "openFill": "#1b1318",
+  "h1": "🎣 phishing --analyze",
+  "title": "Phishing & Email Analysis",
+  "meta": "An interactive bubble concept map of phishing and email analysis for SOC analysts. Tap modules such as phishing types, email headers, SPF, DKIM, DMARC, URL and attachment analysis, sandboxes, response and user reporting to expand concepts and read short explanations. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "How a reported email is analysed in a SOC: headers, authentication, links, attachments, and what to do once it is confirmed. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. DMARC, Received, macro…",
+  "rootLabel": "Phishing",
+  "rootTitle": "The most common way in",
+  "rootDesc": "Phishing remains one of the top initial access methods (ATT&CK T1566). In a bank SOC, user-reported emails arrive every day. The analyst checks who really sent the email, whether its links and files are malicious, who else received it and who clicked, then removes it and blocks the infrastructure.",
+  "modules": [
+    {
+      "id": "types",
+      "tag": "M1",
+      "title": "Phishing Types",
+      "sub": "what arrives",
+      "desc": "Different forms, same goal: get credentials, money or code execution.",
+      "children": [
+        {
+          "title": "Credential phishing",
+          "desc": "Link to a fake login page (Microsoft 365, bank, VPN) that collects username and password. The most common type."
+        },
+        {
+          "title": "Malware delivery",
+          "desc": "Attachment or link that delivers malware: Office documents, archives, ISO/IMG, LNK or HTML files."
+        },
+        {
+          "title": "Spear phishing & whaling",
+          "desc": "Targeted at one person or a small group with researched details; whaling targets executives."
+        },
+        {
+          "title": "BEC",
+          "desc": "Business Email Compromise: impersonating a CEO, supplier or colleague to request a payment or a bank detail change. Often no link or file at all, just text."
+        },
+        {
+          "title": "Smishing, vishing, QR",
+          "desc": "Same tricks over SMS, phone calls, or QR codes in emails (quishing), which move the user to a phone outside corporate controls."
+        },
+        {
+          "title": "AiTM phishing",
+          "desc": "Adversary-in-the-middle kits (e.g. Evilginx-style proxies) relay the real login page and steal the session cookie, bypassing normal MFA."
+        }
+      ]
+    },
+    {
+      "id": "headers",
+      "tag": "M2",
+      "title": "Email Headers",
+      "sub": "where it really came from",
+      "desc": "Headers record the email's path and technical details. Get them from 'Show original' or 'View message source'.",
+      "children": [
+        {
+          "title": "From vs Return-Path",
+          "desc": "From is what the user sees and is easily faked. Return-Path (envelope sender, MAIL FROM) is where bounces go and is what SPF checks."
+        },
+        {
+          "title": "Reply-To",
+          "desc": "Where replies go. A Reply-To different from From (e.g. a free webmail address) is a strong BEC sign."
+        },
+        {
+          "title": "Received chain",
+          "desc": "Each mail server adds a Received line on top. Read from bottom to top: the lowest one closest to the sender shows the origin IP."
+        },
+        {
+          "title": "Message-ID",
+          "desc": "Unique ID set by the sending system. A domain that does not match the sender, or an odd format, can reveal the real mail tool."
+        },
+        {
+          "title": "Authentication-Results",
+          "desc": "Added by the receiving server with SPF, DKIM and DMARC results. Usually the fastest place to start."
+        },
+        {
+          "title": "Header tools",
+          "desc": "Microsoft Message Header Analyzer and Google Admin Toolbox Messageheader parse headers into a readable timeline."
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "tag": "M3",
+      "title": "SPF, DKIM, DMARC",
+      "sub": "sender authentication",
+      "desc": "Three DNS-based standards that help receivers check whether a domain really sent an email.",
+      "children": [
+        {
+          "title": "SPF",
+          "desc": "A TXT record listing which servers may send for a domain (v=spf1 include:… -all). Checks the envelope sender, not the visible From."
+        },
+        {
+          "title": "DKIM",
+          "desc": "The sending server signs the message; the public key lives in DNS (selector._domainkey.domain). A valid signature proves the content was not altered and the signing domain sent it."
+        },
+        {
+          "title": "DMARC",
+          "desc": "Ties SPF/DKIM to the visible From domain (alignment) and tells receivers what to do on failure: p=none, quarantine or reject. Also sends reports to the owner."
+        },
+        {
+          "title": "Alignment",
+          "desc": "DMARC passes only if SPF or DKIM passes for a domain matching the From domain. An attacker's own domain can pass SPF yet fail DMARC for the spoofed brand."
+        },
+        {
+          "title": "Pass ≠ safe",
+          "desc": "Attackers register look-alike domains or use compromised real accounts, which pass all three checks. Authentication proves who sent it, not that it is harmless."
+        }
+      ]
+    },
+    {
+      "id": "sender",
+      "tag": "M4",
+      "title": "Sender & Domain",
+      "sub": "who is behind it",
+      "desc": "Checking the domains and IPs involved.",
+      "children": [
+        {
+          "title": "Look-alike domains",
+          "desc": "Typos (rnicrosoft for microsoft), extra words (bank-secure-login), other TLDs, or Unicode characters that look the same (homoglyphs)."
+        },
+        {
+          "title": "Domain age",
+          "desc": "WHOIS creation date. A domain registered a few days ago sending 'invoice' emails is suspicious."
+        },
+        {
+          "title": "IP reputation",
+          "desc": "Check the sending IP on AbuseIPDB, VirusTotal or Talos Intelligence for spam and abuse history."
+        },
+        {
+          "title": "Display name tricks",
+          "desc": "Display name 'IT Support' or the CEO's name with an unrelated address. Mobile clients often show only the name."
+        },
+        {
+          "title": "Compromised accounts",
+          "desc": "Mail from a real partner's hacked mailbox, often replying in an old thread. Hard to spot; look for unusual requests and links."
+        }
+      ]
+    },
+    {
+      "id": "urls",
+      "tag": "M5",
+      "title": "URL Analysis",
+      "sub": "where links go",
+      "desc": "Never click links from your own machine. Analyse them safely.",
+      "children": [
+        {
+          "title": "Defang",
+          "desc": "Write hxxp://evil[.]com in tickets and chats so nobody opens it by accident."
+        },
+        {
+          "title": "Real target",
+          "desc": "The visible text can differ from the href. Check the actual URL, and follow redirects and URL shorteners with a safe tool."
+        },
+        {
+          "title": "urlscan.io",
+          "desc": "Loads the URL in a sandbox browser and shows screenshots, redirects, contacted domains and page resources. Use private scans for sensitive cases."
+        },
+        {
+          "title": "VirusTotal URL",
+          "desc": "Reputation from many vendors. Few detections on a new URL does not mean safe; phishing pages are often hours old."
+        },
+        {
+          "title": "Abused legit services",
+          "desc": "Phishing pages hosted on SharePoint, Google Forms, Dropbox, IPFS or cloud storage get past reputation filters because the domain is trusted."
+        }
+      ]
+    },
+    {
+      "id": "attach",
+      "tag": "M6",
+      "title": "Attachment Analysis",
+      "sub": "what files do",
+      "desc": "Files are analysed statically first, then dynamically in a sandbox.",
+      "children": [
+        {
+          "title": "Hash lookup",
+          "desc": "Compute SHA256 and search VirusTotal or your EDR. Known malware is answered in seconds, but do not upload sensitive internal files to public services."
+        },
+        {
+          "title": "Office macros",
+          "desc": "oletools (olevba, mraptor) list and decode VBA macros without opening the file. Microsoft now blocks macros in files from the internet by default."
+        },
+        {
+          "title": "Container files",
+          "desc": "ISO, IMG, ZIP and RAR files can hide an executable or LNK and were used to bypass Mark-of-the-Web protections."
+        },
+        {
+          "title": "HTML smuggling",
+          "desc": "An HTML attachment that builds and downloads a payload in the browser with JavaScript, so the gateway never sees the malicious file."
+        },
+        {
+          "title": "PDF analysis",
+          "desc": "pdfid and pdf-parser look for JavaScript, embedded files and auto-actions. Most phishing PDFs just contain a link."
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "tag": "M7",
+      "title": "Sandboxes",
+      "sub": "dynamic analysis",
+      "desc": "Running a sample in an isolated VM to watch what it does.",
+      "children": [
+        {
+          "title": "ANY.RUN",
+          "desc": "Interactive online sandbox: you can click through the sample's behaviour live. Free plan tasks are public, so mind sensitive files."
+        },
+        {
+          "title": "Hybrid Analysis & Joe Sandbox",
+          "desc": "Automated sandboxes producing reports of processes, files, registry and network activity, with ATT&CK mapping."
+        },
+        {
+          "title": "What to look for",
+          "desc": "Child processes (winword → powershell), dropped files, persistence, contacted domains and IPs. These become your IOCs."
+        },
+        {
+          "title": "Evasion",
+          "desc": "Malware may sleep, check for VMs, or need user interaction, so a clean sandbox result is not a final verdict."
+        },
+        {
+          "title": "Corporate sandbox",
+          "desc": "Banks usually run a private sandbox (in the email gateway or EDR) so internal documents never leave the company."
+        }
+      ]
+    },
+    {
+      "id": "triage",
+      "tag": "M8",
+      "title": "Triage Workflow",
+      "sub": "reported email playbook",
+      "desc": "The repeatable steps for a user-reported email.",
+      "children": [
+        {
+          "title": "1 · Get the original",
+          "desc": "The full .eml or .msg with headers, not a screenshot or a forward that strips them."
+        },
+        {
+          "title": "2 · Check auth & sender",
+          "desc": "Authentication-Results, Return-Path, Reply-To, origin IP, domain age."
+        },
+        {
+          "title": "3 · Analyse content",
+          "desc": "Links and attachments in a sandbox; extract IOCs: URLs, domains, IPs, hashes, sender addresses."
+        },
+        {
+          "title": "4 · Find all recipients",
+          "desc": "Search the mail gateway or Microsoft 365 message trace for the same sender, subject or URL. One report usually means many recipients."
+        },
+        {
+          "title": "5 · Who clicked?",
+          "desc": "Check proxy and DNS logs for the URL, and sign-in logs for logins right after a click. A click plus a credential entry means a compromised account."
+        },
+        {
+          "title": "6 · Verdict",
+          "desc": "Malicious, spam, simulation (from the awareness team) or legitimate. Reply to the reporter either way."
+        }
+      ]
+    },
+    {
+      "id": "response",
+      "tag": "M9",
+      "title": "Response",
+      "sub": "after confirming",
+      "desc": "Remove the threat from mailboxes and limit damage for anyone who interacted.",
+      "children": [
+        {
+          "title": "Purge",
+          "desc": "Delete the email from every mailbox (e.g. Microsoft Defender for Office 365 'soft delete' or Search-and-Purge)."
+        },
+        {
+          "title": "Block",
+          "desc": "Block the sender, domain, URLs and hashes in the mail gateway, proxy and EDR."
+        },
+        {
+          "title": "Compromised credentials",
+          "desc": "Reset the password, revoke active sessions and refresh tokens, check MFA methods and inbox rules the attacker may have added."
+        },
+        {
+          "title": "Inbox rules",
+          "desc": "Attackers add rules to forward mail out or hide replies (move to RSS Feeds, mark as read). Always check after an account compromise."
+        },
+        {
+          "title": "BEC payments",
+          "desc": "If money was sent, contact the bank immediately; fast recall requests are the only real chance to recover it."
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "tag": "M10",
+      "title": "Prevention",
+      "sub": "fewer emails, less damage",
+      "desc": "Layers that reduce phishing reaching users and limit harm when it does.",
+      "children": [
+        {
+          "title": "Secure email gateway",
+          "desc": "Filters spam, malware and known-bad links before delivery (Microsoft Defender for Office 365, Proofpoint, Mimecast…)."
+        },
+        {
+          "title": "URL rewriting",
+          "desc": "Safe Links-style rewriting checks each link at click time, catching pages that turned malicious after delivery."
+        },
+        {
+          "title": "External banner",
+          "desc": "A '[EXTERNAL]' tag or banner on mail from outside the company reminds users to be careful with CEO-looking emails."
+        },
+        {
+          "title": "Phishing-resistant MFA",
+          "desc": "FIDO2 keys and passkeys are bound to the real domain, so AiTM proxies cannot steal a usable login."
+        },
+        {
+          "title": "Awareness & reporting",
+          "desc": "Training plus simulations, and a one-click 'Report phishing' button. Users who report quickly are an early-warning sensor for the SOC."
+        }
+      ]
+    }
+  ],
+  "name": "Phishing & Email Analysis",
+  "url": "https://claude.ai/artifact/46b4N2GZ27UH1WGxoSpeu6"
+}

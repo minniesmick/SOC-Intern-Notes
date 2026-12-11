@@ -1,0 +1,281 @@
+{
+  "title": "Tehdit İstihbaratı",
+  "subtitle": "Ham göstergeleri ve raporları, SOC'un harekete geçebileceği bağlama çevirmek: neyi toplamalı, nasıl paylaşmalı, nasıl kullanmalı. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. STIX, MISP, TLP…",
+  "rootLabel": "Threat Intel",
+  "rootTitle": "Kimin, nasıl geldiğini bil",
+  "rootDesc": "Threat intelligence, saldırganlar hakkında kanıta dayalı bilgidir: kim oldukları, neyi hedefledikleri, hangi araç ve teknikleri kullandıkları ve geride hangi izleri bıraktıkları. SOC bunu alarmları önceliklendirmek, incelemeleri zenginleştirmek, tespitten kaçmış tehditleri avlamak ve hangi savunmaların en önemli olduğuna karar vermek için kullanır.",
+  "modules": [
+    {
+      "title": "TI Temelleri",
+      "sub": "ne ve neden",
+      "desc": "İstihbarat, birinin onunla karar verebilmesi için analiz edilmiş ve bağlama oturtulmuş bilgidir.",
+      "children": [
+        {
+          "title": "Veri → istihbarat",
+          "desc": "Veri ham bir IP veya hash'tir. Bilgi olgu ekler (bu IP phishing barındırdı). İstihbarat analiz ve ilgililik ekler: bu grup Türk bankalarını hedefliyor ve bu ay bu IP aralığını kullanıyor."
+        },
+        {
+          "title": "Stratejik",
+          "desc": "Yönetim için üst düzey eğilimler: sektörü hangi gruplar hedefliyor, olası motivasyonlar, iş riski. Genelde gösterge değil rapordur."
+        },
+        {
+          "title": "Operasyonel",
+          "desc": "Belirli kampanya veya saldırıların ayrıntıları: kim, ne zaman, nasıl ve kime karşı. Olay müdahalesine ve planlamaya yardım eder."
+        },
+        {
+          "title": "Taktik ve teknik",
+          "desc": "Analistlerin ve araçların doğrudan kullandığı TTP'ler ve göstergeler: detection kuralları, IOC listeleri, YARA ve Sigma kuralları."
+        },
+        {
+          "title": "Kim kullanır",
+          "desc": "SOC analistleri, olay müdahalecileri, threat hunter'lar, zafiyet yönetimi ve yöneticiler; her birinin farklı seviye ve formata ihtiyacı vardır."
+        }
+      ]
+    },
+    {
+      "title": "İstihbarat Döngüsü",
+      "sub": "süreç",
+      "desc": "İstihbaratı her şeyi toplamak yerine gerçek sorulara odaklı tutan, tekrar eden bir döngü.",
+      "children": [
+        {
+          "title": "Yönlendirme",
+          "desc": "Öncelikli istihbarat gereksinimlerini (PIR) belirle: paydaşların cevap istediği sorular, örn. 'bölgemizde bankaları hangi ransomware grupları hedefliyor?'."
+        },
+        {
+          "title": "Toplama",
+          "desc": "PIR'lara cevap verebilecek verileri feed'lerden, raporlardan, ISAC'lerden, iç olaylardan, honeypot'lardan ve açık kaynaklardan topla."
+        },
+        {
+          "title": "İşleme",
+          "desc": "Veriyi analiz edilebilsin diye normalleştir, tekilleştir, çevir ve yapılandır, örneğin STIX nesnelerine dönüştür."
+        },
+        {
+          "title": "Analiz",
+          "desc": "Parçaları birleştir, güvenilirliği değerlendir, örüntüleri bul ve sonuçları belirtilmiş bir güven seviyesiyle yaz."
+        },
+        {
+          "title": "Dağıtım ve geri bildirim",
+          "desc": "Sonuçları her kitleye doğru formatta ilet, sonra işe yarayıp yaramadığını sor. Geri bildirim bir sonraki turun yönünü belirler."
+        }
+      ]
+    },
+    {
+      "title": "IOC Türleri",
+      "sub": "compromise göstergeleri",
+      "desc": "Kötü niyetli aktiviteye işaret eden gözlemlenebilir izler. Paylaşması ucuzdur ama çoğu hızla değişir.",
+      "children": [
+        {
+          "title": "Dosya hash'leri",
+          "desc": "Malware dosyalarının MD5, SHA1 ve SHA256 değerleri. Birebir eşleşir, false positive vermez ama tek bir bayt değişince yeni hash oluşur."
+        },
+        {
+          "title": "IP adresleri",
+          "desc": "C2 sunucuları, tarayıcılar veya phishing host'ları. Kısa süre işe yarar; saldırganlar değiştirir ve birçok IP meşru servislerle paylaşılır."
+        },
+        {
+          "title": "Domain ve URL'ler",
+          "desc": "Phishing siteleri, C2 domainleri, payload indirme linkleri. IP'lerden daha kalıcıdır ama kaydı ucuzdur. Her zaman defang edilmiş paylaş."
+        },
+        {
+          "title": "E-posta izleri",
+          "desc": "Phishing kampanyalarındaki gönderen adresleri, konular, reply-to adresleri, ek adları ve gönderen IP'ler."
+        },
+        {
+          "title": "Host izleri",
+          "desc": "Malware'in oluşturduğu dosya yolları, registry anahtarları, mutex adları, servis veya zamanlanmış görev adları ve named pipe'lar."
+        }
+      ]
+    },
+    {
+      "title": "TTP ve Bağlam",
+      "sub": "göstergelerin ötesi",
+      "desc": "Davranış ve bağlam göstergelerden daha uzun yaşar ve daha güçlü tespitler sağlar.",
+      "children": [
+        {
+          "title": "TTP vs IOC",
+          "desc": "IOC tek bir izdir; TTP saldırganın çalışma şeklidir. TTP tespit etmek saldırganı sadece altyapısını değil yöntemini değiştirmeye zorlar."
+        },
+        {
+          "title": "ATT&CK eşleme",
+          "desc": "Rapor ve göstergeleri ATT&CK teknik ID'leriyle etiketle; böylece karşılaştırılabilir, aranabilir ve detection kapsamıyla ilişkilendirilebilir."
+        },
+        {
+          "title": "Tehdit aktörü profilleri",
+          "desc": "Bir grup hakkında bilinenler: takma adlar, motivasyon (finansal, casusluk), hedef sektör ve bölgeler, araçlar ve sevdiği teknikler."
+        },
+        {
+          "title": "Kampanyalar",
+          "desc": "Ortak hedef, altyapı veya zamanlamaya sahip bir aktivite kümesi; çoğu zaman arkasındaki aktör bilinmeden önce gruplanır."
+        },
+        {
+          "title": "Güven ve güvenilirlik",
+          "desc": "Her kaynak ve iddia derecelendirilir. Admiralty kodu kaynak güvenilirliğini (A–F) ve bilginin inandırıcılığını (1–6) puanlar."
+        }
+      ]
+    },
+    {
+      "title": "Paylaşım Standartları",
+      "sub": "STIX, TAXII, TLP",
+      "desc": "Ortak formatlar, araç ve kurumların istihbaratı otomatik paylaşmasını sağlar.",
+      "children": [
+        {
+          "title": "STIX 2.1",
+          "desc": "Structured Threat Information Expression: göstergeleri, malware'leri, tehdit aktörlerini, kampanyaları ve aralarındaki ilişkileri tanımlayan JSON formatı."
+        },
+        {
+          "title": "STIX nesneleri",
+          "desc": "Domain nesneleri (indicator, malware, threat-actor, attack-pattern…), bunları bağlayan relationship nesneleri ve ham izler için observable'lar."
+        },
+        {
+          "title": "TAXII",
+          "desc": "Trusted Automated Exchange of Intelligence Information: STIX verisini collection'lar halinde yayınlamak ve çekmek için kullanılan HTTPS API."
+        },
+        {
+          "title": "TLP 2.0",
+          "desc": "Traffic Light Protocol bilginin ne kadar geniş paylaşılabileceğini etiketler: TLP:RED (sadece adı geçenler), AMBER, AMBER+STRICT, GREEN ve CLEAR."
+        },
+        {
+          "title": "Kural formatları",
+          "desc": "Tespitler de paylaşılır: dosyalar için YARA, loglar için Sigma, ağ trafiği için Suricata/Snort."
+        }
+      ]
+    },
+    {
+      "title": "TI Platformları",
+      "sub": "istihbaratın yaşadığı yer",
+      "desc": "Bir threat intelligence platformu (TIP) istihbaratı toplar, saklar, puanlar ve dağıtır.",
+      "children": [
+        {
+          "title": "MISP",
+          "desc": "Olayları ve attribute'ları (IOC'leri) topluluklarla saklayıp paylaşmak için ücretsiz, açık kaynak platform. CERT'ler ve bankalarda yaygın; SIEM'lere IOC besler."
+        },
+        {
+          "title": "OpenCTI",
+          "desc": "STIX 2.1 ve aktör, kampanya, malware ve göstergelerden oluşan bir bilgi grafiği üzerine kurulu, çok sayıda connector'lı açık kaynak platform."
+        },
+        {
+          "title": "Ticari TIP'ler",
+          "desc": "Recorded Future, Anomali, ThreatConnect gibi ürünler veya üretici portalları (örn. CrowdStrike Falcon Intelligence) seçilmiş veri ve analist desteği ekler."
+        },
+        {
+          "title": "Feed birleştirme",
+          "desc": "Bir TIP birçok feed'den gelen göstergeleri tekilleştirir, formatları normalleştirir ve her birinin kaynağını saklar."
+        },
+        {
+          "title": "Gösterge eskimesi",
+          "desc": "IOC'ler zamanla değer kaybeder. Platformlar onları yaşlandırıp süresini doldurur; böylece eski IP'ler meşru trafiği engellemeye devam etmez."
+        }
+      ]
+    },
+    {
+      "title": "Kaynaklar",
+      "sub": "istihbarat nereden gelir",
+      "desc": "İyi istihbarat dış kaynakları kendi olaylarından öğrendiklerinle harmanlar.",
+      "children": [
+        {
+          "title": "abuse.ch feed'leri",
+          "desc": "Ücretsiz topluluk projeleri: URLhaus (malware URL'leri), MalwareBazaar (örnekler), ThreatFox (IOC'ler) ve Feodo Tracker (botnet C2)."
+        },
+        {
+          "title": "Üretici raporları",
+          "desc": "Güvenlik şirketleri gruplar ve malware'ler hakkında ayrıntılı raporlar yayınlar. Sadece sondaki IOC listesi için değil, TTP'ler için oku."
+        },
+        {
+          "title": "ISAC ve CERT'ler",
+          "desc": "Finans için FS-ISAC gibi sektör paylaşım grupları ve Türkiye'de USOM, ABD'de CISA gibi ulusal CERT'ler uyarı ve gösterge paylaşır."
+        },
+        {
+          "title": "İç istihbarat",
+          "desc": "Kendi olayların, phishing bildirimlerin ve tespitlerin genelde en ilgili kaynaktır, çünkü seni gerçekte kimin hedeflediğini gösterir."
+        },
+        {
+          "title": "Dark web ve sızıntılar",
+          "desc": "Sızmış kimlik bilgileri veya şirketten bahsedilmesi için forumları, ransomware leak sitelerini ve paste sitelerini izlemek; genelde bir sağlayıcı üzerinden."
+        }
+      ]
+    },
+    {
+      "title": "Zenginleştirme",
+      "sub": "triage'da TI",
+      "desc": "Analistin daha hızlı karar verebilmesi için bir alarmın göstergelerine saniyeler içinde bağlam eklemek.",
+      "children": [
+        {
+          "title": "VirusTotal",
+          "desc": "Dosya, URL, domain ve IP'lerin birçok motordan itibar sonuçları ve bir domaine hangi dosyaların bağlandığı gibi ilişkiler."
+        },
+        {
+          "title": "AbuseIPDB ve GreyNoise",
+          "desc": "AbuseIPDB kötüye kullanılan IP raporlarını gösterir. GreyNoise bir IP'nin sadece toplu internet tarayıcısı olup olmadığını söyler; gürültülü alarmları elemeye yarar."
+        },
+        {
+          "title": "WHOIS ve passive DNS",
+          "desc": "Kayıt tarihleri ve sahipleri, ayrıca bir domainin hangi IP'lere çözümlendiğinin geçmişi. İlişkili altyapıyı ortaya çıkarır."
+        },
+        {
+          "title": "Shodan ve Censys",
+          "desc": "İnternete açık servisler için arama motorları. Bir IP'de ne çalıştığını gösterir ve aynı parmak izine sahip başka sunucuları bulmaya yardım eder."
+        },
+        {
+          "title": "Otomatik zenginleştirme",
+          "desc": "SIEM ve SOAR entegrasyonları her göstergeyi otomatik sorgular ve sonuçları alarma veya vakaya ekler."
+        }
+      ]
+    },
+    {
+      "title": "Threat Hunting",
+      "sub": "alarm gelmeden bak",
+      "desc": "İçeride olan ama alarm tetiklememiş saldırganları proaktif olarak aramak.",
+      "children": [
+        {
+          "title": "Hipotez odaklı",
+          "desc": "'Bankaları hedefleyen bir aktör kalıcılık için zamanlanmış görev kullanıyor' gibi bir ifadeyle başla ve veride kanıtla ya da çürüt."
+        },
+        {
+          "title": "IOC taraması",
+          "desc": "Yeni bir rapordaki göstergeleri tüm loglarda ve endpoint'lerde ara. Hızlıdır ve büyük bir haberden sonra yönetimin ilk sorduğu şey genelde budur."
+        },
+        {
+          "title": "Geriye dönük av",
+          "desc": "O sırada bilinmeyen göstergeleri geçmiş veride ara. Yeterince uzun log saklama süresi gerektirir."
+        },
+        {
+          "title": "TTP avı",
+          "desc": "İz yerine davranış ara; örn. nadir parent-child süreçler veya olağandışı araçların LSASS'a erişimi."
+        },
+        {
+          "title": "Avın çıktıları",
+          "desc": "Kötü niyetli bir şey bulunmasa bile her av bulgularla, yeni detection kurallarıyla veya belgelenmiş görünürlük boşluklarıyla bitmeli."
+        }
+      ]
+    },
+    {
+      "title": "Tuzaklar ve Değer",
+      "sub": "iyi kullan",
+      "desc": "Daha fazla feed daha iyi güvenlik demek değildir. İstihbarat ancak kararları değiştiriyorsa işe yarar.",
+      "children": [
+        {
+          "title": "Gürültülü göstergeler",
+          "desc": "Paylaşımlı hosting, CDN ve bulut IP'leri feed'lerde görünür ama meşru siteler de sunar. Körü körüne engellemek iş trafiğini bozar."
+        },
+        {
+          "title": "Feed bolluğu",
+          "desc": "Milyonlarca düşük kaliteli gösterge SIEM'i false positive'lerle doldurur. Daha az, ilgili ve iyi puanlanmış kaynakları tercih et."
+        },
+        {
+          "title": "Eksik bağlam",
+          "desc": "Neden, ne zaman ve güven seviyesi olmayan bir IOC'ye göre hareket etmek zordur. Her biriyle kaynağı, tarihi, ilişkili aktörü ve TLP'yi sakla."
+        },
+        {
+          "title": "Değeri ölçmek",
+          "desc": "Kaç alarm, av ve engellemenin istihbarattan geldiğini ve gerçek tehdit bulup bulmadıklarını takip et."
+        },
+        {
+          "title": "Geri bildirim döngüsü",
+          "desc": "Analistler hangi istihbaratın faydalı veya gürültülü olduğunu bildirmeli; TI ekibi de kaynakları ve gereksinimleri buna göre ayarlamalı."
+        }
+      ]
+    }
+  ],
+  "name": "Tehdit İstihbaratı"
+}

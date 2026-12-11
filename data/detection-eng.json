@@ -1,0 +1,327 @@
+{
+  "id": "detection-eng",
+  "slug": "detection-eng",
+  "emoji": "🧬",
+  "accent": "#a5d64c",
+  "accentDim": "#2f3f12",
+  "rootFill": "#161b10",
+  "openFill": "#171a12",
+  "h1": "🧬 detection --engineering",
+  "title": "Detection Engineering",
+  "meta": "An interactive bubble concept map of detection engineering. Tap modules such as detection types, the rule lifecycle, Sigma, YARA, Snort and Suricata rules, SIEM query languages, testing, tuning, detection as code and metrics to expand concepts and read short explanations. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "Turning attacker behaviour into rules that fire on the right thing: Sigma, YARA, network signatures, testing and tuning. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. Sigma, YARA, false positive…",
+  "rootLabel": "Detection Eng",
+  "rootTitle": "Alerts are written, not found",
+  "rootDesc": "Every alert in a SOC queue exists because someone wrote a rule. Detection engineering is the discipline of designing, testing, tuning and maintaining those rules like software: based on threat intel and ATT&CK, written in portable formats like Sigma and YARA, version-controlled, and measured by how well they catch real attacks without flooding analysts.",
+  "modules": [
+    {
+      "id": "types",
+      "tag": "M1",
+      "title": "Detection Types",
+      "sub": "what a rule looks for",
+      "desc": "Rules differ in how brittle they are and how much noise they make.",
+      "children": [
+        {
+          "title": "Signature / IOC",
+          "desc": "Exact match on a hash, IP, domain or string. Precise and easy, but attackers change these cheaply (bottom of the Pyramid of Pain)."
+        },
+        {
+          "title": "Behavioural",
+          "desc": "Matches what the attacker does: e.g. Office spawning a script interpreter, or a non-DC requesting replication. Harder to evade."
+        },
+        {
+          "title": "Threshold / aggregation",
+          "desc": "Counts events over time: 20 failed logons in 5 minutes, one user touching 50 hosts in an hour."
+        },
+        {
+          "title": "Anomaly / baseline",
+          "desc": "Compares with what is normal for this user, host or time: first-seen process, rare parent-child pair, login from a new country."
+        },
+        {
+          "title": "Correlation",
+          "desc": "Links several weak signals into one strong alert, e.g. suspicious login followed by a new inbox rule within 30 minutes."
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "tag": "M2",
+      "title": "Rule Lifecycle",
+      "sub": "idea to production",
+      "desc": "A repeatable process stops rules from being one-off, untested queries.",
+      "children": [
+        {
+          "title": "1 · Requirement",
+          "desc": "Start from a threat: an intel report, an incident, a red team finding, or an ATT&CK coverage gap. Write down what you want to catch and why."
+        },
+        {
+          "title": "2 · Research",
+          "desc": "Reproduce the technique in a lab, see which logs and fields it creates, and what legitimate activity looks similar."
+        },
+        {
+          "title": "3 · Write",
+          "desc": "Draft the rule, ideally in Sigma, with a description, ATT&CK tags, severity and known false positives."
+        },
+        {
+          "title": "4 · Test",
+          "desc": "Fire the attack again and confirm the rule triggers; run it over historical data to estimate volume and false positives."
+        },
+        {
+          "title": "5 · Deploy & triage guide",
+          "desc": "Ship it with a short runbook: what it means, how to investigate, when to escalate."
+        },
+        {
+          "title": "6 · Maintain",
+          "desc": "Review alerts and feedback regularly; tune, update for log source changes, or retire rules that no longer add value."
+        }
+      ]
+    },
+    {
+      "id": "sigma",
+      "tag": "M3",
+      "title": "Sigma",
+      "sub": "rules for logs",
+      "desc": "An open, vendor-neutral YAML format for SIEM detection rules. Write once, convert to many query languages.",
+      "children": [
+        {
+          "title": "logsource",
+          "desc": "Says which data the rule needs, e.g. category: process_creation, product: windows. The converter maps it to your SIEM's index or table."
+        },
+        {
+          "title": "detection block",
+          "desc": "Named selections of field conditions (Image|endswith: '\\powershell.exe', CommandLine|contains: ' -enc ') combined in a condition like 'selection and not filter'."
+        },
+        {
+          "title": "Modifiers",
+          "desc": "|contains, |startswith, |endswith, |re, |all, |base64offset and more change how values match."
+        },
+        {
+          "title": "Metadata",
+          "desc": "title, id (UUID), status, level, tags (attack.t1059.001), falsepositives, references, author. Makes rules searchable and reviewable."
+        },
+        {
+          "title": "pySigma & sigma-cli",
+          "desc": "Convert rules to Splunk SPL, Elastic, Microsoft Sentinel KQL, CrowdStrike and others: sigma convert -t splunk rule.yml."
+        },
+        {
+          "title": "SigmaHQ",
+          "desc": "The public GitHub repository with thousands of community rules. A great place to learn and to start your own rule set."
+        }
+      ]
+    },
+    {
+      "id": "yara",
+      "tag": "M4",
+      "title": "YARA",
+      "sub": "rules for files",
+      "desc": "Pattern-matching rules for files and memory, created by Victor Alvarez at VirusTotal. The standard for describing malware families.",
+      "children": [
+        {
+          "title": "Rule structure",
+          "desc": "rule Name { meta: … strings: … condition: … }. Meta for context, strings for patterns, condition for the logic."
+        },
+        {
+          "title": "Strings",
+          "desc": "Text ($s1 = \"cmd.exe /c\" nocase wide), hex with wildcards ($h = { 4D 5A ?? 90 }), or regex. Modifiers like ascii, wide, nocase, xor."
+        },
+        {
+          "title": "Conditions",
+          "desc": "e.g. uint16(0) == 0x5A4D and 3 of ($s*) and filesize < 2MB."
+        },
+        {
+          "title": "Modules",
+          "desc": "pe, elf, math, hash and others let you check imports, sections, entropy or file hashes, not just bytes."
+        },
+        {
+          "title": "Where it runs",
+          "desc": "Command line scans, EDR and sandbox engines, VirusTotal Livehunt/Retrohunt, and memory scanners like Volatility's yarascan."
+        },
+        {
+          "title": "Good YARA habits",
+          "desc": "Match on things the author is unlikely to change (unique strings, code patterns), avoid generic strings, and test against a set of clean files."
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "tag": "M5",
+      "title": "Network Rules",
+      "sub": "Snort & Suricata",
+      "desc": "Signatures that inspect network traffic in an IDS/IPS.",
+      "children": [
+        {
+          "title": "Rule anatomy",
+          "desc": "action protocol src_ip src_port direction dst_ip dst_port (options), e.g. alert http any any -> any any (msg:…; content:…; sid:…;)."
+        },
+        {
+          "title": "Suricata",
+          "desc": "Open-source IDS/IPS and network monitor, multi-threaded, with protocol-aware keywords for HTTP, TLS, DNS and more."
+        },
+        {
+          "title": "Snort",
+          "desc": "The original open-source IDS (now Cisco Talos). Snort 3 rules are close to Suricata's but not identical."
+        },
+        {
+          "title": "Rule sets",
+          "desc": "Emerging Threats Open (free) and commercial feeds provide thousands of ready rules."
+        },
+        {
+          "title": "JA3 / JA4",
+          "desc": "TLS client fingerprints that identify malware families or tools even when traffic is encrypted."
+        },
+        {
+          "title": "Zeek",
+          "desc": "Not a signature engine but a network logger: rich conn, dns, http, ssl logs that many behaviour rules are built on."
+        }
+      ]
+    },
+    {
+      "id": "queries",
+      "tag": "M6",
+      "title": "SIEM Query Languages",
+      "sub": "where rules run",
+      "desc": "Sigma converts into these, but you still need to read and debug them.",
+      "children": [
+        {
+          "title": "Splunk SPL",
+          "desc": "Search then pipe: index=win EventCode=4625 | stats count by user, src | where count > 20."
+        },
+        {
+          "title": "KQL",
+          "desc": "Kusto Query Language for Microsoft Sentinel and Defender: SecurityEvent | where EventID == 4625 | summarize count() by Account."
+        },
+        {
+          "title": "CQL / LogScale",
+          "desc": "CrowdStrike Falcon's query language, also pipe-based: #event_simpleName=ProcessRollup2 | groupBy(FileName)."
+        },
+        {
+          "title": "EQL & ES|QL",
+          "desc": "Elastic's Event Query Language supports sequences ('process A then network connection from A within 1 minute')."
+        },
+        {
+          "title": "Field normalisation",
+          "desc": "Different sources name fields differently. Common models (Elastic ECS, Splunk CIM, OCSF) let one rule cover many sources."
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "tag": "M7",
+      "title": "Testing",
+      "sub": "does it fire?",
+      "desc": "An untested rule is a guess. Test both that it fires and that it stays quiet.",
+      "children": [
+        {
+          "title": "Atomic Red Team",
+          "desc": "Small scripted tests per ATT&CK technique. Run one, check that your rule fires with the expected fields."
+        },
+        {
+          "title": "Replay datasets",
+          "desc": "Recorded attack logs (e.g. Mordor/Security Datasets, EVTX-ATTACK-SAMPLES) let you test rules without running attacks."
+        },
+        {
+          "title": "Purple teaming",
+          "desc": "Red and blue work together: red runs a technique, blue checks what was seen and fixes gaps on the spot."
+        },
+        {
+          "title": "Unit tests",
+          "desc": "In detection-as-code pipelines, each rule has sample true-positive and true-negative events that CI checks automatically."
+        },
+        {
+          "title": "Breach & attack simulation",
+          "desc": "Commercial BAS tools run safe attack scenarios continuously and report which ones the SOC detected."
+        }
+      ]
+    },
+    {
+      "id": "tuning",
+      "tag": "M8",
+      "title": "Tuning",
+      "sub": "fight the noise",
+      "desc": "Too many false positives lead to alert fatigue, and real alerts get missed.",
+      "children": [
+        {
+          "title": "True / false positive",
+          "desc": "TP: real attack, alert fired. FP: alert fired on benign activity. FN: attack happened, no alert (the dangerous one). TN: quiet on benign."
+        },
+        {
+          "title": "Precision vs recall",
+          "desc": "Precision: how many alerts were real. Recall: how many real attacks were caught. Tightening a rule usually trades one for the other."
+        },
+        {
+          "title": "Narrow exclusions",
+          "desc": "Exclude the exact benign case (this script path + this parent + this service account), never a whole process name or user group."
+        },
+        {
+          "title": "Allowlists with review",
+          "desc": "Keep exclusions in a documented list with owner and reason, and review them; old exclusions are a common blind spot."
+        },
+        {
+          "title": "Severity & risk scoring",
+          "desc": "Low-confidence signals can add risk points to a user or host instead of each raising its own alert (risk-based alerting)."
+        }
+      ]
+    },
+    {
+      "id": "dac",
+      "tag": "M9",
+      "title": "Detection as Code",
+      "sub": "rules like software",
+      "desc": "Managing rules in Git with reviews and automated pipelines.",
+      "children": [
+        {
+          "title": "Version control",
+          "desc": "Every rule is a file in Git. History shows who changed what and why, and bad changes can be reverted."
+        },
+        {
+          "title": "Peer review",
+          "desc": "Pull requests let another engineer check logic, false-positive risk and documentation before a rule goes live."
+        },
+        {
+          "title": "CI/CD",
+          "desc": "Pipelines validate syntax, run tests, convert Sigma to the SIEM's language and deploy automatically."
+        },
+        {
+          "title": "Rule metadata",
+          "desc": "Owner, ATT&CK mapping, data source, severity, last review date. Lets you audit the rule set at scale."
+        },
+        {
+          "title": "Your portfolio",
+          "desc": "A public GitHub repo of your own Sigma/YARA rules with lab-tested examples is a strong signal for SOC and detection roles."
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "tag": "M10",
+      "title": "Metrics & Coverage",
+      "sub": "is it working?",
+      "desc": "Measuring the rule set, not just individual alerts.",
+      "children": [
+        {
+          "title": "ATT&CK coverage",
+          "desc": "Map rules to techniques in ATT&CK Navigator. Mark tested vs untested, not just 'has a rule'."
+        },
+        {
+          "title": "Alert quality",
+          "desc": "TP rate per rule, alert volume, and time analysts spend per alert. Rules with near-zero TP rate need tuning or removal."
+        },
+        {
+          "title": "Data source health",
+          "desc": "A rule is useless if its logs stopped arriving. Monitor ingestion volumes and alert when a source goes silent."
+        },
+        {
+          "title": "MTTD",
+          "desc": "Mean time to detect: how long after the malicious action the alert fired. Real-time rules versus hourly scheduled searches make a big difference."
+        },
+        {
+          "title": "Threat-informed priorities",
+          "desc": "Prioritise techniques used by groups that target your sector (e.g. finance) rather than spreading effort evenly."
+        }
+      ]
+    }
+  ],
+  "name": "Detection Engineering",
+  "url": "https://claude.ai/artifact/1uyXuH9UvR7b4j5c3BrfKE"
+}

@@ -1,0 +1,213 @@
+{
+  "title": "Cloud Temelleri Kavram Haritası",
+  "subtitle": "AWS ve Azure yan yana, üstünde güvenlik katmanları. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. IAM, S3, CNAPP, metadata…",
+  "rootLabel": "Cloud",
+  "rootTitle": "Cloud Mimarisi & Güvenliği",
+  "rootDesc": "AWS ve Azure aynı yapı taşlarını farklı isimlerle sunar: compute, storage, network, identity. Kavramı bir kez öğren, vendor eşlemesi çoğunlukla sözlük meselesi. Güvenlik katmanı servis kataloğundan daha önemli; neredeyse her cloud ihlali bir vendor açığına değil, identity'ye ya da konfigürasyona dayanır.",
+  "modules": [
+    {
+      "title": "Servis Modelleri",
+      "sub": "Temeller",
+      "desc": "Sağlayıcının çalıştırdıkları ile senin sorumluluğunda kalanlar. Bu sınırı yanlış çizmek çoğu cloud incident'ının kökü.",
+      "children": [
+        {
+          "desc": "Infrastructure (OS'ten yukarısını sen yönetirsin), Platform (sadece uygulamayı yönetirsin), Software (sadece konfigürasyonu ve veriyi yönetirsin)."
+        },
+        {
+          "title": "Paylaşılan sorumluluk",
+          "desc": "Sağlayıcı cloud'u güvenceye alır; sen içine koyduğunu. Verin, identity'lerin ve konfigürasyonun her zaman senindir."
+        },
+        {
+          "title": "Region & availability zone",
+          "desc": "Coğrafi region'lar birden fazla izole zone barındırır. Hem dayanıklılık hem veri yerleşimi açısından önemli; bankacılık düzenlemelerinde bu kritik."
+        }
+      ]
+    },
+    {
+      "sub": "Kod çalıştırma",
+      "desc": "İş yüklerinin gerçekte çalıştığı yer; tam sanal makinelerden tek tek fonksiyonlara kadar.",
+      "children": [
+        {
+          "desc": "Kiralık sanal sunucular. OS'i sen seçersin ve hypervisor'ın üstündeki her şeyi, patch dahil, sen yönetirsin."
+        },
+        {
+          "desc": "Managed Kubernetes. Control plane'i sağlayıcı çalıştırır; iş yüklerin, RBAC ve network policy'yi güvenceye almak hâlâ sana düşer."
+        },
+        {
+          "desc": "Serverless: kod istek geldikçe çalışır, yönetilecek sunucu yok. Patch'lenecek host yok ama fonksiyonun identity'si ve yetkileri saldırı yüzeyi olur."
+        },
+        {
+          "desc": "Kapasite otomatik büyür ve küçülür. Faydalı; ele geçirilmiş bir hesapta cryptojacking'in hızla pahalıya patlamasının sebebi de bu."
+        }
+      ]
+    },
+    {
+      "sub": "Veri tutma",
+      "desc": "Dosya ve yedekler için object storage, instance'lara bağlı diskler için block storage.",
+      "children": [
+        {
+          "desc": "Object storage: dosyalar bucket veya container içinde durur, her biri URL ile erişilebilir. Ucuz, pratikte sınırsız ve açık bırakıldığında toplu veri sızıntılarının en yaygın kaynağı."
+        },
+        {
+          "desc": "Bir VM'e fiziksel disk gibi bağlanan block storage. Snapshot'lar sessiz bir risk: public bir snapshot tüm volume'u ifşa eder."
+        },
+        {
+          "desc": "Her storage servisinde mevcut ve genelde düzenleyici zorunluluk; ama açılması ve anahtar sahipliğine karar verilmesi gerekir."
+        },
+        {
+          "desc": "Saklama kuralları ve object sürümleri. Versioning kısmi bir ransomware savunması da; üzerine şifrelenmiş object'ler geri alınabilir."
+        }
+      ]
+    },
+    {
+      "sub": "Bağlantı",
+      "desc": "Sağlayıcının ağında sana ait özel dilim ve neyin neye ulaşabileceğine karar veren kontroller.",
+      "children": [
+        {
+          "desc": "Sağlayıcının içinde mantıksal olarak izole, senin tanımladığın subnet'lere bölünmüş özel bir ağ."
+        },
+        {
+          "desc": "O subnet'teki kaynaklara internetten erişilip erişilemeyeceği. Veritabanları private subnet'e aittir; şaşırtıcı sıklıkta çiğnenen bir kural."
+        },
+        {
+          "desc": "Instance'lara veya subnet'lere bağlı stateful firewall kuralları. 0.0.0.0/0'a açık bir SSH veya RDP portu klasik bulgudur."
+        },
+        {
+          "desc": "Trafiği instance'lar arasında dağıtır ve TLS'i sonlandırır. Bir iş yükünün kontrollü ön kapısı."
+        },
+        {
+          "desc": "Cloud ağını on-premise ağa bağlayan özel bağlantılar; bir bankanın hibrit yapısı gerçekte böyle bağlanır."
+        }
+      ]
+    },
+    {
+      "title": "Kimlik & Erişim",
+      "sub": "IAM",
+      "desc": "Cloud'da gerçek perimeter identity'dir. Neredeyse her ciddi cloud ihlali istismar edilmiş bir açıktan çok bir identity hatasıdır: aşırı yetkili bir role, sızmış bir key, çalınmış bir token.",
+      "children": [
+        {
+          "desc": "Kimin hangi API'yi çağırabileceğine karar veren user, group, role ve policy'ler. Entra ID (eski adıyla Azure AD) aynı zamanda Microsoft 365'in identity kaynağıdır."
+        },
+        {
+          "title": "Role vs user",
+          "desc": "Role geçici olarak üstlenilir ve kısa ömürlü credential üretir; user uzun ömürlü key taşır. Role tercih et; çalınacak kalıcı bir şey yok."
+        },
+        {
+          "title": "En az yetki",
+          "desc": "Sadece gerçekten kullanılan yetkileri ver. Wildcard policy'ler, cloud'da domain admin dağıtmanın karşılığı."
+        },
+        {
+          "desc": "Bir VM'in kendi credential'larını sorduğu endpoint. SSRF ile erişilebilir; bu yüzden uygulama katmanındaki bir bug cloud credential hırsızlığına dönüşür."
+        },
+        {
+          "desc": "Kurumsal identity'nin cloud'a uzatılması; böylece erişim lokal hesaplarda yaşamak yerine işe giriş, görev değişikliği ve ayrılış sürecini takip eder."
+        }
+      ]
+    },
+    {
+      "title": "Secret & Key'ler",
+      "sub": "Credential'lar",
+      "desc": "Credential'ların ve şifreleme anahtarlarının yaşadığı yer ve onları kimin kullanabileceği.",
+      "children": [
+        {
+          "desc": "Yönetilen anahtar saklama ve kriptografik işlemler. Anahtarlar servisten hiç çıkmaz; şifrelemek ve çözmek için servisi çağırırsın."
+        },
+        {
+          "desc": "Veritabanı parolaları, API key'leri ve token'lar için saklama ve otomatik rotation; repository'deki bir config dosyası yerine."
+        },
+        {
+          "desc": "Kaynak koda commit'lenmiş veya bir image'a gömülmüş key'ler. Public repository tarayıcıları bunları push'tan dakikalar sonra bulur."
+        }
+      ]
+    },
+    {
+      "title": "Logging & İzleme",
+      "sub": "Görünürlük",
+      "desc": "Cloud'daki tüm audit trail'in. Bu kapalıysa veya saklanmıyorsa bir incident sonradan incelenemez.",
+      "children": [
+        {
+          "desc": "Hesapta yapılan her API çağrısını kaydeder: kim, nereden, ne zaman, ne yaptı. Her cloud soruşturmasının başladığı ilk yer."
+        },
+        {
+          "desc": "Çalışan kaynaklardan metrikler, uygulama logları ve alarmlar."
+        },
+        {
+          "desc": "Ağ seviyesinde bağlantı kayıtları; cloud'daki NetFlow karşılığı, C2 ve exfiltration'ı fark etmek için kullanılır."
+        },
+        {
+          "title": "SIEM entegrasyonu",
+          "desc": "Yukarıdakilerin hepsini merkezi bir SIEM'e göndermek; böylece cloud event'leri ayrı bir konsolda durmak yerine on-premise olanlarla korele olur."
+        }
+      ]
+    },
+    {
+      "title": "Yaygın Yanlış Konfigürasyonlar",
+      "sub": "Ne ters gider",
+      "desc": "Çoğu cloud incident'ının ardındaki tekrar eden bulgular. Hiçbiri exploit gerektirmez; sadece yanlış bırakılmış bir ayar.",
+      "children": [
+        {
+          "title": "Public storage bucket",
+          "desc": "Erişimi dünyaya açık bırakılmış. Sayısız manşetlik veri sızıntısının sebebi ve hâlâ en yaygın cloud bulgusu."
+        },
+        {
+          "title": "Aşırı yetkili IAM",
+          "desc": "Wildcard action ve resource'lar ya da read-only yetecekken bağlanmış admin. Her ele geçirmeyi topyekûn ele geçirmeye çevirir."
+        },
+        {
+          "title": "Açık security group'lar",
+          "desc": "İnternete açık yönetim portları; yayına girdikten dakikalar sonra taranır ve brute force'a uğrar."
+        },
+        {
+          "title": "Kapatılmış logging",
+          "desc": "Audit logging kapatılmış ya da aylar yerine günlerce saklanıyor; takip edilecek iz kalmıyor."
+        },
+        {
+          "title": "Şifresiz veri",
+          "desc": "At-rest şifrelemesi olmayan storage veya snapshot'lar; güvenlik olduğu kadar uyum hatası."
+        }
+      ]
+    },
+    {
+      "title": "Posture Yönetimi",
+      "sub": "CNAPP",
+      "desc": "Cloud konfigürasyonunu ve iş yüklerini sürekli olarak policy'ye karşı kontrol eden araç kategorisi. Prisma Cloud bir CNAPP'tir; aşağıdaki kısaltmalar onun bileşenleri.",
+      "children": [
+        {
+          "desc": "Cloud Security Posture Management: konfigürasyonu yukarıda sayılan hatalar için sürekli tarar."
+        },
+        {
+          "desc": "Cloud Workload Protection Platform: içeride çalışanı korur; VM'ler, container'lar ve serverless fonksiyonlar."
+        },
+        {
+          "desc": "Cloud Infrastructure Entitlement Management: kullandığından çok daha fazla hak taşıyan identity'leri bulmak için yetkileri analiz eder."
+        },
+        {
+          "desc": "CSPM, CWPP, CIEM ve container güvenliğini tek platformda birleştiren şemsiye. En sık duyacağın örnek Prisma Cloud."
+        }
+      ]
+    },
+    {
+      "sub": "CDR",
+      "desc": "Cloud runtime'a odaklı tespit; EDR'ın karşılığı, ama endpoint'ler yerine cloud control-plane ve iş yükü aktivitesi için.",
+      "children": [
+        {
+          "title": "SSRF ile credential hırsızlığı",
+          "desc": "Bir uygulama bug'ı ile metadata endpoint'ine ulaşılıp instance'ın role credential'ları çalınır, ardından doğrudan cloud API'sine karşı kullanılır."
+        },
+        {
+          "desc": "Ele geçirilmiş credential'larla madencilik için pahalı compute ayağa kaldırılır. Çoğu zaman ilk görünür işaret faturadır."
+        },
+        {
+          "title": "Anormal API çağrıları",
+          "desc": "Bir role'ün aniden bucket'ları listelemesi, user oluşturması ya da alışılmadık bir region'dan işlem yapması; lateral movement'ın cloud versiyonu."
+        },
+        {
+          "title": "Cloud'da kalıcılık",
+          "desc": "İlk giriş noktası kapansa da hayatta kalmak için oluşturulan yeni access key'ler, backdoor IAM user'ları veya lambda fonksiyonları."
+        }
+      ]
+    }
+  ],
+  "name": "Cloud Mimarisi & Güvenliği"
+}

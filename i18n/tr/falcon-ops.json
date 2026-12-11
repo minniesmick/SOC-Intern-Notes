@@ -1,0 +1,239 @@
+{
+  "title": "Falcon SOC İş Akışı",
+  "subtitle": "Bir SOC analisti Falcon'da gerçekte nasıl çalışır: sensor, policy'ler, alert'ler, triage, müdahale, hunting. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. containment, RTR, CQL…",
+  "rootLabel": "SOC'ta Falcon",
+  "rootTitle": "Analist koltuğundan Falcon",
+  "rootDesc": "Ürün haritasının eşi. O harita Falcon'un neden oluştuğunu gösteriyor; bu ise günlük olarak nasıl kullandığını: host'taki sensor'den policy'ler ve detection'lar üzerinden triage, müdahale, hunting ve tuning'e kadar.",
+  "modules": [
+    {
+      "sub": "mimari",
+      "desc": "Her host'taki tek hafif sensor telemetriyi CrowdStrike cloud'una akıtır, orada Threat Graph korele eder. Ağır analiz endpoint'te değil cloud'da yapılır.",
+      "children": [
+        {
+          "desc": "Windows'ta sensor kernel-mode bir driver içerir, bu yüzden process, dosya, registry ve ağ aktivitesini düşük seviyede görür. Güçlü, ama bu seviyede hatalı bir güncelleme OS'i çökertebilir."
+        },
+        {
+          "desc": "AID = Agent ID, kurulu her sensor'e (her host'a) özgü. CID = Customer ID, şirketinin tenant'ı. aid'i neredeyse her event'te ve sorguda göreceksin."
+        },
+        {
+          "desc": "CrowdStrike'ın cloud graph veritabanı. Event'leri host'lar ve zaman boyunca birbirine bağlar; process tree'leri ve host'lar arası korelasyonu mümkün kılan bu."
+        },
+        {
+          "desc": "Sensor sürümlerinden ayrı olarak cloud'dan itilen detection içeriği. 19 Temmuz 2024 küresel kesintisi bir sensor yükseltmesinden değil, bu türden hatalı bir içerik güncellemesinden kaynaklandı."
+        },
+        {
+          "desc": "RFM: sensor kısıtlı korumayla çalışır; örneğin desteklenmeyen bir kernel/OS güncellemesinden sonra. RFM'deki host'lar raporlanmaya değer bir görünürlük açığıdır."
+        },
+        {
+          "desc": "Kullanıcıların veya malware'in sensor'ü durdurmasını ya da kaldırmasını engeller. Kaldırmak için bir maintenance token gerekir."
+        }
+      ]
+    },
+    {
+      "title": "Konsol & Erişim",
+      "sub": "kim ne yapabilir",
+      "desc": "Falcon web konsolu özellikleri uygulamalara gruplar (host'lar, detection'lar, investigate, response, konfigürasyon). Ne gördüğün ve neye tıklayabildiğin role'üne bağlı.",
+      "children": [
+        {
+          "title": "Host yönetimi",
+          "desc": "Sensor sürümü, OS, son görülme, grup üyeliği ve containment durumuyla tüm host'ların listesi. Bir makine hakkında bağlam almak için ilk durak."
+        },
+        {
+          "desc": "Yetkiler atanmış role'lerden gelir (analyst, responder, admin…). En az yetki: çoğu stajyer ve L1 analist read-only erişim alır."
+        },
+        {
+          "desc": "Host'ları, detection'ları görebilir ve event arayabilir, ama host'ları contain edemez, policy değiştiremez veya aktif response komutları çalıştıramaz."
+        },
+        {
+          "desc": "Kapsamlı yetkilere sahip OAuth2 API client'ları. SOAR, SIEM entegrasyonları ve PSFalcon / FalconPy gibi araçlar tarafından kullanılır."
+        }
+      ]
+    },
+    {
+      "title": "Host Grupları & Policy'ler",
+      "sub": "konfigürasyon",
+      "desc": "Ayarlar asla host host uygulanmaz. Host'lar gruplara konur, policy'ler gruplara atanır.",
+      "children": [
+        {
+          "title": "Statik vs dinamik gruplar",
+          "desc": "Statik: host'lar elle eklenir (hostname veya AID ile). Dinamik: üyelik OS, platform, hostname deseni veya sensor tag gibi kuralları izler."
+        },
+        {
+          "title": "Policy önceliği",
+          "desc": "Bir host birçok grupta olabilir. Her policy türü için gruplarındaki en yüksek öncelikli policy'yi alır; başka hiçbiri eşleşmezse default policy uygulanır."
+        },
+        {
+          "desc": "Falcon'un neyi sadece tespit edip neyi engelleyeceğine karar verir: ML seviyeleri, davranışsal engellemeler, karantina ve fazlası."
+        },
+        {
+          "desc": "Real Time Response'u kontrol eder: o host'larda RTR açık mı ve hangi komut setlerine izin var."
+        },
+        {
+          "desc": "Host'ların hangi sensor build'ini çalıştıracağını kontrol eder; örneğin N-1 veya N-2 (en yeninin bir veya iki sürüm gerisi), böylece yeni build'ler kritik sunuculara en son ulaşır."
+        }
+      ]
+    },
+    {
+      "title": "Prevention Ayarları",
+      "sub": "tespit vs engelle",
+      "desc": "Bir prevention policy içinde her korumanın kendi anahtarı veya kaydırıcısı var. Detection, prevention'dan daha sıkı olabilir; tersi asla.",
+      "children": [
+        {
+          "desc": "Machine learning iki yerde çalışır: sensor'de (offline çalışır) ve cloud'da (daha fazla bağlam). Her birinin kendi eşikleri var."
+        },
+        {
+          "title": "Hassasiyet seviyeleri",
+          "desc": "Disabled, Cautious, Moderate, Aggressive (bazı ayarlarda artı Extra Aggressive). Cautious sadece yüksek güvende tetiklenir; Aggressive biraz şüpheli dosyalarda da, yani daha fazla false positive."
+        },
+        {
+          "desc": "Detection seviyesi prevention seviyesiyle aynı veya daha güçlü olmalı. Tipik kurulum: daha agresif tespit et, daha temkinli engelle."
+        },
+        {
+          "desc": "Zararlı davranışı olurken öldüren IOA tabanlı anahtarlar; örneğin credential dumping veya şüpheli script çalıştırma."
+        }
+      ]
+    },
+    {
+      "title": "Detection & Alert'ler",
+      "sub": "kuyruğa ne düşer",
+      "desc": "Sensor davranışı bir IOA'ya veya ML modeline uyduğunda bir detection oluşur. Her biri triage için kullandığın bağlamla gelir.",
+      "children": [
+        {
+          "desc": "Critical, High, Medium, Low, Informational. Kuyruğu buna göre sırala, ama severity tek başına karar değildir."
+        },
+        {
+          "desc": "Her detection bir tactic (neden: örn. Credential Access) ve bir technique (nasıl: örn. T1003 OS Credential Dumping) adlandırır."
+        },
+        {
+          "desc": "IOA = süren davranış (örn. Office'in PowerShell başlatması). IOC = geride kalan statik iz (hash, IP, domain). Falcon detection'ları çoğunlukla IOA güdümlü."
+        },
+        {
+          "title": "Durum & atama",
+          "desc": "Alert'i kendine ata, new → in progress → closed olarak ilerlet ve sonucu kaydet (true positive, false positive, ignored)."
+        }
+      ]
+    },
+    {
+      "sub": "büyük resim",
+      "desc": "Falcon host'lar arasındaki ilişkili detection'ları bir incident altında gruplayabilir; böylece yirmi ayrı alert yerine tek bir saldırı görürsün.",
+      "children": [
+        {
+          "title": "Incident gruplama",
+          "desc": "Aynı aktör, technique veya zaman aralığıyla bağlı detection'lar, zaman çizelgesiyle tek bir incident'a bağlanır."
+        },
+        {
+          "desc": "Şu anda ne kadar aktif saldırı aktivitesi olduğunu gösteren kurum çapında bir tehdit puanı. Yükselen puan tek bir analiste değil ekibe bir sinyaldir."
+        },
+        {
+          "desc": "Bir incident'taki host, user, process ve detection'ların graf görünümü; saldırının ne kadar yayıldığını kapsamlamak için faydalı."
+        }
+      ]
+    },
+    {
+      "title": "Triage İş Akışı",
+      "sub": "L1 analist playbook'u",
+      "desc": "Bir SOC analistinin bir detection'ı karara çevirmek için izlediği tekrarlanabilir adımlar.",
+      "children": [
+        {
+          "title": "1 · Detection'ı oku",
+          "desc": "Ne tetiklendi, hangi host ve user'da, severity, tactic/technique ve tam zaman."
+        },
+        {
+          "title": "2 · Process tree'yi yürü",
+          "desc": "Parent → child zinciri. winword.exe → powershell.exe → rundll32.exe bu host için normal mi? Hikâyeyi çoğu zaman parent anlatır."
+        },
+        {
+          "title": "3 · Komut satırı & hash'ler",
+          "desc": "Encoded PowerShell, LOLBin'ler, garip dizinler (AppData, Temp). SHA256'yı threat intel'e karşı kontrol et."
+        },
+        {
+          "title": "4 · Host & user bağlamı",
+          "desc": "Sunucu mu laptop mu? Admin kullanıcı mı? Yeni bir yazılım dağıtımı mı var? Emin değilsen varlık sahibine sor."
+        },
+        {
+          "title": "5 · Aramayla kapsamla",
+          "desc": "Aynı hash, domain veya komut satırı başka host'larda göründü mü? Advanced Event Search kullan."
+        },
+        {
+          "title": "6 · Karar & escalation",
+          "desc": "True positive → playbook'a göre escalate et / müdahale et. False positive → gerekçeyle kapat ve tuning öner. Her şeyi belgele."
+        }
+      ]
+    },
+    {
+      "title": "Müdahale Aksiyonları",
+      "sub": "contain & remediate",
+      "desc": "Bir tehdit doğrulanınca Falcon müdahale ekibinin host üzerinde uzaktan işlem yapmasını sağlar. Bir bankada bu aksiyonlar genelde L2/L3 onayı ister.",
+      "children": [
+        {
+          "desc": "Host'u CrowdStrike cloud'u ve izin verilen iç IP'ler dışında ağdan keser. Sensor bağlı kalır, bu yüzden containment uzaktan kaldırılabilir."
+        },
+        {
+          "desc": "RTR: sensor üzerinden host'ta uzak bir shell. Process'leri ve ağ bağlantılarını listele, dosyalara göz at, dosya ve bellek çek, registry düzenle, script çalıştır."
+        },
+        {
+          "desc": "Üç seviye: Read-Only Analyst (etrafa bak: ls, ps, netstat…), Active Responder (get, kill, rm, reg değişikliklerini ekler), Administrator (put, run, runscript ekler). RTR'ın host'un response policy'sinde de açık olması gerekir."
+        },
+        {
+          "title": "Karantina & kill",
+          "desc": "Zararlı bir process'i öldür ve dosyayı karantinaya al; false positive çıkarsa karantinadaki dosyalar serbest bırakılabilir."
+        },
+        {
+          "desc": "Otomatik playbook'lar: örneğin kritik bir detection'da host'u contain et ve otomatik ticket aç."
+        }
+      ]
+    },
+    {
+      "title": "Event Search & Hunting",
+      "sub": "ham telemetri",
+      "desc": "Alert'lerin ötesinde tüm sensor event'leri aranabilir. Bugün bu Advanced Event Search; LogScale ve sorgu dili CQL üzerine kurulu.",
+      "children": [
+        {
+          "title": "CQL temelleri",
+          "desc": "Önce filtrele, sonra pipe: #event_simpleName=ProcessRollup2 | groupBy(SHA256HashData). Tag'li alanlar # ile başlar."
+        },
+        {
+          "desc": "Event türü. Yaygın olanlar: ProcessRollup2 (process başladı), DnsRequest, NetworkConnectIP4, UserLogon."
+        },
+        {
+          "title": "Process bağlama",
+          "desc": "Bir event'in ContextProcessId'si onu tetikleyen process'i gösterir; bir child'ın ParentProcessId'si parent'ının TargetProcessId'sine eşittir. Bir ağacı elle böyle yeniden kurarsın."
+        },
+        {
+          "title": "Saklama süresi",
+          "desc": "Ne kadar geriye arama yapabileceğin aboneliğe bağlı. 'Hiç olmadı' demeden önce pencereni bil."
+        },
+        {
+          "title": "Proaktif hunting",
+          "desc": "Bir alert olmadan saldırgan davranışı aramak; örneğin filo genelinde nadir parent-child çiftleri veya LOLBin kullanımı."
+        }
+      ]
+    },
+    {
+      "title": "Tuning & Exclusion'lar",
+      "sub": "gürültüyü güvenle azalt",
+      "desc": "False positive'ler kaçınılmaz; onları nasıl exclude ettiğin, aynı zamanda kör noktalar yaratıp yaratmadığını belirler.",
+      "children": [
+        {
+          "desc": "Güvenilir bir dizin veya sertifika için ML detection/prevention'ları durdurur. Event'ler yine kaydedilir."
+        },
+        {
+          "desc": "Belirli bir davranışsal detection'ı durdurur (örn. bilinen bir admin script'i için). Event'ler yine kaydedilir. OverWatch gibi bazı detection'lar exclude edilemez."
+        },
+        {
+          "desc": "En riskli olanı: sensor o dizini izlemeyi bırakır, yani çoğu event kaydedilmez bile. Olabildiğince dar tut ve python veya java gibi interpreter'ları asla exclude etme."
+        },
+        {
+          "title": "Özel IOA kuralları",
+          "desc": "Kendi davranışsal kuralların; örneğin belirli adlı bir process belirli bir komut satırı desenini çalıştırınca alert ver. Aksiyonlar: monitor, detect veya block."
+        },
+        {
+          "title": "IOC yönetimi",
+          "desc": "Kendi hash, domain veya IP'lerini bir aksiyonla yükle: allow, detect veya block."
+        }
+      ]
+    }
+  ],
+  "name": "Falcon SOC İş Akışı"
+}

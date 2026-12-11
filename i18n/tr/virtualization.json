@@ -1,0 +1,320 @@
+{
+  "title": "Sanallaştırma Kavram Haritası",
+  "subtitle": "Tek bir fiziksel sunucudan çok sayıda sanal sunucuya: hypervisor'lar, container'lar ve VMware ESXi. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: ör. Type 1, vSwitch, datastore…",
+  "rootLabel": "Sanallaştırma",
+  "rootTitle": "Sanallaştırma",
+  "rootDesc": "Sanallaştırma, donanım ile işletim sistemleri arasına bir yazılım katmanı koyarak tek bir fiziksel makinede birkaç izole bilgisayar çalıştırır. Modern bir veri merkezindeki neredeyse her sunucu sanaldır; bu yüzden 'bir sunucuyu' araştıran analist çoğu zaman VMware ESXi gibi bir hypervisor üzerindeki bir sanal makineye bakıyordur.",
+  "modules": [
+    {
+      "title": "Neden Sanallaştırma?",
+      "sub": "Amaç",
+      "desc": "Fiziksel sunucular eskiden her biri tek bir uygulama çalıştırır ve çoğu zaman boşta dururdu. Sanallaştırma tek bir makinenin CPU, bellek, disk ve ağını birçok izole sistem arasında paylaştırır.",
+      "children": [
+        {
+          "title": "Konsolidasyon",
+          "desc": "Bir avuç fiziksel host üzerinde onlarca sanal sunucu. Daha az donanım, güç, soğutma ve kabin alanı."
+        },
+        {
+          "title": "İzolasyon",
+          "desc": "Her sanal makinenin kendi işletim sistemi vardır. Birindeki çökme ya da ele geçirilme diğerlerini doğrudan etkilemez."
+        },
+        {
+          "title": "Hız",
+          "desc": "Yeni bir sunucu, donanım sipariş edip kabine takmak yerine birkaç dakikada bir template'ten oluşturulur; test sunucularının tek bir proje için açılabilmesinin nedeni budur."
+        },
+        {
+          "title": "Snapshot ve kurtarma",
+          "desc": "Bir değişiklikten önce makinenin durumunu kaydet, başarısız olursa geri dön. Bütün VM'ler dosya olarak yedeklenip geri yüklenebilir."
+        },
+        {
+          "title": "Taşınabilirlik ve erişilebilirlik",
+          "desc": "Çalışan VM'ler kesinti olmadan host'lar arasında taşınabilir ve bir host çökerse başka bir host'ta otomatik yeniden başlar. VM'ler bir felaket kurtarma lokasyonuna da kopyalanabilir."
+        },
+        {
+          "title": "Lab'lar",
+          "desc": "Gerçek sistemleri riske atmadan yamaları test etmek, eğitim ya da malware analizi için güvenli, atılabilir ortamlar."
+        }
+      ]
+    },
+    {
+      "title": "Sanal Makine",
+      "sub": "VM",
+      "desc": "Yazılımdan yapılmış eksiksiz bir bilgisayar: sanal CPU, bellek, disk ve ağ kartı; gerçek donanımdaymış gibi kendi işletim sistemini çalıştırır.",
+      "children": [
+        {
+          "title": "Host ve guest",
+          "desc": "Host fiziksel makinedir (ya da üzerindeki hypervisor). Guest VM içinde çalışan işletim sistemidir ve genellikle sanal olduğunu bilmez."
+        },
+        {
+          "title": "Sanal donanım",
+          "desc": "vCPU'lar, vRAM, sanal diskler, sanal ağ adaptörleri ve sanal BIOS/UEFI. Her biri fiziksel donanıma dokunmadan yeniden boyutlandırılabilir."
+        },
+        {
+          "title": "VM dosyalardan ibarettir",
+          "desc": "ESXi'de bir VM bir klasördür: .vmx yapılandırmayı, .vmdk diski, .nvram firmware ayarlarını, vmware.log VM'in logunu tutar. Dosyaları kopyalamak makineyi kopyalamaktır."
+        },
+        {
+          "title": "Snapshot",
+          "desc": "Diskin (ve isteğe bağlı olarak belleğin) bir andaki durumu. Değişikliklerden önce kullanışlıdır ama yedek değildir: aynı depolamada durur ve uzun tutulursa VM'i yavaşlatır."
+        },
+        {
+          "title": "Template ve clone",
+          "desc": "Template, aynı yeni VM'leri oluşturmak için kullanılan ana VM'dir. OVF/OVA, VM'leri platformlar arasında taşımak için taşınabilir formattır."
+        },
+        {
+          "title": "Guest araçları",
+          "desc": "Daha iyi performans, temiz kapanış ve guest'in IP'sini ve hostname'ini hypervisor'a bildirmek için guest içine kurulan sürücüler (VMware Tools, Hyper-V integration services)."
+        }
+      ]
+    },
+    {
+      "title": "Type 1 Hypervisor",
+      "sub": "Bare metal",
+      "desc": "Altında genel amaçlı bir işletim sistemi olmadan doğrudan fiziksel sunucuya kurulur. Hypervisor host'un işletim sistemidir.",
+      "children": [
+        {
+          "title": "Nasıl çalışır",
+          "desc": "Donanım → hypervisor → VM'ler. Hypervisor donanımla kendisi konuşur ve CPU'yu ve belleği VM'ler arasında zamanlar."
+        },
+        {
+          "title": "Örnekler",
+          "desc": "VMware ESXi, Microsoft Hyper-V, Xen ve Proxmox VE ile Nutanix AHV gibi KVM tabanlı platformlar."
+        },
+        {
+          "title": "Güçlü yanları",
+          "desc": "En iyi performans, küçük saldırı yüzeyi, yüksek kararlılık. Veri merkezleri ve production iş yükleri için yapılmıştır."
+        },
+        {
+          "title": "Ödünleşimler",
+          "desc": "Ayrılmış bir sunucu ister ve makinenin başına oturarak değil, bir web ya da yönetim konsolu üzerinden uzaktan yönetilir."
+        },
+        {
+          "title": "Hyper-V inceliği",
+          "desc": "Windows'ta etkinleştirildiğinde bile Hyper-V Type 1'dir: Windows'un altında yüklenir ve Windows kendisi ayrıcalıklı bir partition olarak çalışır."
+        }
+      ]
+    },
+    {
+      "title": "Type 2 Hypervisor",
+      "sub": "Hosted",
+      "desc": "Windows, macOS ya da Linux gibi normal bir işletim sisteminin üzerine uygulama olarak kurulur.",
+      "children": [
+        {
+          "title": "Nasıl çalışır",
+          "desc": "Donanım → host OS → hypervisor uygulaması → VM'ler. Her donanım isteği host işletim sisteminden geçer."
+        },
+        {
+          "title": "Örnekler",
+          "desc": "Oracle VirtualBox, VMware Workstation, VMware Fusion, Parallels Desktop."
+        },
+        {
+          "title": "Güçlü yanları",
+          "desc": "Dizüstüne kurması kolaydır; kişisel lab'lar, test, eğitim ve kendi OS'unun yanında başka bir OS çalıştırmak için idealdir."
+        },
+        {
+          "title": "Ödünleşimler",
+          "desc": "Ek katman daha düşük performans demektir ve VM'ler host OS'a bağlıdır; o çökerse ya da ele geçirilirse onlar da etkilenir."
+        }
+      ]
+    },
+    {
+      "title": "Container Sanallaştırma",
+      "sub": "OS seviyesi",
+      "desc": "Donanımı değil işletim sistemini sanallaştırır. Container'lar host'un kernel'ini paylaşır ve birbirlerinden yalnızca kernel özellikleriyle izole edilir. Ayrıntı için Containers & Kubernetes haritasına bak.",
+      "children": [
+        {
+          "title": "Nasıl çalışır",
+          "desc": "Donanım → host OS ve kernel → container runtime → container'lar. Her container bütün bir işletim sistemini değil yalnızca uygulamayı ve kütüphanelerini tutar."
+        },
+        {
+          "title": "İzolasyon mekanizması",
+          "desc": "Linux namespace'leri her container'a kendi process, ağ ve dosya sistemi görünümünü verir; cgroup'lar CPU'sunu ve belleğini sınırlar."
+        },
+        {
+          "title": "Örnekler",
+          "desc": "Docker, containerd, Podman ve onları ölçekte orkestre etmek için Kubernetes."
+        },
+        {
+          "title": "Güçlü yanları",
+          "desc": "Gigabyte yerine megabyte, saniyeler içinde açılır, host başına çok daha fazla iş yükü sığdırır ve her yerde aynı çalışır."
+        },
+        {
+          "title": "Ödünleşimler",
+          "desc": "VM'den daha zayıf izolasyon: bir kernel zafiyeti host'taki her container'ı etkileyebilir. Container'lar host'un kernel türünü kullanmak zorundadır; Linux container'ları bir Linux kernel'i ister."
+        }
+      ]
+    },
+    {
+      "title": "Yan Yana",
+      "sub": "Type 1 · Type 2 · Container",
+      "desc": "Temel farklar tek yerde: iş yükünün altında ne durur ve bu performans ile izolasyon için ne anlama gelir.",
+      "children": [
+        {
+          "title": "Ne sanallaştırılır",
+          "desc": "Type 1 ve Type 2 donanımı sanallaştırır, bu yüzden her VM tam bir OS çalıştırır. Container'lar OS'u sanallaştırır, bu yüzden tek bir kernel'i paylaşır."
+        },
+        {
+          "title": "Altta ne çalışır",
+          "desc": "Type 1: hypervisor'dan başka bir şey yok. Type 2: tam bir host OS. Container: host OS kernel'i artı bir runtime."
+        },
+        {
+          "title": "Performans ve boyut",
+          "desc": "Container'lar en hafifi, Type 1 fiziksel hıza yakın, Type 2 en çok ek yükü taşır."
+        },
+        {
+          "title": "İzolasyon gücü",
+          "desc": "Type 1 en güçlü, Type 2 host OS'a bağlı, container'lar ortak kernel yüzünden en zayıf."
+        },
+        {
+          "title": "Tipik kullanım",
+          "desc": "Type 1: production veri merkezleri. Type 2: kişisel lab'lar ve masaüstleri. Container'lar: microservice'ler ve cloud-native uygulamalar, çoğu zaman bir Type 1 hypervisor üzerindeki VM'lerin içinde."
+        }
+      ]
+    },
+    {
+      "title": "VMware ESXi",
+      "sub": "Nedir",
+      "desc": "VMware'in Type 1 hypervisor'ı ve kurumsal veri merkezlerinde en yaygın olanı. Çekirdeği VMkernel olan küçük, amaca özel bir OS; VM çalıştırmaktan başka bir şey yapmaz.",
+      "children": [
+        {
+          "title": "VMkernel",
+          "desc": "Host'taki her VM için CPU'yu zamanlayan, belleği yöneten ve depolama ile ağ I/O'sunu işleyen ESXi çekirdeği."
+        },
+        {
+          "title": "Host Client",
+          "desc": "Tek bir host'un web arayüzü; tarayıcıda host'un IP'si ve /ui yoluyla açılır. VM oluşturmak, ağı ve depolamayı yapılandırmak ve VM konsollarını açmak için kullanılır."
+        },
+        {
+          "title": "DCUI",
+          "desc": "Fiziksel sunucunun ekranındaki metin konsolu (F2); ilk kurulum için kullanılır: yönetim IP'si, root parolası, sorun giderme servislerini açmak."
+        },
+        {
+          "title": "vCenter Server",
+          "desc": "Birçok ESXi host'u için merkezi yönetim. Cluster'lar, vMotion (canlı taşıma), HA (host çöktüğünde otomatik yeniden başlatma), DRS (yük dengeleme) ve template'ler ekler."
+        },
+        {
+          "title": "vSphere",
+          "desc": "Ürün ailesinin adı: ESXi hypervisor'ları artı vCenter birlikte."
+        },
+        {
+          "title": "Sahiplik",
+          "desc": "Broadcom 2023'te VMware'i satın aldı ve lisanslamayı aboneliğe geçirdi; bu da bazı kurumları Proxmox, Nutanix ya da Hyper-V gibi alternatifleri değerlendirmeye itti."
+        }
+      ]
+    },
+    {
+      "title": "ESXi Ağı",
+      "sub": "vSwitch ve port group'lar",
+      "desc": "VM'ler host içindeki sanal switch'lere bağlanır; bunlar host'un gerçek ağ kartları üzerinden fiziksel ağa bağlanır.",
+      "children": [
+        {
+          "title": "Uplink'ler",
+          "desc": "Host'un fiziksel NIC'leri (vmnic0, vmnic1…). Sanal switch'i fiziksel ağa bağlarlar; iki ya da daha fazlası yedeklilik sağlar."
+        },
+        {
+          "title": "Standard vSwitch",
+          "desc": "Tek bir host'taki yazılım switch'i. vSwitch0 kurulum sırasında oluşturulur."
+        },
+        {
+          "title": "Port group",
+          "desc": "Bir vSwitch üzerinde ortak ayarları (genellikle bir VLAN ID'si) olan adlandırılmış port kümesi. Bir VM'in ağ adaptörü bir port group'a bağlanır ve bu, hangi ağ segmentinde olduğunu belirler."
+        },
+        {
+          "title": "VMkernel portu",
+          "desc": "VM'ler için değil host'un kendisi için bir ağ arayüzü: yönetim trafiği, vMotion, depolama. Yönetim IP'si burada yaşar."
+        },
+        {
+          "title": "Distributed switch",
+          "desc": "vCenter ile tek bir switch yapılandırması birçok host'a yayılır; böylece bir VM taşındığında aynı ağ ayarlarını korur."
+        }
+      ]
+    },
+    {
+      "title": "ESXi Depolama",
+      "sub": "Datastore'lar",
+      "desc": "VM dosyalarının yaşadığı yer. ESXi her tür depolamayı (yerel diskler, SAN, NAS) bir datastore olarak sunar.",
+      "children": [
+        {
+          "title": "Datastore",
+          "desc": "VM klasörlerini, ISO imajlarını ve template'leri tutan bir depolama kabı."
+        },
+        {
+          "title": "VMFS",
+          "desc": "VMware'in blok depolama (yerel diskler, Fibre Channel, iSCSI) için cluster dosya sistemi. Birkaç host aynı datastore'u aynı anda kullanabilir."
+        },
+        {
+          "title": "NFS / vSAN",
+          "desc": "NFS ağ dosya paylaşımlarını datastore olarak bağlar. vSAN birkaç host'un yerel disklerini tek bir ortak datastore'da birleştirir."
+        },
+        {
+          "title": "Thin ve thick",
+          "desc": "Thin disk yalnızca veri yazıldıkça alan kullanır; thick disk tüm boyutunu baştan ayırır. Thin alan kazandırır ama fazla taahhüt edilirse alanın bitmesi riskini taşır."
+        }
+      ]
+    },
+    {
+      "title": "VM Oluşturmak",
+      "sub": "Host Client adımları",
+      "desc": "ESXi Host Client'taki temel akış. vCenter aynı sihirbazı ek yerleştirme seçenekleriyle sunar.",
+      "children": [
+        {
+          "title": "1. Sihirbazı başlat",
+          "desc": "Virtual Machines → Create / Register VM → Create a new virtual machine."
+        },
+        {
+          "title": "2. Ad ve guest OS",
+          "desc": "VM'e bir ad ver, uyumluluk sürümünü seç ve ESXi uygun sanal donanımı seçsin diye guest OS ailesini ve sürümünü belirle."
+        },
+        {
+          "title": "3. Depolama",
+          "desc": "VM'in klasörünü ve disklerini tutacak datastore'u seç."
+        },
+        {
+          "title": "4. Donanımı özelleştir",
+          "desc": "vCPU'ları, belleği, disk boyutunu ve thin/thick provisioning'i, ağ adaptörü türünü (VMXNET3) ve port group'u ayarla ve bir datastore'daki kurulum ISO'sunu CD/DVD sürücüsüne bağla."
+        },
+        {
+          "title": "5. OS'u kur",
+          "desc": "Aç, web konsolunu aç ve guest işletim sistemini ISO'dan fiziksel bir makinedeki gibi kur."
+        },
+        {
+          "title": "6. Kurulumu bitir",
+          "desc": "VMware Tools'u kur, IP adresini ayarla, yamala ve daha fazla kopya gerekecekse bir snapshot al ya da template'e çevir."
+        }
+      ]
+    },
+    {
+      "title": "SOC'ta ESXi",
+      "sub": "Neden önemli",
+      "desc": "Tek bir ESXi host'u onlarca kritik sunucu çalıştırabilir; bu yüzden bir ağdaki en değerli hedeflerden biridir ve kendi izlemesini ister.",
+      "children": [
+        {
+          "title": "Yüksek değerli hedef",
+          "desc": "Hypervisor'ı ele geçirmek üzerindeki her VM'e aynı anda ulaşmaktır. Birkaç ransomware grubu VM disk dosyalarını doğrudan şifreleyen ESXi'ye özel sürümler çıkarıyor."
+        },
+        {
+          "title": "Görünürlük boşluğu",
+          "desc": "Standart endpoint agent'ları ESXi host'unun kendisinde değil guest VM'lerin içinde çalışır. Host etkinliği esas olarak ESXi ve vCenter loglarıyla görünür."
+        },
+        {
+          "title": "Toplanacak loglar",
+          "desc": "ESXi syslog'unu SIEM'e ilet: hostd.log (yönetim aksiyonları), vmkernel.log, auth.log ve shell.log (girişler ve shell komutları), artı vCenter event'leri."
+        },
+        {
+          "title": "Neyi izlemeli",
+          "desc": "Host Client'a ya da SSH'a olağandışı kaynaklardan girişler, SSH'ın ya da ESXi shell'inin açılması, yeni yerel hesaplar, toplu VM kapatmaları ve snapshot ya da datastore silmeleri."
+        },
+        {
+          "title": "Sertleştirme",
+          "desc": "Yönetim arayüzleri yalnızca izole bir yönetim ağında, SSH varsayılan olarak kapalı, lockdown mode, hızlı yamalama ve MFA'lı isimli hesaplara bağlı vCenter erişimi."
+        },
+        {
+          "title": "Forensics",
+          "desc": "Bellekli bir snapshot çalışan bir VM'in RAM'ini ve diskini kapatmadan yakalar; bir soruşturma sırasında işe yarar kanıt."
+        }
+      ]
+    }
+  ],
+  "name": "Sanallaştırma"
+}

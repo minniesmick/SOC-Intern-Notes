@@ -1,0 +1,295 @@
+{
+  "id": "falcon-ops",
+  "slug": "falcon-ops",
+  "emoji": "🎯",
+  "accent": "#e0333f",
+  "accentDim": "#4a1b20",
+  "title": "Falcon SOC Workflow",
+  "subtitle": "How a SOC analyst actually works in Falcon: sensor, policies, alerts, triage, response, hunting. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. containment, RTR, CQL…",
+  "rootLabel": "Falcon in the SOC",
+  "rootTitle": "Falcon from the analyst's seat",
+  "rootDesc": "The companion to the product map (🦅). That one shows what Falcon is made of; this one shows how you use it day to day: from the sensor on the host, through policies and detections, to triage, response, hunting and tuning.",
+  "modules": [
+    {
+      "id": "sensor",
+      "tag": "M1",
+      "title": "Sensor & Cloud",
+      "sub": "architecture",
+      "desc": "One lightweight sensor per host streams telemetry to the CrowdStrike cloud, where Threat Graph correlates it. Heavy analysis happens in the cloud, not on the endpoint.",
+      "children": [
+        {
+          "title": "Kernel + user mode",
+          "desc": "On Windows the sensor includes a kernel-mode driver, so it sees process, file, registry and network activity at a low level. Powerful, but a faulty update at this level can crash the OS."
+        },
+        {
+          "title": "AID & CID",
+          "desc": "AID = Agent ID, unique per installed sensor (per host). CID = Customer ID, your company's tenant. You will see aid in almost every event and query."
+        },
+        {
+          "title": "Threat Graph",
+          "desc": "CrowdStrike's cloud graph database. It links events across hosts and time, which is what makes process trees and cross-host correlation possible."
+        },
+        {
+          "title": "Rapid Response Content",
+          "desc": "Detection content pushed from the cloud separately from sensor versions. The 19 July 2024 global outage came from a faulty content update of this kind, not from a sensor upgrade."
+        },
+        {
+          "title": "Reduced Functionality Mode",
+          "desc": "RFM: the sensor runs with limited protection, e.g. after an unsupported kernel/OS update. Hosts in RFM are a visibility gap worth reporting."
+        },
+        {
+          "title": "Tamper protection",
+          "desc": "Stops users or malware from stopping or uninstalling the sensor. Removing it needs a maintenance token."
+        }
+      ]
+    },
+    {
+      "id": "console",
+      "tag": "M2",
+      "title": "Console & Access",
+      "sub": "who can do what",
+      "desc": "The Falcon web console groups features into apps (hosts, detections, investigate, response, configuration). What you see and can click depends on your role.",
+      "children": [
+        {
+          "title": "Host management",
+          "desc": "The list of all hosts with sensor version, OS, last seen, group membership and containment status. First stop to get context on a machine."
+        },
+        {
+          "title": "Roles (RBAC)",
+          "desc": "Permissions come from assigned roles (analyst, responder, admin…). Least privilege: most interns and L1 analysts get read-only access."
+        },
+        {
+          "title": "Read-only analyst",
+          "desc": "Can view hosts, detections and search events, but cannot contain hosts, change policies or run active response commands."
+        },
+        {
+          "title": "Falcon API",
+          "desc": "OAuth2 API clients with scoped permissions. Used by SOAR, SIEM integrations and tools like PSFalcon / FalconPy."
+        }
+      ]
+    },
+    {
+      "id": "policies",
+      "tag": "M3",
+      "title": "Host Groups & Policies",
+      "sub": "configuration",
+      "desc": "Settings are never applied host by host. Hosts are placed in groups, and policies are assigned to groups.",
+      "children": [
+        {
+          "title": "Static vs dynamic groups",
+          "desc": "Static: hosts added by hand (by hostname or AID). Dynamic: membership follows rules such as OS, platform, hostname pattern or sensor tag."
+        },
+        {
+          "title": "Policy precedence",
+          "desc": "A host can sit in many groups. For each policy type it gets the highest-precedence policy among its groups; the default policy applies when nothing else matches."
+        },
+        {
+          "title": "Prevention policy",
+          "desc": "Decides what Falcon only detects and what it also blocks: ML levels, behavioral preventions, quarantine and more."
+        },
+        {
+          "title": "Response policy",
+          "desc": "Controls Real Time Response: whether RTR is on for those hosts and which command sets are allowed."
+        },
+        {
+          "title": "Sensor update policy",
+          "desc": "Controls which sensor build hosts run, e.g. N-1 or N-2 (one or two releases behind latest), so new builds reach critical servers last."
+        }
+      ]
+    },
+    {
+      "id": "prevent",
+      "tag": "M4",
+      "title": "Prevention Settings",
+      "sub": "detect vs block",
+      "desc": "Inside a prevention policy, each protection has its own switch or slider. Detection can be stricter than prevention, never the other way round.",
+      "children": [
+        {
+          "title": "Cloud ML vs Sensor ML",
+          "desc": "Machine learning runs in two places: on the sensor (works offline) and in the cloud (more context). Each has its own thresholds."
+        },
+        {
+          "title": "Sensitivity levels",
+          "desc": "Disabled, Cautious, Moderate, Aggressive (plus Extra Aggressive for some settings). Cautious fires only on high confidence; Aggressive also on slightly suspicious files, so more false positives."
+        },
+        {
+          "title": "Detect ≥ Prevent",
+          "desc": "The detection level must be the same as or stronger than the prevention level. Typical setup: detect more aggressively, block more cautiously."
+        },
+        {
+          "title": "Behavioral preventions",
+          "desc": "IOA-based toggles that kill malicious behavior as it happens, e.g. credential dumping or suspicious script execution."
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "tag": "M5",
+      "title": "Detections & Alerts",
+      "sub": "what lands in the queue",
+      "desc": "A detection is created when sensor behavior matches an IOA or ML model. Each one comes with context you use for triage.",
+      "children": [
+        {
+          "title": "Severity",
+          "desc": "Critical, High, Medium, Low, Informational. Sort the queue by it, but severity alone is not the verdict."
+        },
+        {
+          "title": "MITRE ATT&CK mapping",
+          "desc": "Every detection names a tactic (why: e.g. Credential Access) and a technique (how: e.g. T1003 OS Credential Dumping)."
+        },
+        {
+          "title": "IOA vs IOC",
+          "desc": "IOA = behavior in progress (e.g. Office spawning PowerShell). IOC = static artifact left behind (hash, IP, domain). Falcon detections are mostly IOA-driven."
+        },
+        {
+          "title": "Status & assignment",
+          "desc": "Assign the alert to yourself, move it through new → in progress → closed, and record the outcome (true positive, false positive, ignored)."
+        }
+      ]
+    },
+    {
+      "id": "incidents",
+      "tag": "M6",
+      "title": "Incidents",
+      "sub": "the bigger picture",
+      "desc": "Falcon can group related detections across hosts into an incident, so you see one attack instead of twenty separate alerts.",
+      "children": [
+        {
+          "title": "Incident grouping",
+          "desc": "Detections tied by the same actor, technique or timeframe are linked into one incident with a timeline."
+        },
+        {
+          "title": "CrowdScore",
+          "desc": "An organization-wide threat score showing how much active attack activity is going on right now. A rising score is a signal to the team, not to one analyst."
+        },
+        {
+          "title": "Incident workbench",
+          "desc": "Graph view of hosts, users, processes and detections in an incident; useful for scoping how far an attack spread."
+        }
+      ]
+    },
+    {
+      "id": "triage",
+      "tag": "M7",
+      "title": "Triage Workflow",
+      "sub": "L1 analyst playbook",
+      "desc": "The repeatable steps a SOC analyst follows to turn a detection into a decision.",
+      "children": [
+        {
+          "title": "1 · Read the detection",
+          "desc": "What fired, on which host and user, severity, tactic/technique, and the exact time."
+        },
+        {
+          "title": "2 · Walk the process tree",
+          "desc": "Parent → child chain. Is winword.exe → powershell.exe → rundll32.exe normal for this host? The parent often tells the story."
+        },
+        {
+          "title": "3 · Command line & hashes",
+          "desc": "Encoded PowerShell, LOLBins, odd paths (AppData, Temp). Check the SHA256 against threat intel."
+        },
+        {
+          "title": "4 · Host & user context",
+          "desc": "Is it a server or a laptop? Admin user? New software rollout? Ask the asset owner when unsure."
+        },
+        {
+          "title": "5 · Scope with search",
+          "desc": "Did the same hash, domain or command line appear on other hosts? Use Advanced Event Search."
+        },
+        {
+          "title": "6 · Verdict & escalation",
+          "desc": "True positive → escalate / respond per the playbook. False positive → close with a reason and suggest tuning. Document everything."
+        }
+      ]
+    },
+    {
+      "id": "response",
+      "tag": "M8",
+      "title": "Response Actions",
+      "sub": "contain & remediate",
+      "desc": "Once a threat is confirmed, Falcon lets responders act on the host remotely. In a bank these actions usually need L2/L3 approval.",
+      "children": [
+        {
+          "title": "Network containment",
+          "desc": "Cuts the host off the network except for the CrowdStrike cloud and any allowed internal IPs. The sensor stays connected, so containment can be lifted remotely."
+        },
+        {
+          "title": "Real Time Response",
+          "desc": "RTR: a remote shell on the host through the sensor. List processes and network connections, browse files, pull files and memory, edit registry, run scripts."
+        },
+        {
+          "title": "RTR roles",
+          "desc": "Three levels: Read-Only Analyst (look around: ls, ps, netstat…), Active Responder (adds get, kill, rm, reg changes), Administrator (adds put, run, runscript). RTR must also be enabled in the host's response policy."
+        },
+        {
+          "title": "Quarantine & kill",
+          "desc": "Kill a malicious process and quarantine the file; quarantined files can be released if it was a false positive."
+        },
+        {
+          "title": "Fusion SOAR workflows",
+          "desc": "Automated playbooks: e.g. on a critical detection, contain the host and open a ticket automatically."
+        }
+      ]
+    },
+    {
+      "id": "hunting",
+      "tag": "M9",
+      "title": "Event Search & Hunting",
+      "sub": "raw telemetry",
+      "desc": "Beyond alerts, all sensor events can be searched. Today this is Advanced Event Search, built on LogScale and its query language (CQL).",
+      "children": [
+        {
+          "title": "CQL basics",
+          "desc": "Filter first, then pipe: #event_simpleName=ProcessRollup2 | groupBy(SHA256HashData). Tagged fields start with #."
+        },
+        {
+          "title": "#event_simpleName",
+          "desc": "The event type. Common ones: ProcessRollup2 (process started), DnsRequest, NetworkConnectIP4, UserLogon."
+        },
+        {
+          "title": "Process linking",
+          "desc": "An event's ContextProcessId points to the process that caused it; a child's ParentProcessId matches its parent's TargetProcessId. This is how you rebuild a tree by hand."
+        },
+        {
+          "title": "Retention",
+          "desc": "How far back you can search depends on the subscription. Know your window before claiming 'it never happened'."
+        },
+        {
+          "title": "Proactive hunting",
+          "desc": "Searching for attacker behavior without an alert, e.g. rare parent-child pairs or LOLBin use across the fleet."
+        }
+      ]
+    },
+    {
+      "id": "tuning",
+      "tag": "M10",
+      "title": "Tuning & Exclusions",
+      "sub": "reduce noise safely",
+      "desc": "False positives are inevitable; how you exclude them decides whether you also create blind spots.",
+      "children": [
+        {
+          "title": "ML exclusion",
+          "desc": "Stops ML detections/preventions for a trusted path or certificate. Events are still recorded."
+        },
+        {
+          "title": "IOA exclusion",
+          "desc": "Stops one specific behavioral detection (e.g. for a known admin script). Events are still recorded. Some detections, such as OverWatch, cannot be excluded."
+        },
+        {
+          "title": "Sensor visibility exclusion",
+          "desc": "The riskiest: the sensor stops watching that path, so most events are not even recorded. Keep as narrow as possible and never exclude interpreters like python or java."
+        },
+        {
+          "title": "Custom IOA rules",
+          "desc": "Your own behavioral rules, e.g. alert when a process with a given name runs a given command-line pattern. Actions: monitor, detect or block."
+        },
+        {
+          "title": "IOC management",
+          "desc": "Upload your own hashes, domains or IPs with an action: allow, detect or block."
+        }
+      ]
+    }
+  ],
+  "url": "https://claude.ai/artifact/Spb7VYNceTBshvLytVXaes",
+  "name": "Falcon SOC Workflow"
+}

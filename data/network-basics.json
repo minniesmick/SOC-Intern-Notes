@@ -358,5 +358,6 @@
         }
       ]
     }
-  ]
+  ],
+  "name": "IP, DNS, Ports & Services"
 }

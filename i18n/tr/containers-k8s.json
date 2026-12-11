@@ -1,0 +1,210 @@
+{
+  "title": "Container & Kubernetes Kavram Haritası",
+  "subtitle": "Docker, Kubernetes ve etraflarındaki güvenlik katmanları. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. CNI, eBPF, pod, admission…",
+  "rootLabel": "Containers & K8s",
+  "rootTitle": "Container & Kubernetes",
+  "rootDesc": "Container'lar bir uygulamayı bağımlılıklarıyla paketler ve paylaşılan bir kernel üzerinde izole çalıştırır. Kubernetes binlercesini çok sayıda host'a dağıtarak yönetir. Buradaki her katman bir öncekinin üstüne kurulur; temelden başla ve dışa doğru ilerle, çünkü güvenlik konuları ancak mimari oturunca anlam kazanır.",
+  "modules": [
+    {
+      "title": "Container Temelleri",
+      "sub": "Temeller",
+      "desc": "Container küçük bir VM değildir. Host üzerinde kernel özellikleriyle çevrilmiş normal bir process'tir; container escape'in anlamlı, VM escape'in daha nadir bir risk olmasının sebebi tam olarak bu.",
+      "children": [
+        {
+          "desc": "VM kendi kernel'ini getirir ve bir OS boot eder. Container host kernel'ini paylaşır ve sadece process'i izole eder; çok daha hafif ama daha zayıf bir sınır."
+        },
+        {
+          "desc": "Bir process'e PID, network, mount ve user'lar için kendi görünümünü veren kernel özelliği. Buradaki 'izolasyon' gerçekte bu demek."
+        },
+        {
+          "desc": "Control group'lar: bir container'ın ne kadar CPU, bellek ve I/O tüketebileceğine kernel'in koyduğu sınır. Görünürlük değil kaynak izolasyonu."
+        },
+        {
+          "title": "Image katmanları",
+          "desc": "Image, runtime'da üstüne ince yazılabilir bir katman eklenen salt okunur katmanlar yığınıdır. Üst katmanda silinen dosyalar alttaki katmanlarda hâlâ durur; secret'lar image'lardan böyle sızar."
+        }
+      ]
+    },
+    {
+      "title": "Docker Mimarisi",
+      "sub": "Engine",
+      "desc": "Günlük olarak dokunduğun parçalar: image build eden ve container çalıştıran bir daemon ile konuşan client, registry'lerden çekip onlara push'layarak.",
+      "children": [
+        {
+          "desc": "Değişmez şablon: dosya sistemi artı metadata. Bir kez build edilir, her yerde çalışır."
+        },
+        {
+          "desc": "Bir image'ın çalışan örneği; container ile birlikte kaybolan kendi yazılabilir katmanına sahiptir."
+        },
+        {
+          "desc": "Build tarifi. Her talimat bir katman oluşturur; build argümanı olarak verilen secret'ların history'ye gömülmesinin sebebi bu."
+        },
+        {
+          "desc": "Image'ların saklanıp dağıtıldığı yer: herkese açık Docker Hub ya da kurum içinde private bir registry."
+        },
+        {
+          "desc": "Asıl işi yapan ayrıcalıklı process. Socket'ini bir container'a mount etmek, o container'a host'ta pratikte root vermektir."
+        }
+      ]
+    },
+    {
+      "title": "Runtime Standartları",
+      "sub": "OCI / CRI",
+      "desc": "Farklı araçların birlikte çalışmasını sağlayan spesifikasyonlar. Hiçbiri ürün değil; ürünlerin uyguladığı sözleşmeler.",
+      "children": [
+        {
+          "desc": "Open Container Initiative: bir image'ın nasıl build edildiğini ve bir container'ın nasıl çalıştırıldığını standartlaştırır. runc ve crun tarafından uygulanır."
+        },
+        {
+          "desc": "Container Runtime Interface: kubelet'in bir runtime ile nasıl konuştuğu. containerd ve CRI-O tarafından uygulanır."
+        },
+        {
+          "desc": "Container Network Interface: bir pod'un ağa nasıl bağlandığı. Calico, Cilium ve Flannel tarafından uygulanır. Aşağıda kendi modülünde anlatılıyor."
+        }
+      ]
+    },
+    {
+      "title": "Kubernetes Nesneleri",
+      "sub": "Ne deploy edersin",
+      "desc": "YAML ile yazdığın yapı taşları. Kubernetes deklaratiftir: istenen durumu tarif edersin, controller'lar gerçeği ona uydurmaya çalışır.",
+      "children": [
+        {
+          "desc": "Deploy edilebilen en küçük birim: network namespace ve storage paylaşan bir veya daha fazla container. Aynı pod'daki container'lar birbirine localhost üzerinden ulaşır."
+        },
+        {
+          "desc": "Belirtilen sayıda pod replikasını çalışır tutar ve rolling update'leri yönetir."
+        },
+        {
+          "desc": "Değişen bir pod kümesinin önünde sabit bir ağ kimliği ve DNS adı. İçeride ClusterIP, dışarı açmak için NodePort veya LoadBalancer."
+        },
+        {
+          "desc": "Cluster'ın mantıksal bir bölümü; çoğu RBAC kuralı ve kotanın kapsandığı sınır."
+        },
+        {
+          "desc": "Runtime'da enjekte edilen konfigürasyon ve credential'lar. Secret'lar varsayılan olarak sadece base64 ile kodlanır, şifrelenmez; at-rest şifreleme bilinçli olarak açılmalıdır."
+        }
+      ]
+    },
+    {
+      "sub": "Beyin",
+      "desc": "Cluster'ı çalıştıran bileşenler. Control plane'in ele geçirilmesi üzerinde çalışan her şeyin ele geçirilmesidir; endpoint'leri ve credential'ları bu yüzden tek bir iş yükünden daha önemlidir.",
+      "children": [
+        {
+          "desc": "Tek ön kapı; insan ya da makine her istek ondan geçer. Authentication, authorization ve admission hepsi burada olur."
+        },
+        {
+          "desc": "Secret'lar dahil tüm cluster durumunu tutan key-value store. etcd'ye okuma erişimi, cluster'daki her credential'a okuma erişimi demektir."
+        },
+        {
+          "desc": "Her yeni pod'un hangi node'a düşeceğine kaynaklara, affinity'ye ve taint'lere göre karar verir."
+        },
+        {
+          "desc": "Gerçek durumu beyan edilen duruma doğru iten reconciliation döngülerini çalıştırır."
+        },
+        {
+          "desc": "Her node'da container'ları gerçekten başlatan ve geri raporlayan agent. Bir pod ağa ihtiyaç duyunca CNI plugin'ini çağırır."
+        }
+      ]
+    },
+    {
+      "title": "Ağ — CNI",
+      "sub": "Pod bağlantısı",
+      "desc": "CNI bir ürün değil bir spesifikasyon: runtime'ın bir pod'u ağa nasıl bağladığına dair sözleşme. Plugin IP'yi atar ve pod'u bağlar; policy'ye kendi başına karar vermez.",
+      "children": [
+        {
+          "desc": "IP Address Management: her pod'a çakışmadan benzersiz bir adres vermek. Genelde private bir cluster aralığından."
+        },
+        {
+          "desc": "Sanal kablo: bir ucu pod'un network namespace'inde, diğeri host'ta, oradan köprülenir."
+        },
+        {
+          "desc": "Node'lar arası trafik ya kapsüllenmiş bir tünelden geçer (Flannel'ın yaptığı gibi VXLAN) ya da doğal olarak route edilir (Calico'nun yapabildiği gibi BGP)."
+        },
+        {
+          "desc": "Kurumsal varsayılan: native routing, güçlü NetworkPolicy desteği, olgun ve yaygın."
+        },
+        {
+          "desc": "eBPF tabanlı, trafiği iptables yerine kernel içinde filtreler. L7'ye (HTTP) kadar policy ve Hubble ile derin gözlemlenebilirlik; bir SOC için en ilginç olanı."
+        }
+      ]
+    },
+    {
+      "title": "Policy & Erişim Kontrolü",
+      "sub": "Korkuluklar",
+      "desc": "Cluster'da kim ne yapabilir, hangi pod hangisiyle konuşabilir ve neye kabul izni verilir. Buradaki eksik policy, tek bir ele geçirilmiş pod'u cluster çapında bir incident'a çeviren şeydir.",
+      "children": [
+        {
+          "desc": "API server üzerinde rol tabanlı erişim kontrolü. Aşırı geniş role'ler, özellikle gelişigüzel dağıtılan cluster-admin, bir cluster incelemesindeki en yaygın bulgu."
+        },
+        {
+          "desc": "Hangi pod'un hangisine ulaşabileceğini beyan eder. Yoksa her pod diğer her pod'la konuşabilir: var olan en kolay lateral movement yolu. Kuralı sen yazarsın, CNI uygular."
+        },
+        {
+          "desc": "İstekleri authentication'dan sonra ama kalıcı hale gelmeden önce yakalar; uyumsuz bir iş yükünü doğrudan reddedebilen kapı. Burada OPA/Gatekeeper ve Kyverno policy motorları kullanılır."
+        },
+        {
+          "desc": "PodSecurityPolicy'nin halefi. Namespace bazında uygulanan üç profil: privileged, baseline, restricted."
+        },
+        {
+          "desc": "Bir pod'un API server'a karşı kullandığı kimlik. Ele geçirilmiş bir pod'a otomatik mount edilen token'lar, cluster'ın derinliklerine doğrudan bir yol."
+        }
+      ]
+    },
+    {
+      "title": "Image & Tedarik Zinciri",
+      "sub": "Build zamanı",
+      "desc": "Container ele geçirmelerinin çoğu runtime'dan önce başlar: ne build edildiğinde, neyden build edildiğinde ve birinin bunu doğrulayıp doğrulamadığında. Doğrudan OWASP A03'e karşılık gelir.",
+      "children": [
+        {
+          "desc": "Trivy, Grype ve Clair image katmanlarını zafiyet veritabanlarına karşı kontrol eder. Sadece deploy'da bir kez değil, CI'da çalıştır."
+        },
+        {
+          "title": "Minimal / distroless base",
+          "desc": "Base image ne kadar küçükse saldırı yüzeyi o kadar küçük, triage edilecek CVE o kadar az. Shell yoksa saldırgan için de shell yok."
+        },
+        {
+          "desc": "Cosign ve Notary image'ları imzalar, böylece cluster kökeni doğrulayabilir; imzasız image'ları reddeden bir admission kuralıyla eşleştirilir."
+        },
+        {
+          "desc": "Production'a gelişigüzel public tag'ler çekmek yerine image'ların nereden geldiğini kontrol etmek."
+        }
+      ]
+    },
+    {
+      "title": "Runtime Güvenliği",
+      "sub": "Tespit",
+      "desc": "Container'ların çalışırken gerçekte ne yaptığını izlemek ve yapmalarına izin verilenleri kısıtlamak. Container güvenliğinin SOC ile buluştuğu yer burası.",
+      "children": [
+        {
+          "desc": "Modül yüklemeden kernel içinde sandbox'lı programlar çalıştırır; önce bir verifier kontrol eder. Cilium, Falco ve Tetragon'un altındaki motor; bir process'in kaçamayacağı syscall seviyesinde görünürlük."
+        },
+        {
+          "desc": "eBPF üzerine kurulu runtime tehdit tespiti; container içinde bir shell açılması gibi şüpheli syscall davranışında alert verir."
+        },
+        {
+          "desc": "Bir container'ın hangi syscall'lara ve dosyalara dokunabileceğini kısıtlayan kernel seviyesinde profiller. Varsayılan olarak reddetmek, sonradan tespit etmekten iyidir."
+        },
+        {
+          "desc": "Privileged bir container ya da CAP_SYS_ADMIN verilmiş bir container, host ile arasındaki sınırı fiilen ortadan kaldırmıştır."
+        },
+        {
+          "desc": "Host'a kaçış: mount edilmiş bir Docker socket, bir kernel exploit'i veya fazla verilmiş capability'ler yoluyla. Buradaki diğer tüm kontrollerin önlemek için var olduğu sonuç."
+        }
+      ]
+    },
+    {
+      "sub": "Daha güçlü izolasyon",
+      "desc": "Paylaşılan kernel izolasyonu yetmediğinde: güvenilmeyen veya çok kiracılı iş yüklerini, altında gerçek bir sınırla, biraz performans pahasına çalıştırmak.",
+      "children": [
+        {
+          "desc": "Syscall'ları user-space bir kernel'de yakalar; container host kernel'iyle hiç doğrudan konuşmaz."
+        },
+        {
+          "desc": "Her container'ı hafif bir VM içinde çalıştırır; container biçiminde bir arayüzle VM seviyesinde izolasyon."
+        }
+      ]
+    }
+  ],
+  "name": "Container'lar & Kubernetes"
+}

@@ -1,0 +1,315 @@
+{
+  "id": "home-lab",
+  "slug": "home-lab",
+  "emoji": "🧪",
+  "accent": "#39c5cf",
+  "accentDim": "#123a3d",
+  "rootFill": "#101b1d",
+  "openFill": "#12191b",
+  "h1": "🧪 homelab --soc",
+  "title": "Home Lab",
+  "meta": "An interactive bubble concept map of building a cybersecurity home lab: hypervisors, network design, an Active Directory lab, SIEM such as Wazuh and Splunk Free, EDR and Sysmon telemetry, attack simulation and vulnerable practice machines. Tap modules to expand concepts and read short explanations. Dark theme with draggable bubbles and a search box. A study note in a series of security concept maps.",
+  "subtitle": "A small, isolated network at home where you can attack, log and detect safely. What to build, with what, and what to practise. Tap a bubble.",
+  "searchPlaceholder": "Search: e.g. Wazuh, Sysmon, Atomic…",
+  "rootLabel": "Home Lab",
+  "rootTitle": "Break it, log it, detect it",
+  "rootDesc": "A home lab is your own small network of virtual machines: a few Windows hosts and a domain controller, an attacker box, and a SIEM collecting their logs. You run real attacks against your own machines, then find them in the logs and write detections. It is the fastest way to connect what you read about attacks to what you see in a SOC console.",
+  "modules": [
+    {
+      "id": "hw",
+      "tag": "M1",
+      "title": "Hardware",
+      "sub": "what you need",
+      "desc": "You do not need a server rack. A decent laptop or desktop is enough to start.",
+      "children": [
+        {
+          "title": "RAM first",
+          "desc": "RAM limits how many VMs run at once. 16 GB runs a small lab (DC + 1 client + Kali); 32 GB or more is comfortable with a SIEM added."
+        },
+        {
+          "title": "SSD storage",
+          "desc": "VMs on an SSD boot and snapshot much faster. Plan 40 to 80 GB per Windows VM and more for a SIEM that keeps logs."
+        },
+        {
+          "title": "CPU virtualization",
+          "desc": "Intel VT-x or AMD-V must be enabled in BIOS/UEFI. Without it hypervisors are slow or refuse to run 64-bit guests."
+        },
+        {
+          "title": "Mini PC / old desktop",
+          "desc": "A second, always-on machine (used mini PC or retired office desktop) running Proxmox lets the lab run without slowing your main PC."
+        },
+        {
+          "title": "Cloud option",
+          "desc": "Azure, AWS or GCP free credits can host labs, but costs grow if you forget VMs running, and attack traffic may break the provider's rules."
+        }
+      ]
+    },
+    {
+      "id": "hv",
+      "tag": "M2",
+      "title": "Hypervisors",
+      "sub": "where VMs live",
+      "desc": "Software that runs several virtual machines on one physical computer.",
+      "children": [
+        {
+          "title": "Type 1 vs Type 2",
+          "desc": "Type 1 runs directly on hardware (Proxmox, ESXi, Hyper-V Server). Type 2 runs as an app on your OS (VirtualBox, VMware Workstation). Type 2 is easiest to start with."
+        },
+        {
+          "title": "VirtualBox",
+          "desc": "Free and cross-platform. Many prebuilt vulnerable VMs ship as VirtualBox images (.ova)."
+        },
+        {
+          "title": "VMware Workstation Pro",
+          "desc": "Free for personal use since 2024. Solid networking features and snapshots."
+        },
+        {
+          "title": "Hyper-V",
+          "desc": "Built into Windows Pro/Enterprise. Note it can conflict with other hypervisors on the same machine."
+        },
+        {
+          "title": "Proxmox VE",
+          "desc": "Free Type 1 hypervisor with a web UI, good for a dedicated lab box. Supports VMs and lightweight LXC containers."
+        },
+        {
+          "title": "Snapshots",
+          "desc": "Save a VM's state before an attack or malware run and roll back in seconds. The most important lab habit."
+        }
+      ]
+    },
+    {
+      "id": "net",
+      "tag": "M3",
+      "title": "Lab Network",
+      "sub": "keep it isolated",
+      "desc": "Attacks and malware must not leak into your home network or the internet.",
+      "children": [
+        {
+          "title": "Host-only / internal",
+          "desc": "VM network modes that let VMs talk to each other (and optionally the host) but not to your home LAN. The default for attack labs."
+        },
+        {
+          "title": "NAT",
+          "desc": "VMs reach the internet through the host but are not reachable from outside. Use it for updates and installs, then switch off for risky work."
+        },
+        {
+          "title": "pfSense / OPNsense",
+          "desc": "Free firewall distributions run as a VM in front of the lab: separate subnets, firewall rules, and a place to collect network logs."
+        },
+        {
+          "title": "Segmentation",
+          "desc": "e.g. one subnet for the domain, one for the attacker, one for the SIEM, like a small company. Lets you practise lateral movement and firewall rules."
+        },
+        {
+          "title": "Malware hygiene",
+          "desc": "Real malware only in a fully isolated network, no shared folders or clipboard, and revert snapshots afterwards."
+        }
+      ]
+    },
+    {
+      "id": "ad",
+      "tag": "M4",
+      "title": "AD Lab",
+      "sub": "a mini company",
+      "desc": "Most corporate attacks go through Active Directory, so most labs build one.",
+      "children": [
+        {
+          "title": "Evaluation licences",
+          "desc": "Microsoft offers free time-limited evaluation ISOs of Windows Server and Windows Enterprise through its Evaluation Center. Enough for a lab."
+        },
+        {
+          "title": "Domain controller",
+          "desc": "One Windows Server VM with AD DS and DNS roles. Create a domain like lab.local, users, groups and OUs."
+        },
+        {
+          "title": "Joined clients",
+          "desc": "One or two Windows 10/11 VMs joined to the domain, logged in as normal users. These are your victims."
+        },
+        {
+          "title": "Make it weak on purpose",
+          "desc": "Add realistic mistakes: a service account with an SPN and weak password, a user in too many groups, an old admin share. Then attack them."
+        },
+        {
+          "title": "Automated builds",
+          "desc": "Projects like GOAD (Game of Active Directory) and Detection Lab-style scripts build a full vulnerable AD with Vagrant/Ansible, saving hours of setup."
+        }
+      ]
+    },
+    {
+      "id": "siem",
+      "tag": "M5",
+      "title": "SIEM",
+      "sub": "where logs land",
+      "desc": "The heart of a SOC-focused lab: one place to search, correlate and alert on every host's logs.",
+      "children": [
+        {
+          "title": "Wazuh",
+          "desc": "Free, open-source SIEM/XDR: agents on hosts, built-in rules mapped to MITRE ATT&CK, file integrity monitoring and a web dashboard. Very popular for labs."
+        },
+        {
+          "title": "Splunk Free",
+          "desc": "Splunk Enterprise with a free licence limited to 500 MB of indexed data per day and no alerting or user accounts. Great for learning SPL, which many SOCs use."
+        },
+        {
+          "title": "Elastic Stack",
+          "desc": "Elasticsearch + Kibana + Elastic Agent. Free tier includes SIEM detection rules. Heavier on RAM than Wazuh."
+        },
+        {
+          "title": "Security Onion",
+          "desc": "Free distribution for network security monitoring and log management: Suricata, Zeek and Elastic in one install. Needs plenty of RAM."
+        },
+        {
+          "title": "Log forwarding",
+          "desc": "Agents (Wazuh agent, Splunk Universal Forwarder, Elastic Agent) or Windows Event Forwarding ship logs to the SIEM. Check that data actually arrives before testing detections."
+        }
+      ]
+    },
+    {
+      "id": "telemetry",
+      "tag": "M6",
+      "title": "Endpoint Telemetry",
+      "sub": "what you can see",
+      "desc": "Default Windows logging misses a lot. A few changes make attacks visible.",
+      "children": [
+        {
+          "title": "Sysmon",
+          "desc": "Free Microsoft Sysinternals tool that logs process creation with command lines and hashes (Event ID 1), network connections (3), LSASS access (10), file creation (11) and more."
+        },
+        {
+          "title": "Sysmon config",
+          "desc": "Sysmon needs a config to decide what to log. Community configs from SwiftOnSecurity or Olaf Hartong (sysmon-modular) are the usual starting points."
+        },
+        {
+          "title": "Audit policy",
+          "desc": "Turn on advanced audit policy for logons (4624/4625), process creation (4688 with command line), Kerberos (4768/4769) and account changes."
+        },
+        {
+          "title": "PowerShell logging",
+          "desc": "Script Block Logging (Event ID 4104) records the actual PowerShell code run, even when it was obfuscated or encoded on the command line."
+        },
+        {
+          "title": "Free EDR options",
+          "desc": "Microsoft Defender is built in, and Wazuh and open-source agents like osquery or Velociraptor add visibility. Commercial EDRs usually need a trial."
+        }
+      ]
+    },
+    {
+      "id": "attack",
+      "tag": "M7",
+      "title": "Attack Simulation",
+      "sub": "make some noise",
+      "desc": "Generating realistic attacker behaviour on purpose, so there is something to detect.",
+      "children": [
+        {
+          "title": "Kali attacker VM",
+          "desc": "Your offensive box with Nmap, Impacket, NetExec, Responder and BloodHound. Attack the AD lab and note the exact time of each action."
+        },
+        {
+          "title": "Atomic Red Team",
+          "desc": "Red Canary's library of small tests, each mapped to one MITRE ATT&CK technique. Invoke-AtomicRedTeam runs them from PowerShell on a lab host."
+        },
+        {
+          "title": "MITRE Caldera",
+          "desc": "Automated adversary emulation platform from MITRE: agents run chains of techniques like a real intrusion."
+        },
+        {
+          "title": "Mimic real attacks",
+          "desc": "Pick a threat report (e.g. a ransomware group's playbook) and replay its steps: phishing doc, PowerShell download, credential dump, lateral movement."
+        },
+        {
+          "title": "Write it down",
+          "desc": "Log what you ran, when, from where. That record is your answer key when you go looking in the SIEM."
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "tag": "M8",
+      "title": "Detection Practice",
+      "sub": "the SOC payoff",
+      "desc": "The real goal: after each attack, find it, understand it, and write a rule so it alerts next time.",
+      "children": [
+        {
+          "title": "Hunt the evidence",
+          "desc": "Search the SIEM for each step you ran: which events appeared, which fields identify it, what is noise. Gaps teach you more than hits."
+        },
+        {
+          "title": "Sigma rules",
+          "desc": "Vendor-neutral detection rule format. Write once, convert to Splunk SPL, Elastic, Sentinel KQL and others. The SigmaHQ repo has thousands of examples."
+        },
+        {
+          "title": "Tune false positives",
+          "desc": "Run normal admin activity too and see what your rule catches by mistake. Narrow it until it alerts only on the attack."
+        },
+        {
+          "title": "Map to ATT&CK",
+          "desc": "Track which techniques you can detect on an ATT&CK Navigator layer. It shows coverage at a glance and is a strong portfolio item."
+        },
+        {
+          "title": "Write it up",
+          "desc": "Short blog posts or GitHub repos (attack → logs → rule) show interviewers exactly what you can do."
+        }
+      ]
+    },
+    {
+      "id": "targets",
+      "tag": "M9",
+      "title": "Vulnerable Machines",
+      "sub": "practice targets",
+      "desc": "Systems built to be hacked, so you can practise offensive skills legally.",
+      "children": [
+        {
+          "title": "Metasploitable",
+          "desc": "Rapid7's intentionally vulnerable Linux VM. Classic first target for Nmap and Metasploit practice."
+        },
+        {
+          "title": "DVWA & Juice Shop",
+          "desc": "Deliberately vulnerable web apps. DVWA covers basics with difficulty levels; OWASP Juice Shop is a modern app with dozens of challenges. Both run easily in Docker."
+        },
+        {
+          "title": "VulnHub",
+          "desc": "Free downloadable vulnerable VMs of many difficulty levels, imported straight into VirtualBox or VMware."
+        },
+        {
+          "title": "HackTheBox & TryHackMe",
+          "desc": "Online platforms with hosted machines reached over VPN. TryHackMe has guided SOC and blue-team paths; HackTheBox Academy and its Sherlocks cover defensive investigations too."
+        },
+        {
+          "title": "Blue team platforms",
+          "desc": "CyberDefenders, Blue Team Labs Online and LetsDefend give real log sets, PCAPs and alert queues to investigate, close to daily SOC work."
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "tag": "M10",
+      "title": "Extra Projects",
+      "sub": "level up",
+      "desc": "Once the basics work, add pieces that a real SOC also runs.",
+      "children": [
+        {
+          "title": "Network IDS",
+          "desc": "Suricata or Zeek on a mirrored port or the pfSense box: see network-level alerts and connection logs next to endpoint logs."
+        },
+        {
+          "title": "Malware sandbox",
+          "desc": "An isolated Windows VM with tools like Process Monitor, Wireshark and FLARE-VM, or CAPE sandbox, to watch what a sample does. Isolation is mandatory."
+        },
+        {
+          "title": "SOAR & ticketing",
+          "desc": "Shuffle (open-source SOAR) and TheHive (case management) let you automate alert enrichment and track cases like a real SOC."
+        },
+        {
+          "title": "Threat intel",
+          "desc": "MISP or OpenCTI to store IOCs and feed them into the SIEM, so known-bad IPs and hashes alert automatically."
+        },
+        {
+          "title": "Infrastructure as code",
+          "desc": "Rebuild the whole lab with Terraform, Vagrant or Ansible. You can wipe and recreate it in minutes, and the code itself is good portfolio material."
+        }
+      ]
+    }
+  ],
+  "name": "Home Lab",
+  "url": "https://claude.ai/artifact/3qfJqtTUsdoVdG9Vrzh3DG"
+}

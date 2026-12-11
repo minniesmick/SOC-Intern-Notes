@@ -1,0 +1,1148 @@
+{
+  "cloud-fundamentals": [
+    [
+      "Explain the shared responsibility model for IaaS, PaaS and SaaS. What does the customer always own?",
+      "IaaS, PaaS ve SaaS için paylaşılan sorumluluk modelini açıkla. Müşteri her zaman neyden sorumludur?"
+    ],
+    [
+      "How would you investigate a cloud VM that suddenly starts making outbound connections to an unknown IP?",
+      "Aniden bilinmeyen bir IP'ye dışarı bağlantı kurmaya başlayan bir cloud VM'i nasıl incelersin?"
+    ],
+    [
+      "An S3 bucket with customer data was found public. What are your first steps?",
+      "Müşteri verisi içeren bir S3 bucket'ın public olduğu fark edildi. İlk adımların neler?"
+    ],
+    [
+      "What is the difference between a security group and a network ACL?",
+      "Security group ile network ACL arasındaki fark nedir?"
+    ],
+    [
+      "Why are long-lived access keys risky, and what would you use instead?",
+      "Uzun ömürlü access key'ler neden risklidir, yerine ne kullanırsın?"
+    ],
+    [
+      "Where should application secrets live in the cloud, and how do you detect leaked keys?",
+      "Uygulama sırları cloud'da nerede durmalı ve sızmış anahtarları nasıl tespit edersin?"
+    ],
+    [
+      "Which cloud logs would you check first after a suspected account compromise?",
+      "Bir hesabın ele geçirildiğinden şüphelendiğinde önce hangi cloud loglarına bakarsın?"
+    ],
+    [
+      "Name three common cloud misconfigurations and how attackers abuse them.",
+      "Üç yaygın cloud yanlış yapılandırmasını ve saldırganların bunları nasıl kötüye kullandığını söyle."
+    ],
+    [
+      "What does a CSPM tool do, and how is it different from a vulnerability scanner?",
+      "Bir CSPM aracı ne yapar ve zafiyet tarayıcısından farkı nedir?"
+    ],
+    [
+      "How is detection and response in the cloud different from on-premises?",
+      "Cloud'da tespit ve müdahale on-premises'ten nasıl farklıdır?"
+    ]
+  ],
+  "containers-k8s": [
+    [
+      "How is a container different from a virtual machine from a security point of view?",
+      "Güvenlik açısından bir container sanal makineden nasıl farklıdır?"
+    ],
+    [
+      "Why is mounting the Docker socket into a container dangerous?",
+      "Docker socket'ini bir container'a mount etmek neden tehlikelidir?"
+    ],
+    [
+      "What are OCI and CRI, and why do they matter for runtime security?",
+      "OCI ve CRI nedir, runtime güvenliği için neden önemlidir?"
+    ],
+    [
+      "Explain pods, deployments and services in one sentence each.",
+      "Pod, deployment ve service'i birer cümleyle açıkla."
+    ],
+    [
+      "Which control plane component would you protect first, and why?",
+      "İlk hangi control plane bileşenini korursun, neden?"
+    ],
+    [
+      "By default, can every pod talk to every other pod? How do you restrict it?",
+      "Varsayılan olarak her pod diğer her pod'la konuşabilir mi? Bunu nasıl kısıtlarsın?"
+    ],
+    [
+      "What is RBAC in Kubernetes and what is a risky role binding?",
+      "Kubernetes'te RBAC nedir ve riskli bir role binding nasıl görünür?"
+    ],
+    [
+      "How do you make sure only trusted images run in a cluster?",
+      "Bir cluster'da sadece güvenilir image'ların çalıştığından nasıl emin olursun?"
+    ],
+    [
+      "What runtime signals suggest a container has been compromised?",
+      "Bir container'ın ele geçirildiğini hangi runtime sinyalleri gösterir?"
+    ],
+    [
+      "When would you choose gVisor or Kata Containers over a normal runtime?",
+      "Normal bir runtime yerine ne zaman gVisor veya Kata Containers seçersin?"
+    ]
+  ],
+  "endpoint-security": [
+    [
+      "Name three common initial access techniques and one detection for each.",
+      "Üç yaygın initial access tekniğini ve her biri için bir tespit yöntemini söyle."
+    ],
+    [
+      "Why do attackers like PowerShell, and how do you monitor it?",
+      "Saldırganlar PowerShell'i neden sever ve onu nasıl izlersin?"
+    ],
+    [
+      "List three Windows persistence locations you would check on a suspicious host.",
+      "Şüpheli bir host'ta kontrol edeceğin üç Windows kalıcılık noktasını say."
+    ],
+    [
+      "What is the difference between a UAC bypass and a kernel exploit?",
+      "UAC bypass ile kernel exploit arasındaki fark nedir?"
+    ],
+    [
+      "How might an attacker disable or evade EDR, and how would you notice?",
+      "Bir saldırgan EDR'ı nasıl kapatabilir veya atlatabilir, sen bunu nasıl fark edersin?"
+    ],
+    [
+      "What is LSASS dumping and how can it be prevented or detected?",
+      "LSASS dumping nedir, nasıl önlenir veya tespit edilir?"
+    ],
+    [
+      "How would you spot lateral movement with PsExec in logs?",
+      "PsExec ile yapılan lateral movement'ı loglarda nasıl fark edersin?"
+    ],
+    [
+      "What does C2 beaconing look like on an endpoint and on the network?",
+      "C2 beaconing bir endpoint'te ve ağda nasıl görünür?"
+    ],
+    [
+      "Which signs suggest data is being staged for exfiltration?",
+      "Hangi işaretler verinin sızdırma için hazırlandığını gösterir?"
+    ],
+    [
+      "What early signs of ransomware would you act on before encryption finishes?",
+      "Şifreleme bitmeden önce harekete geçeceğin erken ransomware işaretleri neler?"
+    ],
+    [
+      "Which endpoint controls give the most value for a bank, and why?",
+      "Bir banka için en çok değer sağlayan endpoint kontrolleri hangileri, neden?"
+    ]
+  ],
+  "falcon": [
+    [
+      "What is the difference between Falcon Insight and Falcon Prevent?",
+      "Falcon Insight ile Falcon Prevent arasındaki fark nedir?"
+    ],
+    [
+      "How does machine learning prevention differ from signature-based antivirus?",
+      "Makine öğrenmesiyle önleme, imza tabanlı antivirüsten nasıl farklıdır?"
+    ],
+    [
+      "What does a managed threat hunting service like OverWatch add to a SOC?",
+      "OverWatch gibi yönetilen bir threat hunting servisi bir SOC'a ne katar?"
+    ],
+    [
+      "When would a company choose a fully managed service like Falcon Complete?",
+      "Bir şirket ne zaman Falcon Complete gibi tamamen yönetilen bir servisi seçer?"
+    ],
+    [
+      "How would you use vulnerability data from Spotlight to prioritise patching?",
+      "Spotlight'tan gelen zafiyet verisini patch önceliklendirmede nasıl kullanırsın?"
+    ],
+    [
+      "What identity-based attacks can an identity protection module detect?",
+      "Bir kimlik koruma modülü hangi kimlik tabanlı saldırıları tespit edebilir?"
+    ],
+    [
+      "How does sandbox and intel enrichment help during triage?",
+      "Sandbox ve istihbarat zenginleştirmesi triage sırasında nasıl yardım eder?"
+    ],
+    [
+      "What is the benefit of a SIEM that shares data with the EDR platform?",
+      "EDR platformuyla veri paylaşan bir SIEM'in faydası nedir?"
+    ],
+    [
+      "A Falcon detection is tagged Credential Access / OS Credential Dumping. Why does that tactic change your urgency compared with Execution?",
+      "Bir Falcon detection'ı Credential Access / OS Credential Dumping olarak etiketlenmiş. Bu tactic neden aciliyetini Execution'a göre değiştirir?"
+    ],
+    [
+      "Which fields of a detection do you read first, and what question does each one answer?",
+      "Bir detection'ın hangi alanlarını önce okursun ve her biri hangi soruyu yanıtlar?"
+    ],
+    [
+      "winword.exe spawned powershell.exe with an encoded command. Walk me through how you read that process tree.",
+      "winword.exe encoded komutlu bir powershell.exe başlatmış. Bu process tree'yi nasıl okuduğunu adım adım anlat."
+    ],
+    [
+      "Describe your triage order for a new Falcon detection, from opening it to closing or escalating.",
+      "Yeni bir Falcon detection'ı için açmaktan kapatmaya ya da escalate etmeye kadar triage sıranı anlat."
+    ]
+  ],
+  "falcon-ops": [
+    [
+      "What happens if the Falcon sensor loses connection to the cloud?",
+      "Falcon sensörü cloud ile bağlantısını kaybederse ne olur?"
+    ],
+    [
+      "Why should console access use roles with least privilege?",
+      "Konsol erişimi neden en az yetkili rollerle olmalı?"
+    ],
+    [
+      "How would you organise host groups and policies for servers versus laptops?",
+      "Sunucular ve laptoplar için host group ve politikaları nasıl düzenlersin?"
+    ],
+    [
+      "What risks come with turning prevention settings to aggressive on all hosts?",
+      "Tüm host'larda prevention ayarlarını aggressive yapmanın riskleri neler?"
+    ],
+    [
+      "How do you decide the real severity of a detection?",
+      "Bir tespitin gerçek önem derecesine nasıl karar verirsin?"
+    ],
+    [
+      "What is the difference between a detection and an incident?",
+      "Detection ile incident arasındaki fark nedir?"
+    ],
+    [
+      "Walk me through how you would triage a new high-severity detection.",
+      "Yeni yüksek önemli bir tespiti nasıl triage edeceğini adım adım anlat."
+    ],
+    [
+      "When would you network-contain a host, and what is the business impact?",
+      "Bir host'u ne zaman ağdan izole edersin ve iş etkisi nedir?"
+    ],
+    [
+      "Write a hunting idea you could run in event search for suspicious PowerShell.",
+      "Şüpheli PowerShell için event search'te çalıştırabileceğin bir av fikri yaz."
+    ],
+    [
+      "How do you create an exclusion without opening a blind spot?",
+      "Kör nokta açmadan nasıl exclusion oluşturursun?"
+    ]
+  ],
+  "logging-siem": [
+    [
+      "What should a good application log entry contain for security?",
+      "Güvenlik açısından iyi bir uygulama log kaydı neler içermeli?"
+    ],
+    [
+      "What is the difference between an audit log and an application log?",
+      "Audit log ile uygulama logu arasındaki fark nedir?"
+    ],
+    [
+      "What are syslog facility and severity used for?",
+      "Syslog facility ve severity ne için kullanılır?"
+    ],
+    [
+      "Why do security products often send logs in CEF?",
+      "Güvenlik ürünleri neden logları sıkça CEF formatında gönderir?"
+    ],
+    [
+      "What makes JSON logs easier to search than free text?",
+      "JSON loglarını serbest metinden daha kolay aranır yapan nedir?"
+    ],
+    [
+      "How would you choose a log format for a new internal application?",
+      "Yeni bir iç uygulama için log formatını nasıl seçersin?"
+    ],
+    [
+      "You see a raw event that starts with <134> and later contains CEF:0|. What are you looking at?",
+      "<134> ile başlayan ve sonra CEF:0| içeren bir raw event görüyorsun. Neye bakıyorsun?"
+    ],
+    [
+      "What are the main jobs of a SIEM?",
+      "Bir SIEM'in ana görevleri nelerdir?"
+    ],
+    [
+      "How does an event become an alert and then an incident?",
+      "Bir event nasıl önce alarma, sonra incident'a dönüşür?"
+    ],
+    [
+      "Write a simple Splunk search for failed logins by user in the last hour.",
+      "Son bir saatte kullanıcı bazında başarısız girişler için basit bir Splunk araması yaz."
+    ],
+    [
+      "Explain index, source and sourcetype in Splunk.",
+      "Splunk'ta index, source ve sourcetype'ı açıkla."
+    ],
+    [
+      "Name two SIEM products besides Splunk and one strength of each.",
+      "Splunk dışında iki SIEM ürünü ve her birinin bir güçlü yanını söyle."
+    ],
+    [
+      "You get Splunk access on day one. Which queries do you run to learn what data exists before investigating anything?",
+      "İlk gün Splunk erişimi aldın. Bir şey araştırmadan önce hangi verinin var olduğunu öğrenmek için hangi sorguları çalıştırırsın?"
+    ],
+    [
+      "An internal IP appears in an alert but is not in the server inventory. How do you work out what it is?",
+      "Bir alarmda iç bir IP görünüyor ama sunucu envanterinde yok. Ne olduğunu nasıl çözersin?"
+    ]
+  ],
+  "owasp-top10": [
+    [
+      "Give an example of broken access control and how you would test for it.",
+      "Bozuk erişim kontrolüne bir örnek ver ve bunu nasıl test edeceğini söyle."
+    ],
+    [
+      "Which misconfigurations are most common in web servers and frameworks?",
+      "Web sunucu ve framework'lerde en yaygın yanlış yapılandırmalar hangileri?"
+    ],
+    [
+      "Why did software supply chain failures get their own category?",
+      "Yazılım tedarik zinciri hataları neden kendi kategorisini aldı?"
+    ],
+    [
+      "What is the difference between hashing and encryption for passwords?",
+      "Şifreler için hash'leme ile şifreleme arasındaki fark nedir?"
+    ],
+    [
+      "How do parameterised queries prevent SQL injection?",
+      "Parametreli sorgular SQL injection'ı nasıl önler?"
+    ],
+    [
+      "How can a design flaw be a vulnerability even if the code is perfect?",
+      "Kod kusursuz olsa bile bir tasarım hatası nasıl zafiyet olabilir?"
+    ],
+    [
+      "Which controls stop credential stuffing?",
+      "Credential stuffing'i hangi kontroller durdurur?"
+    ],
+    [
+      "What is the risk of auto-updates or plugins without integrity checks?",
+      "Bütünlük kontrolü olmayan otomatik güncellemelerin veya eklentilerin riski nedir?"
+    ],
+    [
+      "Which web events should always be logged and alerted on?",
+      "Hangi web olayları her zaman loglanmalı ve alarm üretmeli?"
+    ],
+    [
+      "How can bad error handling leak information or fail open?",
+      "Kötü hata yönetimi nasıl bilgi sızdırır veya fail-open olur?"
+    ]
+  ],
+  "webapp-vulns": [
+    [
+      "How would you confirm a SQL injection from WAF or web server logs?",
+      "Bir SQL injection'ı WAF veya web sunucu loglarından nasıl doğrularsın?"
+    ],
+    [
+      "Explain the difference between stored, reflected and DOM XSS.",
+      "Stored, reflected ve DOM XSS arasındaki farkı açıkla."
+    ],
+    [
+      "What is IDOR and why is it hard for scanners to find?",
+      "IDOR nedir ve tarayıcılar onu neden zor bulur?"
+    ],
+    [
+      "Why is SSRF especially dangerous in the cloud?",
+      "SSRF neden özellikle cloud'da tehlikelidir?"
+    ],
+    [
+      "How do SameSite cookies and CSRF tokens protect users?",
+      "SameSite cookie'ler ve CSRF token'ları kullanıcıları nasıl korur?"
+    ],
+    [
+      "Give two ways attackers bypass authentication in web apps.",
+      "Saldırganların web uygulamalarında kimlik doğrulamayı atlatmasının iki yolunu söyle."
+    ],
+    [
+      "How do you safely accept file uploads?",
+      "Dosya yüklemelerini nasıl güvenli şekilde kabul edersin?"
+    ],
+    [
+      "What does a path traversal attempt look like in an access log?",
+      "Bir path traversal denemesi access log'da nasıl görünür?"
+    ],
+    [
+      "Why can insecure deserialization lead to remote code execution?",
+      "Güvensiz deserialization neden uzaktan kod çalıştırmaya yol açabilir?"
+    ],
+    [
+      "What would you do if an API key was found in a public repository?",
+      "Bir API anahtarı public bir repoda bulunursa ne yaparsın?"
+    ],
+    [
+      "What is HTTP request smuggling in simple words?",
+      "HTTP request smuggling'i basit kelimelerle açıkla."
+    ],
+    [
+      "How do you read a CVE and decide if it affects your company?",
+      "Bir CVE'yi nasıl okursun ve şirketini etkileyip etkilemediğine nasıl karar verirsin?"
+    ]
+  ],
+  "supply-chain": [
+    [
+      "What is a package registry and why should a SOC care about it?",
+      "Paket registry'si nedir ve SOC neden onunla ilgilenmeli?"
+    ],
+    [
+      "What is a transitive dependency and why does it increase risk?",
+      "Transitive dependency nedir ve riski neden artırır?"
+    ],
+    [
+      "Why do lockfiles and version pinning matter for security?",
+      "Lockfile'lar ve sürüm sabitleme güvenlik için neden önemlidir?"
+    ],
+    [
+      "Explain typosquatting and dependency confusion.",
+      "Typosquatting ve dependency confusion'ı açıkla."
+    ],
+    [
+      "What does a malicious install script usually try to do?",
+      "Zararlı bir install script'i genelde ne yapmaya çalışır?"
+    ],
+    [
+      "What is an SBOM and how would you use it after a new critical CVE?",
+      "SBOM nedir ve yeni kritik bir CVE'den sonra onu nasıl kullanırsın?"
+    ],
+    [
+      "How is SCA different from SAST?",
+      "SCA, SAST'tan nasıl farklıdır?"
+    ],
+    [
+      "What does signing and provenance prove about a package?",
+      "İmzalama ve provenance bir paket hakkında neyi kanıtlar?"
+    ],
+    [
+      "Which corporate controls reduce the risk of malicious packages?",
+      "Hangi kurumsal kontroller zararlı paket riskini azaltır?"
+    ],
+    [
+      "A developer installed a malicious npm package. How do you respond?",
+      "Bir geliştirici zararlı bir npm paketi kurdu. Nasıl müdahale edersin?"
+    ]
+  ],
+  "pentest-toolkit": [
+    [
+      "What must be agreed before a penetration test starts?",
+      "Bir sızma testi başlamadan önce neler üzerinde anlaşılmalı?"
+    ],
+    [
+      "What is the difference between passive and active reconnaissance?",
+      "Pasif ve aktif keşif arasındaki fark nedir?"
+    ],
+    [
+      "Explain what an Nmap SYN scan does and how it looks in logs.",
+      "Nmap SYN taramasının ne yaptığını ve loglarda nasıl göründüğünü açıkla."
+    ],
+    [
+      "Why are vulnerability scan results not the same as a pentest?",
+      "Zafiyet tarama sonuçları neden bir pentest ile aynı değildir?"
+    ],
+    [
+      "How would you use Burp Suite to test a login form?",
+      "Bir giriş formunu test etmek için Burp Suite'i nasıl kullanırsın?"
+    ],
+    [
+      "What is the difference between an exploit and a payload?",
+      "Exploit ile payload arasındaki fark nedir?"
+    ],
+    [
+      "What does an attacker usually do right after getting a shell?",
+      "Bir saldırgan shell aldıktan hemen sonra genelde ne yapar?"
+    ],
+    [
+      "What does BloodHound show and how can defenders use it too?",
+      "BloodHound neyi gösterir ve savunanlar da onu nasıl kullanabilir?"
+    ],
+    [
+      "What is the difference between brute force and password spraying?",
+      "Brute force ile password spraying arasındaki fark nedir?"
+    ],
+    [
+      "What makes a pentest report useful for the blue team?",
+      "Bir pentest raporunu mavi takım için faydalı yapan nedir?"
+    ]
+  ],
+  "home-lab": [
+    [
+      "What hardware would you need for a small security home lab?",
+      "Küçük bir güvenlik ev lab'ı için hangi donanıma ihtiyacın olur?"
+    ],
+    [
+      "What is the difference between a Type 1 and Type 2 hypervisor?",
+      "Type 1 ve Type 2 hypervisor arasındaki fark nedir?"
+    ],
+    [
+      "How do you keep lab malware away from your home network?",
+      "Lab'daki malware'i ev ağından nasıl uzak tutarsın?"
+    ],
+    [
+      "Why build a small Active Directory domain in your lab?",
+      "Lab'ında neden küçük bir Active Directory domain'i kurarsın?"
+    ],
+    [
+      "Which free SIEM would you put in a lab, and why?",
+      "Bir lab'a hangi ücretsiz SIEM'i kurarsın, neden?"
+    ],
+    [
+      "What telemetry would you collect from lab endpoints?",
+      "Lab endpoint'lerinden hangi telemetriyi toplarsın?"
+    ],
+    [
+      "How would you use Atomic Red Team to test a detection?",
+      "Bir tespiti test etmek için Atomic Red Team'i nasıl kullanırsın?"
+    ],
+    [
+      "Describe a detection you built and tested in your lab.",
+      "Lab'ında kurup test ettiğin bir tespiti anlat."
+    ],
+    [
+      "Which practice platforms help a blue team analyst most?",
+      "Bir mavi takım analistine en çok hangi pratik platformları yardım eder?"
+    ],
+    [
+      "What lab project would you show in an interview?",
+      "Bir mülakatta hangi lab projeni gösterirsin?"
+    ]
+  ],
+  "attack-ir": [
+    [
+      "Explain the difference between a tactic, a technique and a procedure.",
+      "Tactic, technique ve procedure arasındaki farkı açıkla."
+    ],
+    [
+      "Pick three ATT&CK tactics and give one technique for each.",
+      "Üç ATT&CK tactic'i seç ve her biri için bir teknik ver."
+    ],
+    [
+      "How can ATT&CK help measure detection coverage?",
+      "ATT&CK detection kapsamını ölçmeye nasıl yardım eder?"
+    ],
+    [
+      "What does the Pyramid of Pain teach about indicators?",
+      "Pyramid of Pain göstergeler hakkında ne öğretir?"
+    ],
+    [
+      "Compare the NIST and SANS incident response phases.",
+      "NIST ve SANS olay müdahale aşamalarını karşılaştır."
+    ],
+    [
+      "What should be ready before an incident happens?",
+      "Bir olay olmadan önce neler hazır olmalı?"
+    ],
+    [
+      "How do you decide whether an alert is a real incident?",
+      "Bir alarmın gerçek bir olay olup olmadığına nasıl karar verirsin?"
+    ],
+    [
+      "Short-term versus long-term containment: give an example of each.",
+      "Kısa vadeli ve uzun vadeli kontrol altına alma: her biri için bir örnek ver."
+    ],
+    [
+      "How do you know eradication is complete before recovery?",
+      "Kurtarmadan önce temizliğin tamamlandığını nasıl bilirsin?"
+    ],
+    [
+      "What should a good lessons-learned meeting produce?",
+      "İyi bir lessons-learned toplantısı ne üretmeli?"
+    ]
+  ],
+  "windows-logs": [
+    [
+      "Where are Windows event logs stored and how do you collect them centrally?",
+      "Windows event logları nerede durur ve onları merkezi olarak nasıl toplarsın?"
+    ],
+    [
+      "What do events 4624, 4625 and 4634 tell you?",
+      "4624, 4625 ve 4634 olayları sana ne söyler?"
+    ],
+    [
+      "What do logon types 2, 3 and 10 mean?",
+      "Logon type 2, 3 ve 10 ne anlama gelir?"
+    ],
+    [
+      "Which events show Kerberos ticket requests, and why do they matter?",
+      "Hangi olaylar Kerberos bilet isteklerini gösterir ve neden önemlidir?"
+    ],
+    [
+      "Which events show a new service or scheduled task?",
+      "Hangi olaylar yeni bir servis veya zamanlanmış görevi gösterir?"
+    ],
+    [
+      "Which event shows a user added to a privileged group?",
+      "Hangi olay bir kullanıcının ayrıcalıklı bir gruba eklendiğini gösterir?"
+    ],
+    [
+      "Why is PowerShell Script Block Logging (4104) so useful?",
+      "PowerShell Script Block Logging (4104) neden bu kadar faydalıdır?"
+    ],
+    [
+      "What do Sysmon events 1, 3 and 10 record?",
+      "Sysmon olay 1, 3 ve 10 neyi kaydeder?"
+    ],
+    [
+      "How do you deploy and tune a Sysmon configuration?",
+      "Bir Sysmon yapılandırmasını nasıl dağıtır ve ayarlarsın?"
+    ],
+    [
+      "What do you do when you see event 1102 (log cleared)?",
+      "1102 (log temizlendi) olayını gördüğünde ne yaparsın?"
+    ]
+  ],
+  "phishing": [
+    [
+      "What is the difference between spear phishing and BEC?",
+      "Spear phishing ile BEC arasındaki fark nedir?"
+    ],
+    [
+      "Which header fields do you check first in a suspicious email?",
+      "Şüpheli bir e-postada önce hangi header alanlarına bakarsın?"
+    ],
+    [
+      "Explain SPF, DKIM and DMARC in one sentence each.",
+      "SPF, DKIM ve DMARC'ı birer cümleyle açıkla."
+    ],
+    [
+      "How do you spot a look-alike sender domain?",
+      "Benzer görünen bir gönderen domainini nasıl fark edersin?"
+    ],
+    [
+      "How do you analyse a link without clicking it?",
+      "Bir linke tıklamadan onu nasıl analiz edersin?"
+    ],
+    [
+      "How would you safely check a suspicious attachment?",
+      "Şüpheli bir eki nasıl güvenle kontrol edersin?"
+    ],
+    [
+      "What can a sandbox miss, and why?",
+      "Bir sandbox neleri kaçırabilir, neden?"
+    ],
+    [
+      "Walk me through triaging a user-reported phishing email.",
+      "Kullanıcının bildirdiği bir phishing e-postasının triage'ını adım adım anlat."
+    ],
+    [
+      "A user entered their password on a phishing page. What now?",
+      "Bir kullanıcı şifresini phishing sayfasına girdi. Şimdi ne yaparsın?"
+    ],
+    [
+      "Which controls reduce phishing risk the most?",
+      "Phishing riskini en çok hangi kontroller azaltır?"
+    ]
+  ],
+  "ad-attacks": [
+    [
+      "What is a domain controller and why is it the main target?",
+      "Domain controller nedir ve neden ana hedeftir?"
+    ],
+    [
+      "Explain TGT and TGS in Kerberos.",
+      "Kerberos'ta TGT ve TGS'yi açıkla."
+    ],
+    [
+      "How can a normal domain user enumerate AD, and what does it look like in logs?",
+      "Normal bir domain kullanıcısı AD'yi nasıl sayar ve bu loglarda nasıl görünür?"
+    ],
+    [
+      "What is Kerberoasting and how do you detect it?",
+      "Kerberoasting nedir ve onu nasıl tespit edersin?"
+    ],
+    [
+      "Explain pass-the-hash and how to limit it.",
+      "Pass-the-hash'i ve nasıl sınırlanacağını açıkla."
+    ],
+    [
+      "How does LLMNR poisoning with Responder work?",
+      "Responder ile LLMNR poisoning nasıl çalışır?"
+    ],
+    [
+      "What is DCSync and which account rights allow it?",
+      "DCSync nedir ve hangi hesap hakları buna izin verir?"
+    ],
+    [
+      "What is the difference between a golden and a silver ticket?",
+      "Golden ve silver ticket arasındaki fark nedir?"
+    ],
+    [
+      "Why are AD Certificate Services misconfigurations dangerous?",
+      "AD Certificate Services yanlış yapılandırmaları neden tehlikelidir?"
+    ],
+    [
+      "What is unconstrained delegation and why is it risky?",
+      "Unconstrained delegation nedir ve neden risklidir?"
+    ]
+  ],
+  "detection-eng": [
+    [
+      "Compare signature, behaviour and anomaly detections.",
+      "İmza, davranış ve anomali tespitlerini karşılaştır."
+    ],
+    [
+      "What are the stages of a detection rule's life?",
+      "Bir detection kuralının yaşam aşamaları nelerdir?"
+    ],
+    [
+      "Why is Sigma useful when a company changes SIEM?",
+      "Şirket SIEM değiştirdiğinde Sigma neden faydalıdır?"
+    ],
+    [
+      "What makes a good YARA rule?",
+      "İyi bir YARA kuralını ne yapar?"
+    ],
+    [
+      "When would you use a Suricata rule instead of a SIEM rule?",
+      "Ne zaman SIEM kuralı yerine Suricata kuralı kullanırsın?"
+    ],
+    [
+      "Translate a simple detection idea into SPL or KQL.",
+      "Basit bir tespit fikrini SPL veya KQL'e çevir."
+    ],
+    [
+      "How do you test a detection before turning it on?",
+      "Bir tespiti açmadan önce nasıl test edersin?"
+    ],
+    [
+      "A rule creates 500 false positives a day. What do you do?",
+      "Bir kural günde 500 false positive üretiyor. Ne yaparsın?"
+    ],
+    [
+      "What is detection as code, and what does it give a team?",
+      "Detection as code nedir ve ekibe ne kazandırır?"
+    ],
+    [
+      "Which metrics show that detections are improving?",
+      "Hangi metrikler tespitlerin iyileştiğini gösterir?"
+    ]
+  ],
+  "threat-intel": [
+    [
+      "What is the difference between data, information and intelligence?",
+      "Veri, bilgi ve istihbarat arasındaki fark nedir?"
+    ],
+    [
+      "What are priority intelligence requirements, and who sets them?",
+      "Öncelikli istihbarat gereksinimleri nedir ve kim belirler?"
+    ],
+    [
+      "Why do IP indicators lose value faster than TTPs?",
+      "IP göstergeleri neden TTP'lerden daha hızlı değer kaybeder?"
+    ],
+    [
+      "How would you use a threat actor profile in daily SOC work?",
+      "Günlük SOC işinde bir tehdit aktörü profilini nasıl kullanırsın?"
+    ],
+    [
+      "Explain STIX, TAXII and TLP.",
+      "STIX, TAXII ve TLP'yi açıkla."
+    ],
+    [
+      "What is MISP used for in a bank?",
+      "Bir bankada MISP ne için kullanılır?"
+    ],
+    [
+      "Which free threat intel sources would you use, and why?",
+      "Hangi ücretsiz threat intel kaynaklarını kullanırsın, neden?"
+    ],
+    [
+      "An alert shows a connection to an unknown IP. How do you enrich it?",
+      "Bir alarm bilinmeyen bir IP'ye bağlantı gösteriyor. Onu nasıl zenginleştirirsin?"
+    ],
+    [
+      "Describe a threat hunt you would run after a new report on a bank-targeting group.",
+      "Bankaları hedefleyen bir grup hakkında yeni bir raporun ardından yapacağın bir threat hunt'ı anlat."
+    ],
+    [
+      "How do you stop threat feeds from flooding the SIEM with false positives?",
+      "Tehdit feed'lerinin SIEM'i false positive'lerle doldurmasını nasıl önlersin?"
+    ]
+  ],
+  "malware": [
+    [
+      "How do you set up a safe environment for malware analysis?",
+      "Malware analizi için güvenli bir ortamı nasıl kurarsın?"
+    ],
+    [
+      "What is the difference between a loader and an infostealer?",
+      "Loader ile infostealer arasındaki fark nedir?"
+    ],
+    [
+      "What can you learn about a file without running it?",
+      "Bir dosya hakkında onu çalıştırmadan neler öğrenebilirsin?"
+    ],
+    [
+      "Which imports in a PE file would make you suspicious?",
+      "Bir PE dosyasındaki hangi import'lar seni şüphelendirir?"
+    ],
+    [
+      "How would you tell if a sample is packed?",
+      "Bir örneğin paketlenmiş olduğunu nasıl anlarsın?"
+    ],
+    [
+      "Which tools would you run during dynamic analysis, and what does each show?",
+      "Dinamik analiz sırasında hangi araçları çalıştırırsın ve her biri neyi gösterir?"
+    ],
+    [
+      "How do you find the persistence mechanism of a sample?",
+      "Bir örneğin kalıcılık mekanizmasını nasıl bulursun?"
+    ],
+    [
+      "How would you deobfuscate a Base64-encoded PowerShell command?",
+      "Base64 kodlu bir PowerShell komutunu nasıl çözersin?"
+    ],
+    [
+      "When is reverse engineering needed instead of behaviour analysis?",
+      "Davranış analizi yerine ne zaman reverse engineering gerekir?"
+    ],
+    [
+      "What should a short malware analysis report contain?",
+      "Kısa bir malware analiz raporu neler içermeli?"
+    ]
+  ],
+  "network-traffic": [
+    [
+      "What happens in a TCP three-way handshake?",
+      "TCP three-way handshake'te ne olur?"
+    ],
+    [
+      "What is the difference between full packet capture and NetFlow?",
+      "Tam paket yakalama ile NetFlow arasındaki fark nedir?"
+    ],
+    [
+      "Which Wireshark filters would you use to find DNS and HTTP requests from one host?",
+      "Tek bir host'tan gelen DNS ve HTTP isteklerini bulmak için hangi Wireshark filtrelerini kullanırsın?"
+    ],
+    [
+      "What does Zeek give you that a firewall log does not?",
+      "Zeek sana firewall logunun vermediği neyi verir?"
+    ],
+    [
+      "What is the difference between an IDS and an IPS?",
+      "IDS ile IPS arasındaki fark nedir?"
+    ],
+    [
+      "How would you detect DNS tunnelling?",
+      "DNS tunnelling'i nasıl tespit edersin?"
+    ],
+    [
+      "What can you learn from HTTPS traffic without decrypting it?",
+      "HTTPS trafiğinden onu çözmeden neler öğrenebilirsin?"
+    ],
+    [
+      "How would you detect beaconing in proxy or flow logs?",
+      "Proxy veya flow loglarında beaconing'i nasıl tespit edersin?"
+    ],
+    [
+      "Which network signs suggest lateral movement?",
+      "Hangi ağ işaretleri lateral movement'a işaret eder?"
+    ],
+    [
+      "Walk me through investigating an alert about a connection to a known C2 IP.",
+      "Bilinen bir C2 IP'sine bağlantı alarmını nasıl inceleyeceğini adım adım anlat."
+    ]
+  ],
+  "linux-forensics": [
+    [
+      "Where would you look for SSH login attempts on Ubuntu and on RHEL?",
+      "Ubuntu'da ve RHEL'de SSH giriş denemelerine nereden bakarsın?"
+    ],
+    [
+      "How do you query journald for one service in the last hour?",
+      "journald'de tek bir servis için son bir saati nasıl sorgularsın?"
+    ],
+    [
+      "What can auditd record, and what is auid?",
+      "auditd neyi kaydedebilir ve auid nedir?"
+    ],
+    [
+      "How would you spot a successful SSH brute force?",
+      "Başarılı bir SSH brute force'u nasıl fark edersin?"
+    ],
+    [
+      "List four places attackers use for persistence on Linux.",
+      "Saldırganların Linux'ta kalıcılık için kullandığı dört yeri say."
+    ],
+    [
+      "Which commands would you run first on a live suspicious Linux host?",
+      "Canlı, şüpheli bir Linux host'ta önce hangi komutları çalıştırırsın?"
+    ],
+    [
+      "Why check /tmp, /dev/shm and SUID files?",
+      "Neden /tmp, /dev/shm ve SUID dosyalarını kontrol edersin?"
+    ],
+    [
+      "What is the order of volatility, and why does it matter?",
+      "Uçuculuk sırası nedir ve neden önemlidir?"
+    ],
+    [
+      "What are the signs of a cryptominer on a server?",
+      "Bir sunucuda kripto miner olduğunun işaretleri neler?"
+    ],
+    [
+      "How is forensics different for a short-lived cloud instance?",
+      "Kısa ömürlü bir cloud instance için forensics nasıl farklıdır?"
+    ]
+  ],
+  "soar": [
+    [
+      "What do orchestration, automation and response each mean?",
+      "Orkestrasyon, otomasyon ve müdahale ayrı ayrı ne anlama gelir?"
+    ],
+    [
+      "What makes a playbook reliable?",
+      "Bir playbook'u güvenilir yapan nedir?"
+    ],
+    [
+      "Which events usually trigger playbooks?",
+      "Playbook'ları genelde hangi olaylar tetikler?"
+    ],
+    [
+      "Why is enrichment the first thing most teams automate?",
+      "Çoğu ekip neden ilk olarak zenginleştirmeyi otomatikleştirir?"
+    ],
+    [
+      "What should a case record so that an auditor can follow it later?",
+      "Bir denetçinin sonradan takip edebilmesi için bir vaka neleri kaydetmeli?"
+    ],
+    [
+      "How do you secure the API keys a SOAR platform uses?",
+      "Bir SOAR platformunun kullandığı API anahtarlarını nasıl güvence altına alırsın?"
+    ],
+    [
+      "Design a phishing triage playbook in five steps.",
+      "Beş adımda bir phishing triage playbook'u tasarla."
+    ],
+    [
+      "Which actions should always need human approval in a bank?",
+      "Bir bankada hangi eylemler her zaman insan onayı gerektirmeli?"
+    ],
+    [
+      "How would you show management that automation saved time?",
+      "Otomasyonun zaman kazandırdığını yönetime nasıl gösterirsin?"
+    ],
+    [
+      "What open-source tools could you use to practise SOAR at home?",
+      "Evde SOAR pratiği yapmak için hangi açık kaynak araçları kullanabilirsin?"
+    ]
+  ],
+  "detection-response": [
+    [
+      "What does EPP stop that EDR alone would not, and what is EPP blind to?",
+      "EPP, tek başına EDR'ın durdurmayacağı neyi durdurur ve EPP neye kördür?"
+    ],
+    [
+      "Which EDR telemetry would you use to reconstruct what a malicious process did?",
+      "Zararlı bir process'in ne yaptığını yeniden kurmak için hangi EDR telemetry'sini kullanırsın?"
+    ],
+    [
+      "Why would a SOC with good EDR still want NDR?",
+      "İyi bir EDR'ı olan bir SOC neden yine de NDR ister?"
+    ],
+    [
+      "How is XDR different from a SIEM, and why do many SOCs run both?",
+      "XDR bir SIEM'den nasıl farklıdır ve neden birçok SOC ikisini birden çalıştırır?"
+    ],
+    [
+      "Compare EPP, EDR, NDR and XDR by what they see and where they act.",
+      "EPP, EDR, NDR ve XDR'ı neyi gördükleri ve nerede müdahale ettiklerine göre karşılaştır."
+    ]
+  ],
+  "hashing": [
+    [
+      "What properties make a hash function cryptographically useful?",
+      "Bir hash fonksiyonunu kriptografik olarak kullanışlı yapan özellikler nelerdir?"
+    ],
+    [
+      "Why is MD5 still seen in threat reports even though it is broken?",
+      "MD5 kırılmış olmasına rağmen neden tehdit raporlarında hâlâ görülür?"
+    ],
+    [
+      "What is the difference between hashing, encryption and encoding? Give a SOC example of each.",
+      "Hashing, şifreleme ve encoding arasındaki fark nedir? Her biri için bir SOC örneği ver."
+    ],
+    [
+      "If hashes cannot be reversed, how do attackers crack password hashes?",
+      "Hash'ler geri çevrilemiyorsa saldırganlar parola hash'lerini nasıl kırar?"
+    ],
+    [
+      "Explain pass-the-hash and where the attacker gets the hash from.",
+      "Pass-the-hash'i ve saldırganın hash'i nereden aldığını açıkla."
+    ],
+    [
+      "How should an application store passwords, and why is a salt not enough on its own?",
+      "Bir uygulama parolaları nasıl saklamalı ve neden tek başına salt yeterli değildir?"
+    ],
+    [
+      "A threat report gives you a SHA-256. What do you do with it, and what are the limits of hash-based detection?",
+      "Bir tehdit raporu sana bir SHA-256 veriyor. Onunla ne yaparsın ve hash tabanlı tespitin sınırları neler?"
+    ]
+  ],
+  "malware-detection": [
+    [
+      "What is the difference between a virus, a worm and a trojan?",
+      "Virüs, worm ve trojan arasındaki fark nedir?"
+    ],
+    [
+      "Why are infostealers such a big risk for a company even when no ransomware follows?",
+      "Arkasından ransomware gelmese bile infostealer'lar bir şirket için neden bu kadar büyük bir risktir?"
+    ],
+    [
+      "Which host signals would make you suspect ransomware before files are encrypted?",
+      "Dosyalar şifrelenmeden önce hangi host sinyalleri sana ransomware'den şüphelendirir?"
+    ],
+    [
+      "Ransomware is running on a file server. What are your first actions, and what do you avoid doing?",
+      "Bir dosya sunucusunda ransomware çalışıyor. İlk aksiyonların neler ve neyi yapmaktan kaçınırsın?"
+    ],
+    [
+      "What are the strengths and weaknesses of signature-based detection?",
+      "İmza tabanlı tespitin güçlü ve zayıf yanları neler?"
+    ],
+    [
+      "Give an example of a behavioral detection and explain why it catches new malware.",
+      "Davranışsal bir detection örneği ver ve neden yeni malware'i yakaladığını açıkla."
+    ],
+    [
+      "What is the difference between an IOC and an IOA? Use the Pyramid of Pain in your answer.",
+      "IOC ile IOA arasındaki fark nedir? Cevabında Pyramid of Pain'i kullan."
+    ],
+    [
+      "What does anomaly detection catch that rules miss, and why does it create false positives?",
+      "Anomali tespiti kuralların kaçırdığı neyi yakalar ve neden false positive üretir?"
+    ],
+    [
+      "Why do modern products layer several detection methods instead of picking the best one?",
+      "Modern ürünler neden en iyisini seçmek yerine birkaç tespit yöntemini üst üste koyar?"
+    ],
+    [
+      "Where does EPP fall short, and what fills that gap?",
+      "EPP nerede yetersiz kalır ve o boşluğu ne doldurur?"
+    ],
+    [
+      "What does a CVE ID tell you, and what does it not tell you?",
+      "Bir CVE ID'si sana ne söyler ve ne söylemez?"
+    ],
+    [
+      "A vulnerability has CVSS 9.8. Why might it still not be your top patching priority?",
+      "Bir zafiyetin CVSS'i 9.8. Neden yine de yamalama önceliğinde ilk sırada olmayabilir?"
+    ],
+    [
+      "What is the difference between a vulnerability, an exploit and a payload?",
+      "Zafiyet, exploit ve payload arasındaki fark nedir?"
+    ]
+  ],
+  "mitre-attack": [
+    [
+      "How do you use MITRE ATT&CK in day-to-day SOC work?",
+      "MITRE ATT&CK'i günlük SOC işinde nasıl kullanırsın?"
+    ],
+    [
+      "What is the difference between a tactic, a technique and a procedure? Give an example.",
+      "Tactic, technique ve procedure arasındaki fark nedir? Bir örnek ver."
+    ],
+    [
+      "Name the early tactics of an intrusion and one technique for each.",
+      "Bir saldırının erken tactic'lerini say ve her biri için bir technique ver."
+    ],
+    [
+      "Which tactics would you see in the hours before ransomware encrypts files?",
+      "Ransomware dosyaları şifrelemeden önceki saatlerde hangi tactic'leri görürsün?"
+    ],
+    [
+      "On a technique page, which linked objects help a defender most, and why?",
+      "Bir technique sayfasında hangi bağlı nesneler savunucuya en çok yardım eder ve neden?"
+    ],
+    [
+      "What makes a threat actor an APT?",
+      "Bir tehdit aktörünü APT yapan nedir?"
+    ],
+    [
+      "Which threat groups would a bank's SOC care most about, and how would that shape its detections?",
+      "Bir bankanın SOC'u en çok hangi tehdit gruplarını önemser ve bu detection'larını nasıl şekillendirir?"
+    ]
+  ],
+  "network-basics": [
+    [
+      "You see 10.x.x.x in an alert. What can you conclude, and why is an IP alone weak evidence for a user?",
+      "Bir alarmda 10.x.x.x görüyorsun. Ne sonuç çıkarabilirsin ve neden tek başına IP bir kullanıcı için zayıf kanıttır?"
+    ],
+    [
+      "What does a /24 mean, and why do subnets matter when you investigate an IP?",
+      "/24 ne anlama gelir ve bir IP araştırırken subnet'ler neden önemlidir?"
+    ],
+    [
+      "Walk through DNS resolution, and explain why a missing PTR record is not suspicious.",
+      "DNS çözümlemesini adım adım anlat ve eksik bir PTR kaydının neden şüpheli olmadığını açıkla."
+    ],
+    [
+      "What is an FQDN, and why do logs sometimes show different names for the same host?",
+      "FQDN nedir ve loglar neden bazen aynı host için farklı isimler gösterir?"
+    ],
+    [
+      "Ports 88 and 389 are open on a host. What is it most likely, and what are the open, closed and filtered states?",
+      "Bir host'ta 88 ve 389 portları açık. Büyük olasılıkla nedir ve open, closed, filtered durumları neyi gösterir?"
+    ],
+    [
+      "Which built-in Windows commands would you use to learn about an unknown IP?",
+      "Bilinmeyen bir IP hakkında bilgi edinmek için hangi yerleşik Windows komutlarını kullanırsın?"
+    ],
+    [
+      "Ping gets no reply. How do you decide whether the host is alive?",
+      "Ping yanıt almıyor. Host'un ayakta olup olmadığına nasıl karar verirsin?"
+    ],
+    [
+      "A port times out from your workstation. What are the possible reasons?",
+      "Bir port iş istasyonundan timeout veriyor. Olası nedenler neler?"
+    ],
+    [
+      "How do you work out what asset sits behind an IP and why it exists?",
+      "Bir IP'nin arkasında hangi varlığın durduğunu ve neden var olduğunu nasıl çözersin?"
+    ],
+    [
+      "What is a VIP, and why does it behave differently from a normal server IP in your investigation?",
+      "VIP nedir ve araştırmanda neden normal bir sunucu IP'sinden farklı davranır?"
+    ],
+    [
+      "A server has port 1344 open. What is it, and who should be able to reach it?",
+      "Bir sunucuda 1344 portu açık. Nedir ve ona kim ulaşabilmelidir?"
+    ]
+  ],
+  "virtualization": [
+    [
+      "Why do organizations virtualize servers, and what does that mean for an analyst?",
+      "Kurumlar sunucuları neden sanallaştırır ve bu bir analist için ne anlama gelir?"
+    ],
+    [
+      "What files make up a VM on ESXi, and why is a snapshot not a backup?",
+      "ESXi'de bir VM'i hangi dosyalar oluşturur ve neden snapshot bir yedek değildir?"
+    ],
+    [
+      "What is a Type 1 hypervisor, and can you give examples?",
+      "Type 1 hypervisor nedir, örnek verebilir misin?"
+    ],
+    [
+      "When would you use a Type 2 hypervisor, and what are its risks?",
+      "Type 2 hypervisor'ı ne zaman kullanırsın ve riskleri neler?"
+    ],
+    [
+      "How do containers isolate workloads, and why is that weaker than a VM?",
+      "Container'lar iş yüklerini nasıl izole eder ve neden bu bir VM'den daha zayıftır?"
+    ],
+    [
+      "Compare Type 1, Type 2 and containers on isolation and performance.",
+      "Type 1, Type 2 ve container'ları izolasyon ve performans açısından karşılaştır."
+    ],
+    [
+      "What is the difference between ESXi, vCenter and vSphere?",
+      "ESXi, vCenter ve vSphere arasındaki fark nedir?"
+    ],
+    [
+      "What is a port group in ESXi networking, and how does it relate to VLANs?",
+      "ESXi ağında port group nedir ve VLAN'larla nasıl ilişkilidir?"
+    ],
+    [
+      "What is a datastore, and what is the trade-off between thin and thick disks?",
+      "Datastore nedir ve thin ile thick diskler arasındaki ödünleşim nedir?"
+    ],
+    [
+      "Outline the steps to create a new VM in the ESXi Host Client.",
+      "ESXi Host Client'ta yeni bir VM oluşturma adımlarını özetle."
+    ],
+    [
+      "Why are ESXi hosts a ransomware target, and how would you monitor them?",
+      "ESXi host'ları neden bir ransomware hedefidir ve onları nasıl izlersin?"
+    ]
+  ]
+}

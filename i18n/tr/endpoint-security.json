@@ -1,0 +1,189 @@
+{
+  "title": "Endpoint Security Kavram Haritası",
+  "subtitle": "Endpoint etrafındaki saldırı aşamaları ve savunma katmanları. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. LOLBins, LSASS, EDR…",
+  "rootLabel": "Endpoint Security",
+  "rootTitle": "Endpoint Security",
+  "rootDesc": "Ağa bağlanan her cihazı (laptop, masaüstü, sunucu, mobil, IoT) saldırganın ilk erişim noktası ya da kalıcılık dayanağı olmaktan korumak. SOC alert'lerinin çoğu buradan çıkar.",
+  "modules": [
+    {
+      "title": "İlk Erişim",
+      "sub": "Giriş",
+      "desc": "Saldırganın ağa ya da bir endpoint'e ilk kez girdiği yöntem.",
+      "children": [
+        {
+          "desc": "En yaygın giriş yolu: e-postayla gelen zararlı bir ek veya link. Mail gateway'ler (örn. IronPort) bunları filtrelemek için Exchange'in önünde durur."
+        },
+        {
+          "title": "İstismar edilen zafiyet",
+          "desc": "İnternete açık bir servis veya client uygulamasındaki patch'lenmemiş bir CVE, kod çalıştırmak için kötüye kullanılır."
+        },
+        {
+          "desc": "Çalınmış ya da sızmış credential'larla login olmak. Meşru aktivite gibi görünür; yakalamayı zorlaştıran da bu."
+        }
+      ]
+    },
+    {
+      "title": "Çalıştırma",
+      "sub": "Kod çalıştır",
+      "desc": "Hedef sistemde kodun veya komutların gerçekten çalışmasını sağlamak.",
+      "children": [
+        {
+          "desc": "Fileless saldırıların çoğunda kötüye kullanılan meşru bir Windows aracı; diske dosya bırakılmadığı için imza tabanlı AV kaçırır."
+        },
+        {
+          "title": "Zararlı makro",
+          "desc": "Payload'ın bir sonraki aşamasını indirip çalıştıran Office belge makroları."
+        }
+      ]
+    },
+    {
+      "title": "Kalıcılık",
+      "sub": "Sistemde kal",
+      "desc": "Saldırganı reboot ve logout'lar boyunca sistemde tutan teknikler.",
+      "children": [
+        {
+          "desc": "Klasik yol: payload'ı bir zamanlamaya göre veya açılışta yeniden başlatan bir task."
+        },
+        {
+          "title": "Registry Run key'leri",
+          "desc": "Windows'un her login'de payload'ı otomatik başlatmasını sağlayan kayıtlar."
+        },
+        {
+          "title": "Servis oluşturma",
+          "desc": "Payload'ı sistemle birlikte başlaması için, çoğu zaman SYSTEM yetkisiyle, bir Windows servisi olarak kaydetmek."
+        }
+      ]
+    },
+    {
+      "title": "Yetki Yükseltme",
+      "sub": "Hak kazan",
+      "desc": "Düşük yetkili bir hesap ya da process'ten admin/SYSTEM'e çıkmak; genelde bir zafiyeti ya da yanlış konfigürasyonu kötüye kullanarak.",
+      "children": [
+        {
+          "title": "Kernel / lokal exploit",
+          "desc": "Patch'lenmemiş lokal bir zafiyeti kullanarak doğrudan SYSTEM'e sıçramak."
+        },
+        {
+          "title": "Yanlış konfigürasyon istismarı",
+          "desc": "Zayıf servis izinleri, yazılabilir dizinler ya da normal bir kullanıcıya verilmiş aşırı geniş haklar."
+        }
+      ]
+    },
+    {
+      "title": "Savunmadan Kaçınma",
+      "sub": "Gizli kal",
+      "desc": "AV/EDR tespitinden kaçınmaya yönelik tekniklerin şemsiye kümesi.",
+      "children": [
+        {
+          "desc": "Zararlı kod tek başına çalışmak yerine meşru bir sistem process'ine (explorer.exe, svchost.exe) enjekte edilir; böylece filtrelere takılmadan C2 aktivitesi yapılabilir."
+        },
+        {
+          "desc": "Living-off-the-Land Binaries: yerleşik, imzalı Windows araçlarını (PowerShell, WMI, mshta) kötüye kullanmak; böylece diske hiç zararlı bir şey yazılmaz."
+        },
+        {
+          "title": "Log temizleme",
+          "desc": "Adli izi yok etmek için event log'ları silmek veya kurcalamak."
+        }
+      ]
+    },
+    {
+      "title": "Credential Erişimi",
+      "sub": "Sır çal",
+      "desc": "Bellekte veya diskte tutulan parola ve hash'leri çalmak; lateral movement'ı besleyen şey bu.",
+      "children": [
+        {
+          "desc": "LSASS process belleğinden credential okumak. Mimikatz gibi araçların temel amacı ve bankacılık ortamında kritik."
+        },
+        {
+          "title": "Diskten credential toplama",
+          "desc": "Tarayıcılardan, config dosyalarından veya host'ta bırakılmış script'lerden kayıtlı parolaları çekmek."
+        }
+      ]
+    },
+    {
+      "sub": "Yayılma",
+      "desc": "İlk ele geçirilen makineden diğer sistemlere, özellikle domain controller ve dosya sunucularına geçmek.",
+      "children": [
+        {
+          "desc": "Çalınmış bir hash'i veya Kerberos ticket'ını, düz metin parolayı bilmeden başka yerde kimlik doğrulamak için yeniden kullanmak."
+        },
+        {
+          "title": "Uzak servis istismarı",
+          "desc": "Ağın daha derinine ulaşmak için geçerli credential'larla RDP, SMB paylaşımları veya WMI kullanmak."
+        }
+      ]
+    },
+    {
+      "sub": "C2",
+      "desc": "Ele geçirilmiş makinenin komut almak ve sonuç döndürmek için saldırganın uzak sunucusuyla konuşması; genelde meşru trafik gibi görünecek şekilde gizlenir.",
+      "children": [
+        {
+          "desc": "Bilinmeyen bir domain veya IP'ye düzenli, periyodik 'yoklama' trafiği; Darktrace gibi NDR araçlarının avladığı klasik sinyal."
+        },
+        {
+          "desc": "C2 trafiğini, nadiren tamamen engellenen DNS sorgularının içine gizlemek."
+        },
+        {
+          "title": "Anormal process çıkışı",
+          "desc": "İnternete asla dokunmaması gereken bir process'in (örn. notepad.exe) aniden dışa bağlantı açması."
+        }
+      ]
+    },
+    {
+      "title": "Veri Sızdırma",
+      "sub": "Veri dışarı",
+      "desc": "Hassas veriyi hedef ağdan dışarı taşımak; şifreli bir kanal, DNS tunneling veya cloud storage servisleri üzerinden.",
+      "children": [
+        {
+          "title": "Şifreli kanal",
+          "desc": "İncelemeyi zorlaştırmak için veriyi HTTPS veya başka şifreli bir protokolle göndermek."
+        },
+        {
+          "title": "DLP kontrolleri",
+          "desc": "Data Loss Prevention (örn. Titus) hassas veriyi (kart numaraları, müşteri kayıtları) dışarı çıkmadan sınıflandırır ve engeller."
+        }
+      ]
+    },
+    {
+      "title": "Etki",
+      "sub": "Hasar",
+      "desc": "Bir saldırının son hasar aşaması.",
+      "children": [
+        {
+          "desc": "Fidye için veriyi şifrelemek. Ransomware incident'larının yaklaşık %90'ı endpoint'te başlar."
+        },
+        {
+          "title": "Yok etme / DoS",
+          "desc": "Veriyi veya sistemleri silmek ya da servis kesintisine yol açmak."
+        }
+      ]
+    },
+    {
+      "title": "Savunma Kontrolleri",
+      "sub": "Blue team",
+      "desc": "Endpoint'in üzerine ve etrafına konan koruma katmanları.",
+      "children": [
+        {
+          "desc": "İmza tabanlı AV bilinen dosyaları yakalar; EDR tek bir endpoint'te davranışı izler; XDR endpoint'i ağ, e-posta ve cloud ile korele eder."
+        },
+        {
+          "desc": "Sadece onaylı uygulamalar çalışabilir (örn. Solidcore); listenin dışındaki her şey varsayılan olarak engellenir."
+        },
+        {
+          "title": "Endpoint izolasyonu",
+          "desc": "Bir host şüpheli bulunduğunda SOC onu ağdan keser (network containment) ama EDR bağlantısını açık tutar."
+        },
+        {
+          "title": "Patch yönetimi",
+          "desc": "Bilinen zafiyetleri istismar edilmeden kapatmak; var olan en ucuz kontrol."
+        },
+        {
+          "title": "En az yetki",
+          "desc": "Kullanıcılar ve servisler sadece ihtiyaç duydukları hakları alır; böylece bir ele geçirmenin yükselmeye daha az alanı olur."
+        }
+      ]
+    }
+  ],
+  "name": "Endpoint Güvenliği"
+}

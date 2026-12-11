@@ -1,0 +1,267 @@
+{
+  "title": "Phishing & E-posta Analizi",
+  "subtitle": "Bildirilen bir e-posta SOC'ta nasıl incelenir: header'lar, kimlik doğrulama, linkler, ekler ve doğrulandıktan sonra ne yapılır. Bir baloncuğa dokun.",
+  "searchPlaceholder": "Ara: örn. DMARC, Received, macro…",
+  "rootTitle": "En yaygın giriş yolu",
+  "rootDesc": "Phishing hâlâ en çok kullanılan initial access yöntemlerinden biri (ATT&CK T1566). Bir banka SOC'una her gün kullanıcıların bildirdiği e-postalar gelir. Analist e-postayı gerçekte kimin gönderdiğini, link ve dosyalarının zararlı olup olmadığını, başka kimin aldığını ve kimin tıkladığını kontrol eder, sonra e-postayı kaldırır ve altyapıyı engeller.",
+  "modules": [
+    {
+      "title": "Phishing Türleri",
+      "sub": "ne geliyor",
+      "desc": "Farklı biçimler, aynı amaç: credential, para veya kod çalıştırma elde etmek.",
+      "children": [
+        {
+          "desc": "Kullanıcı adı ve parola toplayan sahte bir login sayfasına (Microsoft 365, banka, VPN) link. En yaygın tür."
+        },
+        {
+          "desc": "Malware bırakan ek veya link: Office dokümanları, arşivler, ISO/IMG, LNK veya HTML dosyaları."
+        },
+        {
+          "desc": "Araştırılmış detaylarla tek bir kişiyi veya küçük bir grubu hedefler; whaling yöneticileri hedefler."
+        },
+        {
+          "desc": "Business Email Compromise: ödeme veya banka bilgisi değişikliği istemek için CEO, tedarikçi veya meslektaş kılığına girmek. Çoğu zaman link veya dosya yok, sadece metin."
+        },
+        {
+          "desc": "Aynı hileler SMS, telefon araması veya e-postalardaki QR kodlarıyla (quishing); bu sonuncusu kullanıcıyı kurumsal kontrollerin dışındaki telefonuna taşır."
+        },
+        {
+          "desc": "Adversary-in-the-middle kitleri (örn. Evilginx tarzı proxy'ler) gerçek login sayfasını aktarır ve session cookie'sini çalar, normal MFA'yı aşar."
+        }
+      ]
+    },
+    {
+      "title": "E-posta Header'ları",
+      "sub": "gerçekte nereden geldi",
+      "desc": "Header'lar e-postanın yolunu ve teknik detaylarını kaydeder. 'Show original' veya 'View message source' ile al.",
+      "children": [
+        {
+          "desc": "From kullanıcının gördüğüdür ve kolayca taklit edilir. Return-Path (envelope sender, MAIL FROM) bounce'ların gittiği yerdir ve SPF'in kontrol ettiği şeydir."
+        },
+        {
+          "desc": "Yanıtların gittiği yer. From'dan farklı bir Reply-To (örn. ücretsiz bir webmail adresi) güçlü bir BEC işaretidir."
+        },
+        {
+          "desc": "Her mail sunucusu en üste bir Received satırı ekler. Aşağıdan yukarı oku: göndericiye en yakın olan en alttaki, kaynak IP'yi gösterir."
+        },
+        {
+          "desc": "Gönderen sistemin koyduğu benzersiz ID. Göndericiyle uyuşmayan bir domain veya tuhaf bir format gerçek mail aracını ele verebilir."
+        },
+        {
+          "desc": "Alıcı sunucunun eklediği SPF, DKIM ve DMARC sonuçları. Genelde başlamak için en hızlı yer."
+        },
+        {
+          "title": "Header araçları",
+          "desc": "Microsoft Message Header Analyzer ve Google Admin Toolbox Messageheader header'ları okunur bir zaman çizelgesine dönüştürür."
+        }
+      ]
+    },
+    {
+      "sub": "gönderici kimlik doğrulama",
+      "desc": "Alıcıların bir domain'in e-postayı gerçekten gönderip göndermediğini kontrol etmesine yardım eden DNS tabanlı üç standart.",
+      "children": [
+        {
+          "desc": "Bir domain adına hangi sunucuların gönderebileceğini listeleyen TXT kaydı (v=spf1 include:… -all). Görünen From'u değil, envelope sender'ı kontrol eder."
+        },
+        {
+          "desc": "Gönderen sunucu mesajı imzalar; public key DNS'te durur (selector._domainkey.domain). Geçerli bir imza içeriğin değişmediğini ve imzalayan domain'in gönderdiğini kanıtlar."
+        },
+        {
+          "desc": "SPF/DKIM'i görünen From domain'ine bağlar (alignment) ve başarısızlıkta alıcılara ne yapacaklarını söyler: p=none, quarantine veya reject. Ayrıca sahibine rapor gönderir."
+        },
+        {
+          "desc": "DMARC yalnızca SPF veya DKIM, From domain'iyle eşleşen bir domain için geçerse geçer. Saldırganın kendi domain'i SPF'ten geçip taklit edilen marka için DMARC'tan kalabilir."
+        },
+        {
+          "title": "Pass ≠ güvenli",
+          "desc": "Saldırganlar benzer domain'ler kaydeder veya ele geçirilmiş gerçek hesapları kullanır; bunlar üç kontrolden de geçer. Kimlik doğrulama kimin gönderdiğini kanıtlar, zararsız olduğunu değil."
+        }
+      ]
+    },
+    {
+      "title": "Gönderici & Domain",
+      "sub": "arkasında kim var",
+      "desc": "İşin içindeki domain ve IP'leri kontrol etmek.",
+      "children": [
+        {
+          "title": "Benzer domain'ler",
+          "desc": "Yazım hileleri (microsoft yerine rnicrosoft), ek kelimeler (bank-secure-login), başka TLD'ler veya aynı görünen Unicode karakterler (homoglyph)."
+        },
+        {
+          "title": "Domain yaşı",
+          "desc": "WHOIS oluşturma tarihi. Birkaç gün önce kaydedilmiş bir domain'in 'fatura' e-postaları göndermesi şüphelidir."
+        },
+        {
+          "title": "IP itibarı",
+          "desc": "Gönderen IP'nin spam ve kötüye kullanım geçmişini AbuseIPDB, VirusTotal veya Talos Intelligence'ta kontrol et."
+        },
+        {
+          "title": "Görünen ad hileleri",
+          "desc": "'IT Destek' veya CEO'nun adı görünen ad, ama ilgisiz bir adres. Mobil istemciler çoğu zaman sadece adı gösterir."
+        },
+        {
+          "title": "Ele geçirilmiş hesaplar",
+          "desc": "Gerçek bir iş ortağının hacklenmiş posta kutusundan, çoğu zaman eski bir yazışmaya yanıt olarak gelen mail. Fark etmesi zor; alışılmadık isteklere ve linklere bak."
+        }
+      ]
+    },
+    {
+      "title": "URL Analizi",
+      "sub": "linkler nereye gidiyor",
+      "desc": "Linklere asla kendi makinenden tıklama. Güvenli şekilde analiz et.",
+      "children": [
+        {
+          "desc": "Kimse yanlışlıkla açmasın diye ticket ve sohbetlerde hxxp://evil[.]com yaz."
+        },
+        {
+          "title": "Gerçek hedef",
+          "desc": "Görünen metin href'ten farklı olabilir. Asıl URL'yi kontrol et, redirect'leri ve URL kısaltıcıları güvenli bir araçla takip et."
+        },
+        {
+          "desc": "URL'yi sandbox bir tarayıcıda yükler; ekran görüntülerini, redirect'leri, bağlanılan domain'leri ve sayfa kaynaklarını gösterir. Hassas vakalarda private scan kullan."
+        },
+        {
+          "desc": "Birçok vendor'dan itibar. Yeni bir URL'de az tespit güvenli demek değildir; phishing sayfaları çoğu zaman birkaç saatliktir."
+        },
+        {
+          "title": "Kötüye kullanılan meşru servisler",
+          "desc": "SharePoint, Google Forms, Dropbox, IPFS veya cloud depolamada barındırılan phishing sayfaları domain güvenilir olduğu için itibar filtrelerini geçer."
+        }
+      ]
+    },
+    {
+      "title": "Ek Analizi",
+      "sub": "dosyalar ne yapıyor",
+      "desc": "Dosyalar önce statik, sonra sandbox'ta dinamik olarak analiz edilir.",
+      "children": [
+        {
+          "title": "Hash sorgusu",
+          "desc": "SHA256'yı hesapla ve VirusTotal'da veya EDR'ında ara. Bilinen malware saniyeler içinde cevaplanır, ama hassas iç dosyaları açık servislere yükleme."
+        },
+        {
+          "title": "Office macro'ları",
+          "desc": "oletools (olevba, mraptor) dosyayı açmadan VBA macro'larını listeler ve decode eder. Microsoft artık internetten gelen dosyalardaki macro'ları varsayılan olarak engelliyor."
+        },
+        {
+          "title": "Container dosyalar",
+          "desc": "ISO, IMG, ZIP ve RAR dosyaları bir executable veya LNK saklayabilir ve Mark-of-the-Web korumalarını aşmak için kullanıldı."
+        },
+        {
+          "desc": "Payload'ı tarayıcıda JavaScript ile oluşturup indiren bir HTML eki; böylece gateway zararlı dosyayı hiç görmez."
+        },
+        {
+          "title": "PDF analizi",
+          "desc": "pdfid ve pdf-parser JavaScript, gömülü dosyalar ve otomatik aksiyonlar arar. Çoğu phishing PDF'i sadece bir link içerir."
+        }
+      ]
+    },
+    {
+      "title": "Sandbox'lar",
+      "sub": "dinamik analiz",
+      "desc": "Ne yaptığını izlemek için bir örneği izole bir VM'de çalıştırmak.",
+      "children": [
+        {
+          "desc": "Etkileşimli online sandbox: örneğin davranışında canlı olarak tıklayarak ilerleyebilirsin. Ücretsiz plan görevleri herkese açık, hassas dosyalara dikkat et."
+        },
+        {
+          "desc": "Process, dosya, registry ve ağ aktivitesi raporları üreten, ATT&CK eşlemeli otomatik sandbox'lar."
+        },
+        {
+          "title": "Neye bakılır",
+          "desc": "Child process'ler (winword → powershell), bırakılan dosyalar, persistence, bağlanılan domain ve IP'ler. Bunlar senin IOC'lerin olur."
+        },
+        {
+          "title": "Kaçınma",
+          "desc": "Malware uyuyabilir, VM kontrolü yapabilir veya kullanıcı etkileşimi isteyebilir; bu yüzden temiz bir sandbox sonucu kesin hüküm değildir."
+        },
+        {
+          "title": "Kurumsal sandbox",
+          "desc": "Bankalar genelde iç dokümanlar şirketten hiç çıkmasın diye özel bir sandbox (e-posta gateway'inde veya EDR'da) çalıştırır."
+        }
+      ]
+    },
+    {
+      "title": "Triage Akışı",
+      "sub": "bildirilen e-posta playbook'u",
+      "desc": "Kullanıcının bildirdiği bir e-posta için tekrarlanabilir adımlar.",
+      "children": [
+        {
+          "title": "1 · Orijinali al",
+          "desc": "Header'larıyla tam .eml veya .msg; ekran görüntüsü veya header'ları silen bir forward değil."
+        },
+        {
+          "title": "2 · Auth & göndericiyi kontrol et",
+          "desc": "Authentication-Results, Return-Path, Reply-To, kaynak IP, domain yaşı."
+        },
+        {
+          "title": "3 · İçeriği analiz et",
+          "desc": "Linkler ve ekler sandbox'ta; IOC'leri çıkar: URL'ler, domain'ler, IP'ler, hash'ler, gönderici adresleri."
+        },
+        {
+          "title": "4 · Tüm alıcıları bul",
+          "desc": "Aynı gönderici, konu veya URL için mail gateway'inde veya Microsoft 365 message trace'te ara. Bir bildirim genelde çok sayıda alıcı demektir."
+        },
+        {
+          "title": "5 · Kim tıkladı?",
+          "desc": "URL için proxy ve DNS loglarını, tıklamanın hemen ardından gelen girişler için sign-in loglarını kontrol et. Tıklama artı credential girişi ele geçirilmiş hesap demektir."
+        },
+        {
+          "title": "6 · Karar",
+          "desc": "Zararlı, spam, simülasyon (farkındalık ekibinden) veya meşru. Her durumda bildirene geri dön."
+        }
+      ]
+    },
+    {
+      "title": "Müdahale",
+      "sub": "doğruladıktan sonra",
+      "desc": "Tehdidi posta kutularından kaldır ve etkileşime giren herkes için hasarı sınırla.",
+      "children": [
+        {
+          "desc": "E-postayı her posta kutusundan sil (örn. Microsoft Defender for Office 365 'soft delete' veya Search-and-Purge)."
+        },
+        {
+          "title": "Engelle",
+          "desc": "Göndericiyi, domain'i, URL'leri ve hash'leri mail gateway, proxy ve EDR'da engelle."
+        },
+        {
+          "title": "Ele geçirilmiş credential",
+          "desc": "Parolayı sıfırla, aktif session ve refresh token'ları iptal et, saldırganın eklemiş olabileceği MFA yöntemlerini ve inbox kurallarını kontrol et."
+        },
+        {
+          "title": "Inbox kuralları",
+          "desc": "Saldırganlar maili dışarı yönlendirmek veya yanıtları gizlemek (RSS Feeds'e taşı, okundu işaretle) için kural ekler. Hesap ele geçirilmesinden sonra her zaman kontrol et."
+        },
+        {
+          "title": "BEC ödemeleri",
+          "desc": "Para gönderildiyse hemen bankayla iletişime geç; hızlı iade (recall) talepleri parayı geri almanın tek gerçek şansıdır."
+        }
+      ]
+    },
+    {
+      "title": "Önleme",
+      "sub": "daha az e-posta, daha az hasar",
+      "desc": "Kullanıcılara ulaşan phishing'i azaltan ve ulaştığında zararı sınırlayan katmanlar.",
+      "children": [
+        {
+          "desc": "Spam'i, malware'i ve bilinen kötü linkleri teslimattan önce filtreler (Microsoft Defender for Office 365, Proofpoint, Mimecast…)."
+        },
+        {
+          "desc": "Safe Links tarzı yeniden yazma her linki tıklama anında kontrol eder; teslimattan sonra zararlı hale gelen sayfaları yakalar."
+        },
+        {
+          "title": "Dış e-posta uyarısı",
+          "desc": "Şirket dışından gelen maillerdeki '[EXTERNAL]' etiketi veya uyarı bandı, kullanıcılara CEO'dan geliyormuş gibi görünen e-postalara dikkat etmeyi hatırlatır."
+        },
+        {
+          "title": "Phishing'e dayanıklı MFA",
+          "desc": "FIDO2 anahtarları ve passkey'ler gerçek domain'e bağlıdır, bu yüzden AiTM proxy'leri kullanılabilir bir oturum çalamaz."
+        },
+        {
+          "title": "Farkındalık & bildirim",
+          "desc": "Eğitim artı simülasyonlar ve tek tıkla 'Phishing bildir' butonu. Hızlı bildiren kullanıcılar SOC için erken uyarı sensörüdür."
+        }
+      ]
+    }
+  ],
+  "name": "Phishing & E-posta Analizi"
+}
